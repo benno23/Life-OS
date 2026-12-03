@@ -31483,7 +31483,7 @@ async function jfAnalysieren(text, art, fw, kontext, tag) {
  if (!jfSampleDa()) throw {
   code: "kein_sample"
  };
- const prompt = "Du liest einen Journal-Eintrag von Alex (deutsch" + (art === "Framework" ? ", ein durchgearbeitetes Denk-Framework: " + fw : art === "Abschluss" ? ", sein Tagesabschluss am Abend" : "") + ").\n" + "Antworte NUR mit einem JSON-Objekt, ohne Markdown, ohne Text davor oder danach:\n" + '{"emotion": "<eine aus: ' + EMO_ABEND.join(", ") + '>", "intensitaet": <1-10>, ' + '"emotionen": [{"name": "<aus derselben Liste>", "anteil": <Prozent>}], ' + '"themen": ["<max. 4 kurze Stichworte, Substantive>"], "takeaway": "<ein Satz: der Kern des Eintrags in Alex’ Sinn, ohne Bewertung>", ' + '"rueckfrage": "<eine offene Frage, die tiefer führt>", "hinweis": "<leer oder ein Satz>"}\n' + "Regeln:\n" + "- emotion = die Emotion, die der Text am stärksten ausdrückt, nicht was Alex fühlen sollte. emotionen: höchstens 3, Summe 100.\n" + "- themen: Alex’ Lebensbereiche/Gegenstände (z. B. Job, Familie, Training, Schlaf), keine Gefühlswörter.\n" + "- rueckfrage: konkret, eine Frage, kein Ratschlag. Bezieh frühere Einträge ein, wenn sich etwas wiederholt.\n" + "- Keine Diagnosen, keine Therapie, keine Ratschläge, kein Lob.\n" + "- hinweis nur, wenn der Text auf eine akute Krise oder Selbstgefährdung hindeutet: dann ein Satz, dass hier ein Mensch oder eine Fachperson der richtige Ansprechpartner ist. Sonst leer.\n" + (tag && tag.still ? "- Dies ist ein Tageseintrag, der still mitgelesen wird: rueckfrage leer lassen.\n" : "") + (tag && tag.eintraege && tag.eintraege.length ? "- Unten stehen Alex’ Tageseinträge von heute. emotion, emotionen, themen und takeaway NUR aus dem Eintrag selbst (dem Abschluss), nicht aus den Tageseinträgen. " + "Die rueckfrage darf den Tag einbeziehen: z. B. etwas, das tagsüber Thema war und im Abschluss fehlt, oder wie sich etwas über den Tag verändert hat.\n" : "") + (kontext && kontext.length ? "\nFrühere Einträge (nur Kern, neueste zuerst):\n" + kontext.map(x => "- " + x.d + " · " + (x.themen.join(", ") || "–") + " · " + (x.take || "–")).join("\n") + "\n" : "") + (tag && tag.eintraege && tag.eintraege.length ? "\nTageseinträge von heute (nur für die Rückfrage):\n" + tag.eintraege.map(t => "[" + t.zeit + "] " + String(t.text).replace(/\s+/g, " ").slice(0, 1200)).join("\n") + "\n" : "") + '\nEintrag:\n"""\n' + String(text).slice(0, JF_MAX + 1500) + '\n"""';
+ const prompt = "Du liest einen Journal-Eintrag von Alex (deutsch" + (art === "Framework" ? ", ein durchgearbeitetes Denk-Framework: " + fw : art === "Abschluss" ? ", sein Tagesabschluss am Abend" : "") + ").\n" + "Antworte NUR mit einem JSON-Objekt, ohne Markdown, ohne Text davor oder danach:\n" + '{"emotion": "<eine aus: ' + EMO_ABEND.join(", ") + '>", "intensitaet": <1-10>, ' + '"emotionen": [{"name": "<aus derselben Liste>", "anteil": <Prozent>}], ' + '"themen": ["<max. 4 kurze Stichworte, Substantive>"], "takeaway": "<ein Satz: der Kern des Eintrags in Alex’ Sinn, ohne Bewertung>", ' + '"rueckfrage": "<eine offene Frage, die tiefer führt>", "hinweis": "<leer oder ein Satz>"}\n' + "Regeln:\n" + "- emotion = die Emotion, die der Text am stärksten ausdrückt, nicht was Alex fühlen sollte. emotionen: höchstens 3, Summe 100.\n" + "- themen: Alex’ Lebensbereiche/Gegenstände (z. B. Job, Familie, Training, Schlaf), keine Gefühlswörter.\n" + "- rueckfrage: konkret, eine Frage, kein Ratschlag. Bezieh frühere Einträge ein, wenn sich etwas wiederholt.\n" + "- Keine Diagnosen, keine Therapie, keine Ratschläge, kein Lob.\n" + "- hinweis nur, wenn der Text auf eine akute Krise oder Selbstgefährdung hindeutet: dann ein Satz, dass hier ein Mensch oder eine Fachperson der richtige Ansprechpartner ist. Sonst leer.\n" + (tag && tag.still ? "- Dies ist ein Tageseintrag, der still mitgelesen wird: rueckfrage leer lassen.\n" : "") + (tag && tag.eintraege && tag.eintraege.length ? "- Unten stehen Alex’ Tageseinträge von heute. emotion, emotionen, themen und takeaway NUR aus dem Eintrag selbst (dem Abschluss), nicht aus den Tageseinträgen. " + "Die rueckfrage darf den Tag einbeziehen: z. B. etwas, das tagsüber Thema war und im Abschluss fehlt, oder wie sich etwas über den Tag verändert hat.\n" : "") + (tag && tag.checkin && tag.checkin.length ? "- Unten stehen Alex’ Freitexte aus dem Morgen- und Abend-Check-in von heute. emotion, emotionen, themen und takeaway NICHT daraus, nur aus dem Eintrag selbst. " + "Die rueckfrage darf sie einbeziehen: z. B. der Morgen-Fokus oder ein Stressthema, das im Abschluss fehlt, oder ein Unterschied zwischen Morgen und Abend.\n" : "") + (kontext && kontext.length ? "\nFrühere Einträge (nur Kern, neueste zuerst):\n" + kontext.map(x => "- " + x.d + " · " + (x.themen.join(", ") || "–") + " · " + (x.take || "–")).join("\n") + "\n" : "") + (tag && tag.eintraege && tag.eintraege.length ? "\nTageseinträge von heute (nur für die Rückfrage):\n" + tag.eintraege.map(t => "[" + t.zeit + "] " + String(t.text).replace(/\s+/g, " ").slice(0, 1200)).join("\n") + "\n" : "") + (tag && tag.checkin && tag.checkin.length ? "\nCheck-in-Freitexte von heute (nur für die Rückfrage):\n" + tag.checkin.map(t => "- " + t.label + ": " + t.text).join("\n") + "\n" : "") + '\nEintrag:\n"""\n' + String(text).slice(0, JF_MAX + 1500) + '\n"""';
  const res = await fddState.sample([ {
   role: "user",
   content: prompt
@@ -31539,6 +31539,30 @@ function jfTagesEintraege(x) {
  return jfRecs().filter(y => y.d === x.d && y.art === "Frei" && y.r !== x.r && y.text).sort((a, b) => a.zeit < b.zeit ? -1 : 1);
 }
 
+const JF_CI_MAX = 400;
+
+function jfCheckinTexte(d) {
+ if (typeof ciRecord !== "function") return [];
+ const out = [];
+ const nimm = (label, roh) => {
+  const t = String(roh || "").replace(/\s+/g, " ").trim();
+  if (t) out.push({
+   label: label,
+   text: t.slice(0, JF_CI_MAX)
+  });
+ };
+ const m = (ciRecord(d, "Morgen") || {}).cellValuesByFieldId || {};
+ const a = (ciRecord(d, "Abend") || {}).cellValuesByFieldId || {};
+ nimm("Morgen · wie es mir geht", m[F.morgenText]);
+ nimm("Morgen · Tagesfokus", m[F.fokus]);
+ nimm("Morgen · dankbar für", m[F.dank]);
+ nimm("Abend · Stress, was genau", a[F.stress]);
+ nimm("Abend · ausgewichen, was genau", auswParse(a[F.nichtGesagt]).txt);
+ nimm("Abend · Körper, was genau", koerpParse(a[F.koerper]).txt);
+ nimm("Abend · dankbar für", a[F.dank]);
+ return out;
+}
+
 async function jfAnalyseLauf(rec, opt) {
  const x = jfRecs().find(y => y.r === rec);
  if (!x) return {
@@ -31564,6 +31588,10 @@ async function jfAnalyseLauf(rec, opt) {
     text: y.text
    }))
   };
+  const ci = jfCheckinTexte(x.d);
+  if (ci.length) tag = Object.assign(tag || {}, {
+   checkin: ci
+  });
  }
  const tagRecs = new Set(tag && tag.eintraege ? jfTagesEintraege(x).map(y => y.r) : []);
  const kontext = jfRecs().filter(y => y.r !== rec && !tagRecs.has(y.r) && y.zeit <= x.zeit && (y.take || y.themen.length)).slice(0, 8);
