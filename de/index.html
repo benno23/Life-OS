@@ -4405,7 +4405,9 @@ button.gutm-kat { cursor: pointer; } button.gutm-kat:hover,button.gutm-kat.on{ c
 
 .rsb { display: flex; flex-direction: column; gap: 12px; }
 .rsb-main,.rsb-l{ display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-@media (min-width: 64rem) { .rsb-main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: start; } }
+@media (min-width: 64rem) { .rsb-main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  
+  .rsb-main > .rsb-l > .rsb-hero { flex: 1 1 auto; } }
 .rsb button.rsb-play,.rsb-mood button,.rsb-chips button{ border-radius: 999px !important; }
 .rsb button.rsb-play { padding: 0 !important; min-width: 64px; }
 .rsb-mini { font-family: Inter, system-ui, sans-serif; font-size: .69rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
