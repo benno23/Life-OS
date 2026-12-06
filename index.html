@@ -43755,7 +43755,6 @@ details[open] > summary .ak-pfeil { transform: rotate(180deg); }
 .hb-hero { min-height: 190px; }
 .hb button.rsb-play.hb-play { width: auto !important; height: 46px !important; min-width: 0 !important; border-radius: 999px !important; padding: 0 18px 0 14px !important; display: inline-flex !important; align-items: center; gap: 8px; font: 700 .86rem Archivo, system-ui, sans-serif; }
 .hb-fuss { justify-content: flex-end; }
-@media (min-width: 64rem) { .hb-hero { align-self: start; } }
 .hb-ins-tile { flex-direction: column !important; align-items: stretch !important; gap: 6px !important; }
 
 .hb-links { display: contents; }
@@ -43764,6 +43763,10 @@ a.hb-ins-tile { color: var(--ink); text-decoration: none; }
 @media (min-width: 64rem) {
   .hb-links { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .hb-links > .hb-ins-tile, .hb > .rsb-chips { order: 0; }
+  
+  .hb-links > .hb-hero { align-self: stretch; flex: 1 1 auto; justify-content: flex-start; }
+  .hb-links > .hb-hero > .hb-fuss { margin-top: auto; }
+  .hb-links > .hb-ins-tile { flex: 0 0 auto; }
 }
 .hb-ins-tile .ins-top { background: transparent; border: 0; border-left: 3px solid var(--accent-hi); border-radius: 0; padding: .1rem 0 .1rem .8rem; margin: 0; }
 .hb-ins-tile .ins-top.belastbar { border-left-color: var(--good); } .hb-ins-tile .ins-top.tendenz { border-left-color: var(--warn); }
