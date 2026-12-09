@@ -4653,6 +4653,11 @@ div.rsb-tile { cursor: default; }
 .rsb .mdb-min button.on { background: var(--hero-solid) !important; color: var(--on-hero-inv)!important; }
 .rsb .mdb-min button[disabled] { opacity: .45; cursor: default; }
 
+#hk-wf.wf-klapp .p-head { cursor: pointer; }
+#hk-wf.wf-klapp .p-head h3::after { content: " ▾"; color: var(--ink-faint); }
+#hk-wf.wf-zu .p-head h3::after { content: " ▸"; }
+#hk-wf.wf-zu #hk-wf-slot { display: none; }
+#hk-wf.wf-zu .p-head { margin-bottom: 0; }
 .trb .tpk { background: var(--accent-hi); color: var(--on-hero); border-radius: 26px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
 .trb .tpk .rsb-mini { color: var(--on-hero); font-weight: 700; }
 .tpk-kopf { display: grid; grid-template-columns: 44px minmax(0,1fr); gap: 12px; align-items: start; }
@@ -4769,9 +4774,12 @@ div.rsb-tile { cursor: default; }
 .g3-fussz { position: relative; font-family: Inter, system-ui, sans-serif; font-size: .69rem; font-weight: 700; text-transform: uppercase; }
 .g3 .g3-hero .rsb-play { background: rgba(10, 8, 6, .88) !important; color: var(--on-hero-inv) !important; border-radius: 50% !important; padding: 0 !important; min-width: 64px; margin-left: auto; }
 .g3 .g3-hero .rsb-play svg { stroke: currentColor; }
-.g3 .rsb-tile .rsb-gross { font-size: clamp(1.7rem, 7.4vw, 3.2rem) !important; overflow-wrap: anywhere; }
 
-.trb .rsb-tile .rsb-gross { font-size: clamp(1.7rem, 9vw, 3.2rem) !important; overflow-wrap: anywhere; }
+.g3 .rsb-tile, .trb .rsb-tile { container-type: inline-size; }
+.g3 .rsb-tile .rsb-gross { font-size: clamp(1.7rem, 7.4vw, 3.2rem) !important; white-space: nowrap; }
+.rsb-tile .rsb-gross.rsb-lang { font-size: clamp(1.5rem, 30cqi, 3.2rem) !important; }
+
+.trb .rsb-tile .rsb-gross { font-size: clamp(1.7rem, 9vw, 3.2rem) !important; white-space: nowrap; }
 .g3-gipfel { max-width: 640px; margin: 0 auto; }
 .g3-dunkel { background: color-mix(in srgb, var(--good) 16%, var(--tile)) !important; color: var(--ink) !important; border: 1px solid color-mix(in srgb, var(--good) 40%, transparent); }
 .g3-karte { border-radius: 22px; background: var(--tile); border: 1px solid var(--rule); padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -12035,7 +12043,7 @@ const NOTION_PARALLEL = 4;
 
 const NOTION_GAP_MS = 120;
 
-const NOTION_REFRESH_MS = 3e5;
+const NOTION_REFRESH_MS = 9e5;
 
 const NOTION_KALT = [ "lab", "ktx", "body", "jobs", "lese", "ziele", "verm", "wfok", "supplemente", "ueb", "skills", "wov", "analysen", "urlaub", "finm", "ernfav", "lm", "tsatz" ];
 
@@ -12125,8 +12133,32 @@ let notionRundeVerpasst = false;
 
 let notionLetzterStart = 0;
 
+let wfStartAuf = false;
+
+function wfStartUmschalten() {
+ const k = $("#hk-wf");
+ if (!k || !k.classList.contains("wf-klapp")) return;
+ wfStartAuf = !k.classList.toggle("wf-zu");
+ const h = k.querySelector(".p-head");
+ if (h) h.setAttribute("aria-expanded", String(wfStartAuf));
+}
+
+document.addEventListener("click", e => {
+ if (e.target.closest("#hk-wf.wf-klapp .p-head")) wfStartUmschalten();
+});
+
+document.addEventListener("keydown", e => {
+ if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("#hk-wf.wf-klapp .p-head")) {
+  e.preventDefault();
+  wfStartUmschalten();
+ }
+});
+
+let notionLetzteRunde = 0;
+
 function notionEnqueueAll() {
  notionRunde++;
+ notionLetzteRunde = Date.now();
  const auchKalt = notionRunde % NOTION_KALT_JEDE === 1;
  const dran = NOTION_TABLES.filter(t => auchKalt || !NOTION_KALT.includes(t.key) || state.errors[t.key]);
  const rang = t => {
@@ -28215,7 +28247,7 @@ function trsBHtml() {
  const srOffen = t7.filter(o => o.srpeOffen).length;
  const gef = trsState.bGef || "frisch";
  const ciHeute = !!((g1AllDays || []).find(x => x.d === heute) || {}).wbQuelle;
- return '<div class="rsb trb">' + '<div class="rsb-kopf"><b class="rsb-titel">Trai<br>ning</b><div class="rsb-streak"><span class="rsb-mini">7 Tage</span><div>' + tage7.map((d, i) => '<i class="' + (tagJa.has(d) ? "ja" : i === 6 ? "heute" : "") + '" title="' + esc(kosDatum(d)) + '"></i>').join("") + "</div></div></div>" + (ciHeute ? "" : '<div class="rsb-mood"><span>Kein Morgen-Check-in — wie fühlt sich der Körper an?</span><div>' + TRB_GEF.map(([k, n]) => '<button type="button" class="' + (gef === k ? "on" : "") + '" data-trbgef="' + k + '" aria-pressed="' + (gef === k) + '">' + esc(n) + "</button>").join("") + "</div></div>") + '<div class="rsb-main"><div class="rsb-l">' + tpKarteHtml() + "</div>" + '<div class="rsb-grid">' + '<div class="rsb-tile"><span class="rsb-mini">Einheiten 7 T</span><b class="rsb-gross">' + (ein ? ein.length : "–") + "</b><em>" + (min == null ? "Uhr nicht verbunden" : Math.round(min) + " Min · Uhr") + (zm.neu ? ' <span title="Puls, Zonen und Training Effect aus der Uhr-Mail ins Trainingsjournal übernommen">· ♥ ' + zm.neu + " aus der Uhr-App-Mail</span>" : "") + "</em></div>" + '<div class="rsb-tile"><span class="rsb-mini">Belastung 7 T</span><b class="rsb-gross">' + (srS == null ? "–" : fmt0(srS)) + "</b><em>AU · RPE × Min" + (srOffen ? " · " + srOffen + " T ohne RPE" : "") + "</em></div>" + '<button type="button" class="rsb-tile" data-trbmobv="1"><span class="rsb-mini">Mobility 7 T</span><b class="rsb-gross">' + mTage + '<small class="mfd-von">/7</small></b><em>' + (mMin ? Math.round(mMin) + " Min" : "noch keine Session") + "</em>" + '<span class="tk-punkte" aria-hidden="true">' + tage7.map(d => '<i class="' + (mSet.has(d) ? "an" : "") + '"></i>').join("") + "</span></button>" + '<button type="button" class="rsb-tile" data-trbchal="1"><span class="rsb-mini">30-Tage-Challenge</span><b class="rsb-gross">' + (ch.fertig ? "✓" : ch.tag) + '<small class="mfd-von">/30</small></b><em>' + (ch.fertig ? "abgeschlossen" : ch.heuteDa ? "heute erledigt" : ch.pause > 1 ? "Tag " + ch.tag + " offen · " + ch.pause + " Tage Pause" : "Tag " + ch.tag + " offen") + "</em>" + '<span class="tk-balken" aria-hidden="true"><i style="width:' + Math.max(3, Math.min(100, ch.n / 30 * 100)).toFixed(1) + '%"></i></span></button>' + (offen14 || zuord ? '<button type="button" class="rsb-tile rsb-breit g1-zu" data-trbrpe="1"><span><span class="rsb-mini">Bewertung</span><b>' + (offen14 ? offen14 + (offen14 === 1 ? " Einheit" : " Einheiten") + " ohne RPE" : "Alle Einheiten bewertet ✓") + "</b><em>" + (zuord ? zuord + " Session wartet auf Uhr-Einheit" : "letzte 14 Tage · Anstrengung ergänzen") + "</em></span>" + G1_PFEIL + "</button>" : "") + "</div></div></div>";
+ return '<div class="rsb trb">' + '<div class="rsb-kopf"><b class="rsb-titel">Trai<br>ning</b><div class="rsb-streak"><span class="rsb-mini">7 Tage</span><div>' + tage7.map((d, i) => '<i class="' + (tagJa.has(d) ? "ja" : i === 6 ? "heute" : "") + '" title="' + esc(kosDatum(d)) + '"></i>').join("") + "</div></div></div>" + (ciHeute ? "" : '<div class="rsb-mood"><span>Kein Morgen-Check-in — wie fühlt sich der Körper an?</span><div>' + TRB_GEF.map(([k, n]) => '<button type="button" class="' + (gef === k ? "on" : "") + '" data-trbgef="' + k + '" aria-pressed="' + (gef === k) + '">' + esc(n) + "</button>").join("") + "</div></div>") + '<div class="rsb-main"><div class="rsb-l">' + tpKarteHtml() + "</div>" + '<div class="rsb-grid">' + '<div class="rsb-tile"><span class="rsb-mini">Einheiten 7 T</span><b class="rsb-gross">' + (ein ? ein.length : "–") + "</b><em>" + (min == null ? "Uhr nicht verbunden" : Math.round(min) + " Min · Uhr") + (zm.neu ? ' <span title="Puls, Zonen und Training Effect aus der Uhr-Mail ins Trainingsjournal übernommen">· ♥ ' + zm.neu + " aus der Uhr-App-Mail</span>" : "") + "</em></div>" + '<div class="rsb-tile"><span class="rsb-mini">Belastung 7 T</span><b class="rsb-gross' + (srS != null && fmt0(srS).length > 4 ? " rsb-lang" : "") + '">' + (srS == null ? "–" : fmt0(srS)) + "</b><em>AU · RPE × Min" + (srOffen ? " · " + srOffen + " T ohne RPE" : "") + "</em></div>" + '<button type="button" class="rsb-tile" data-trbmobv="1"><span class="rsb-mini">Mobility 7 T</span><b class="rsb-gross">' + mTage + '<small class="mfd-von">/7</small></b><em>' + (mMin ? Math.round(mMin) + " Min" : "noch keine Session") + "</em>" + '<span class="tk-punkte" aria-hidden="true">' + tage7.map(d => '<i class="' + (mSet.has(d) ? "an" : "") + '"></i>').join("") + "</span></button>" + '<button type="button" class="rsb-tile" data-trbchal="1"><span class="rsb-mini">30-Tage-Challenge</span><b class="rsb-gross">' + (ch.fertig ? "✓" : ch.tag) + '<small class="mfd-von">/30</small></b><em>' + (ch.fertig ? "abgeschlossen" : ch.heuteDa ? "heute erledigt" : ch.pause > 1 ? "Tag " + ch.tag + " offen · " + ch.pause + " Tage Pause" : "Tag " + ch.tag + " offen") + "</em>" + '<span class="tk-balken" aria-hidden="true"><i style="width:' + Math.max(3, Math.min(100, ch.n / 30 * 100)).toFixed(1) + '%"></i></span></button>' + (offen14 || zuord ? '<button type="button" class="rsb-tile rsb-breit g1-zu" data-trbrpe="1"><span><span class="rsb-mini">Bewertung</span><b>' + (offen14 ? offen14 + (offen14 === 1 ? " Einheit" : " Einheiten") + " ohne RPE" : "Alle Einheiten bewertet ✓") + "</b><em>" + (zuord ? zuord + " Session wartet auf Uhr-Einheit" : "letzte 14 Tage · Anstrengung ergänzen") + "</em></span>" + G1_PFEIL + "</button>" : "") + "</div></div></div>";
 }
 
 function trsBBinden(el) {
@@ -29425,6 +29457,24 @@ function renderHomeB(allDays) {
  const insIn = insTopHtml(g1AllDays);
  let x = '<div class="hb">' + '<div class="hb-kopf"><div><span class="hb-gruss">' + esc(gruss) + '</span><b class="rsb-titel hb-titel">' + esc(WT[jetzt.getDay()]) + " " + jetzt.getDate() + "." + (jetzt.getMonth() + 1) + ".</b></div>" + '<div class="hb-ci"><span class="rsb-mini">Check-ins</span><div class="hh-ci" id="hb-ci"></div></div></div>' + '<div class="hb-links">' + '<div class="rsb-hero hb-hero"><div class="rsb-orb" aria-hidden="true"></div>' + '<div class="rsb-hero-t"><span class="rsb-mini">' + esc(jd.k) + "</span><b" + (jd.t.length > 28 ? ' class="hb-lang"' : "") + ">" + esc(jd.t) + "</b></div>" + '<span class="hb-txt">' + esc(jd.x) + "</span>" + '<div class="hb-fuss"><button type="button" class="rsb-play hb-play" data-hbgo="' + esc(jd.go) + '" aria-label="' + esc(jd.aria) + '"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>' + esc(jd.aria.replace(/ öffnen$/, "")) + "</span></button></div></div>" + (insIn ? '<a class="rsb-tile hb-ins-tile" href="#s-muster" data-jump="s-muster" aria-label="Alle Insights öffnen"><span class="rsb-mini">Insight</span>' + insIn + "</a>" : "") + "</div>" + '<div class="rsb-grid">' + '<a class="rsb-tile" href="#s-recovery" data-jump="s-recovery"><span class="rsb-mini">Recovery</span><span class="rsb-ring">' + g1Ring(sc, fb) + "<b>" + (sc == null ? "–" : sc + "%") + "</b></span><em>" + (bez ? "HRV " + (bez.hrv == null ? "–" : fmt0(bez.hrv)) + " · Puls " + (bez.rhrN == null ? "–" : fmt0(bez.rhrN)) : "keine Messwerte") + "</em></a>" + '<a class="rsb-tile" href="#s-schlaf" data-jump="s-schlaf"><span class="rsb-mini">Schlaf</span><b class="rsb-gross">' + (bez && bez.dauer != null ? hhmm(bez.dauer) : "–") + "</b>" + '<span class="hb-bars">' + t7.map((o, i) => '<i style="height:' + Math.max(3, Math.round((o.dauer || 0) / maxD * 22)) + "px" + (i === t7.length - 1 ? ";background:var(--sleep-1, #8E7CF0)" : "") + '"></i>').join("") + "</span></a>" + '<a class="rsb-tile rsb-breit hb-gew" href="#s-gewohnheiten" data-jump="s-gewohnheiten"><span class="hb-gew-k"><span class="rsb-mini">Gewohnheiten heute</span><b>' + (tag ? nF + "/" + zeilen.length : "–") + '</b></span><span class="hb-chips">' + (tag ? zeilen.map(z => '<span class="' + (z.fertig ? "da" : "") + '">' + esc(z.def.name) + "</span>").join("") : "<span>wird geladen</span>") + "</span></a>" + '<div class="rsb-tile hb-termine"><span class="rsb-mini">Termine heute</span>' + (kommend.length ? kommend.slice(0, 3).map(e => '<span class="hb-term"><b>' + esc(e.zeit) + "</b> " + esc(e.titel) + "</span>").join("") : "<em>" + (ev.length ? "keine mehr heute" : "keine Termine") + "</em>") + "</div>" + "</div>" + '<div class="rsb-chips">' + [ [ "s-ernaehrung", "+ Mahlzeit" ], [ "s-ernaehrung", "+ Koffein" ], [ "s-gut", "+ Healthy Gut" ] ].map(([z, n]) => '<a href="#' + z + '" data-jump="' + z + '" class="hb-chip">' + n + "</a>").join("") + "</div></div>";
  el.innerHTML = x;
+ const wfK = $("#hk-wf");
+ if (wfK) {
+  const imHero = jd.go === "wf" && !!wfOffen;
+  wfK.classList.toggle("wf-klapp", imHero);
+  wfK.classList.toggle("wf-zu", imHero && !wfStartAuf);
+  const wfH = wfK.querySelector(".p-head");
+  if (wfH) {
+   if (imHero) {
+    wfH.setAttribute("role", "button");
+    wfH.tabIndex = 0;
+    wfH.setAttribute("aria-expanded", String(!wfK.classList.contains("wf-zu")));
+   } else {
+    wfH.removeAttribute("role");
+    wfH.removeAttribute("tabindex");
+    wfH.removeAttribute("aria-expanded");
+   }
+  }
+ }
  hbCiSync();
  el.querySelectorAll("[data-hbgo]").forEach(b => b.addEventListener("click", () => {
   const [art, wert] = b.dataset.hbgo.split(":");
@@ -29455,6 +29505,10 @@ function renderHomeB(allDays) {
    renderReset();
   } else if (art === "wf") {
    const k = $("#hk-wf");
+   if (k) {
+    wfStartAuf = true;
+    k.classList.remove("wf-zu");
+   }
    if (k && k.offsetParent !== null) k.scrollIntoView({
     block: "start",
     behavior: "smooth"
@@ -42344,6 +42398,9 @@ document.addEventListener("visibilitychange", () => {
   notionRundeVerpasst = false;
   notionEnqueueAll();
   notionPump();
+ } else if (mcp && notionAktiv === 0 && notionQueue.length === 0 && notionLetzteRunde && Date.now() - notionLetzteRunde > 3e5) {
+  notionEnqueueAll();
+  notionPump();
  }
 });
 
@@ -44131,6 +44188,7 @@ html[data-rd^="g"]:root[data-lx="lifeos"] h2 .h-note{ flex-basis:100%; font-size
 html[data-rd^="g"]:root[data-lx="lifeos"] .hb-titel{ font-size:clamp(1.5rem,7vw,2.1rem) !important; }
 /* ---- Daten-Performance: Metrik-Kacheln à la Whoop ---- */
 html[data-rd^="g"]:root[data-lx="lifeos"] .rsb-gross{ font-family:Inter,system-ui,sans-serif !important; font-weight:700 !important; letter-spacing:-.04em; font-stretch:100%; font-size:3rem !important; }
+html[data-rd^="g"]:root[data-lx="lifeos"] .rsb-tile .rsb-gross.rsb-lang{ font-size:clamp(1.5rem,30cqi,3rem) !important; white-space:nowrap; }   /* Teil 286: lange Zahl (z. B. 1.007) passt sich der Kachel an */
 html[data-rd^="g"]:root[data-lx="lifeos"] .rsb-ring b{ font:700 2rem/1 Inter,system-ui,sans-serif; letter-spacing:-.04em; }
 html[data-rd^="g"]:root[data-lx="lifeos"] .rsb-ring svg{ filter:drop-shadow(0 0 10px color-mix(in srgb,var(--good) 55%,transparent)); }
 html[data-rd^="g"]:root[data-lx="lifeos"] .rsb-ring circle{ stroke-width:5; }
@@ -44464,20 +44522,18 @@ html[data-rd^="g"]:root[data-lx="lifeos"] .hb-titel{ background:linear-gradient(
 }
 #rd-seg button{
   all:unset; box-sizing:border-box; cursor:pointer; text-align:center; border-radius:13px; min-width:0;
-  padding:.55rem .15rem .5rem; display:flex; flex-direction:column; align-items:center; gap:.28rem;
+  padding:.42rem .15rem .38rem; display:flex; flex-direction:column; align-items:center; gap:.2rem;   /* Teil 286: ohne Unterzeile */
   font:600 .72rem/1.1 Inter,system-ui,sans-serif; color:#A1A1AA; letter-spacing:-.01em;
   transition:color .2s, background .25s, box-shadow .25s; -webkit-tap-highlight-color:transparent;
 }
 #rd-seg button > span{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #rd-seg button svg{ width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.8; transition:transform .3s cubic-bezier(.3,1.6,.5,1); }
-#rd-seg button small{ font:500 .6rem/1 Inter,system-ui,sans-serif; color:#71717A; font-variant-numeric:tabular-nums; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #rd-seg button:focus-visible{ outline:2px solid var(--accent-hi,#A78BFA); outline-offset:1px; }
 #rd-seg button[aria-selected="true"]{
   color:#fff; background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.06));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 4px 14px -6px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.06);
 }
 #rd-seg button[aria-selected="true"] svg{ opacity:1; color:var(--accent-hi,#A78BFA); transform:scale(1.12); filter:drop-shadow(0 0 6px var(--accent-hi,#A78BFA)); }
-#rd-seg button[aria-selected="true"] small{ color:#A1A1AA; }
 :root[data-lx="lifeos"] .rd-aus{ display:none !important; }
 /* gleiche Optik für die Ansichts-Umschalter in Karten (Training: Pläne/Übungen/Verlauf, Mobility: Für dich/…) */
 :root[data-lx="lifeos"] .lx-seg.mob-sicht{
@@ -44523,7 +44579,7 @@ function rdAnwenden(nav){var tab=R.getAttribute('data-tab');document.querySelect
  if(!cfg){R.removeAttribute('data-rdseg');AKT=null;return;}
  var sec=document.getElementById(tab);if(!sec)return;
  if(!d){d=document.createElement('div');d.id='rd-seg';d.setAttribute('role','tablist');d.addEventListener('click',function(e){var b=e.target.closest('button[data-seg]');if(!b)return;WAHL[R.getAttribute('data-tab')]=b.dataset.seg;rdAnwenden(true);});}
- if(AKT!==tab){d.setAttribute('aria-label','Ansicht');d.innerHTML=cfg.map(function(x){return '<button type="button" role="tab" data-seg="'+x[0]+'" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[x[3]]+'</svg><span>'+x[1]+'</span><small>'+x[2]+'</small></button>'}).join('');AKT=tab;}
+ if(AKT!==tab){d.setAttribute('aria-label','Ansicht');d.innerHTML=cfg.map(function(x){return '<button type="button" role="tab" data-seg="'+x[0]+'" aria-selected="false" title="'+x[2]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[x[3]]+'</svg><span>'+x[1]+'</span></button>'}).join('');AKT=tab;}
  if(d.nextElementSibling!==sec)sec.parentElement.insertBefore(d,sec);
  var w=WAHL[tab]||cfg[0][0];R.setAttribute('data-rdseg',w);
  cfg.forEach(function(x){var an=x[0]===w;x[4].forEach(function(tok){rdKarten(tab,tok).forEach(function(el){if(!an)el.classList.add('rd-aus');else if(nav&&el.tagName==='DETAILS'&&el.classList.contains('lx-auf'))el.open=true;else if(nav&&el.tagName==='SECTION'){var dd=el.querySelector(':scope > .grid > details.card, :scope details.card');if(dd&&x[4].length===1)dd.open=true;}});});});
