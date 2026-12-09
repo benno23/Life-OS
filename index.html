@@ -25163,7 +25163,7 @@ function dayProtokoll(iso) {
  });
  jeTabelle("glog", c => {
   if (tagVon(c[GL.datum]) !== iso) return;
-  const e = sel(c[GL.erledigt]);
+  const e = [ ...erledigtNamen(c) ].join(", ");
   if (e) add("", "Gewohnheiten", e, [], c[GL.notiz] || "", "s-gewohnheiten");
  });
  jeTabelle("jobs", c => {
