@@ -45354,8 +45354,8 @@ details.rc-ziel[open]{background:rgba(255,255,255,.06)}
   }
   function mTraining(d, z) {
     var w = kraftJeWoche(d, z);
-    return { q: w / 3, sagen: "Routine halten: ≥ 3 Kraft/Woche", tun: zahl(w, 1) + " Kraft/Woche", sub: "Steigerung (Wdh./Gewicht) misst das Life OS noch nicht",
-      ist: w, soll: 3, quelle: "Training · Uhr und Trainingsjournal, letzte " + z.n + " Tage · Annahme: 3 Einheiten = Routine gehalten" };
+    return { q: w / 3, sagen: "Routine halten: ≥ 3 Kraft/Woche", tun: zahl(w, 1) + " Kraft/Woche", sub: (w > 3 ? "Minimum erfüllt, +" + zahl(w - 3, 1) + " Zusatz/Woche · " : "") + "Steigerung (Wdh./Gewicht) misst das Life OS noch nicht",
+      ist: w, soll: 3, quelle: "Training · Uhr und Trainingsjournal, letzte " + z.n + " Tage · 3 Kraft/Woche = Minimum, alles darüber Zusatz (Alex, 07.12.)" };
   }
   var AUSD = /lauf|run|rad|bike|cycl|schwimm|swim|rudern|row|ausdauer|cardio|wander|hik|walk|ski|tennis/i;
   function mAusdauer(d) {
