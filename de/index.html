@@ -45863,10 +45863,19 @@ details.rc-ziel[open]{background:rgba(255,255,255,.06)}
     var teile = jfTeilen(text), zeit = mobJetztIso(), f = {};
     f[JF.titel] = zeit.slice(0, 10) + " · " + titel; f[JF.zeitpunkt] = zeit; f[JF.art] = art;
     f[JF.t1] = teile[0] || null; f[JF.t2] = teile[1] || null; f[JF.t3] = teile[2] || null; f[JF.t4] = teile[3] || null; f[JF.woerter] = jfWoerter(text);
+    /* Teil 288b (Alex, 09.12.2026): "fehlermeldung zu ist-aufnahme" - Notion lehnte die Art ab, weil die
+       Select-Option fehlte. Fehlende Option vorher anlegen (best effort, wie Framework in Teil 149). */
+    if (typeof ensureMultiSelectOptions === "function") await ensureMultiSelectOptions(DS.jfrei, JF_PROP.art.name, [art], "SELECT");
     var rec = await notionCreate(DS.jfrei, JF_PROP, f);
     if (!rec) throw new Error("Antwort von Notion unerwartet");
     jfZelleSetzen(rec, f); (state.jfrei = state.jfrei || []).push(rec); CACHE.sig = null;
     return rec;
+  }
+  /* Teil 288b: schreibFehler() liefert HTML; die Meldungen hier werden mit h() escaped -> vorher zu Text. */
+  function fehlerText(e) {
+    var s = typeof schreibFehler === "function" ? schreibFehler(e, "speicherst") : "Speichern fehlgeschlagen.";
+    var d = document.createElement("div"); d.innerHTML = s; s = d.textContent || "";
+    return s.length > 260 ? s.slice(0, 250) + " …" : s;
   }
   async function istSpeichern() {
     if (ST.busy) return;
@@ -45875,7 +45884,7 @@ details.rc-ziel[open]{background:rgba(255,255,255,.06)}
     try {
       await jfAnlegen(ART_IST, "Ist-Aufnahme " + quartal(heute()).replace("-", " "), istText());
       ST.ist = { s: 0, w: {}, auf: {}, gef: ST.ist.gef }; ST.istMsg = "Gespeichert in Notion (Journal, Art „Ist-Aufnahme“). Die Periodenanalyse liest sie mit.";
-    } catch (e) { ST.istMsg = (typeof schreibFehler === "function" ? schreibFehler(e, "speicherst") : "Speichern fehlgeschlagen.") + " Dein Entwurf bleibt erhalten."; }
+    } catch (e) { ST.istMsg = fehlerText(e) + " Dein Entwurf bleibt erhalten."; }
     ST.busy = false; sichern(); renderIst(); renderReal();
   }
   /* ---------- 15-Tage-Fragen ---------- */
@@ -45941,7 +45950,7 @@ details.rc-ziel[open]{background:rgba(255,255,255,.06)}
     var bl = offeneRote(Z, a.schwach); if (bl.length && String(a.schwach || "").trim()) t.push("Nicht erwähnt, aber rot: " + bl.map(function (z) { return z.satz; }).join("; "));
     ST.busy15 = true; ST.msg15 = ""; render15();
     try { await jfAnlegen(ART_15, "15-Tage-Fragen", t.join("\n\n")); ST.f15 = {}; ST.msg15 = "Gespeichert in Notion (Journal, Art „15 Tage“). Die Periodenanalyse liest sie mit."; }
-    catch (e) { ST.msg15 = (typeof schreibFehler === "function" ? schreibFehler(e, "speicherst") : "Speichern fehlgeschlagen.") + " Dein Entwurf bleibt erhalten."; }
+    catch (e) { ST.msg15 = fehlerText(e) + " Dein Entwurf bleibt erhalten."; }
     ST.busy15 = false; sichern(); render15();
   }
   /* ---------- Umschalter, Ereignisse ---------- */
