@@ -21017,12 +21017,13 @@ const RES_NACH_GUT = [ "ruhig", "klar", "fokussiert", "wach", "leicht", "regulie
 
 function resNachher(schlank) {
  const seq = resState.modus === "Feierabend" || resState.modus === "Meeting-Prep";
+ const ohneInt = resState.modus === "Zyklisches Seufzen";
  const nachChips = l => '<div class="nchips">' + l.map(z => '<button type="button" class="nchip' + (resState.nachher === z ? " on" : "") + '" data-rnach="' + esc(z) + '">' + esc(z) + "</button>").join("") + "</div>";
  let h = '<div class="res-nach">';
  if (!schlank) {
-  h += '<p class="res-lab">Danach</p>' + (seq ? nachChips([ "bereit", "ruhiger", "unverändert" ]) : nachChips(RES_NACH_GUT) + '<p class="res-lab res-lab-sub">noch da</p>' + nachChips(RES_ZUSTAND.map(z => z[0]))) + '<p class="res-lab">Intensität danach</p><div class="rpe-reihe">' + Array.from({
+  h += '<p class="res-lab">Danach</p>' + (seq ? nachChips([ "bereit", "ruhiger", "unverändert" ]) : nachChips(RES_NACH_GUT) + '<p class="res-lab res-lab-sub">noch da</p>' + nachChips(RES_ZUSTAND.map(z => z[0]))) + (ohneInt ? "" : '<p class="res-lab">Intensität danach</p><div class="rpe-reihe">' + Array.from({
    length: 10
-  }, (_, i) => '<button type="button" data-rintn="' + (i + 1) + '" aria-pressed="' + (resState.intNachher === i + 1) + '">' + (i + 1) + "</button>").join("") + "</div>";
+  }, (_, i) => '<button type="button" data-rintn="' + (i + 1) + '" aria-pressed="' + (resState.intNachher === i + 1) + '">' + (i + 1) + "</button>").join("") + "</div>");
  } else {
   h += '<p class="res-hinweis">Im Verlauf festhalten, dass der Auslöser zwischenmenschlich war — ' + "ohne Vorher/Nachher, weil hier keine Übung stattgefunden hat.</p>";
  }
@@ -21224,6 +21225,7 @@ async function resSpeichern() {
  felder[R.pfad] = "eigene Übung";
  felder[R.uebung] = resUebungName();
  if (resState.nachher) felder[R.nachher] = resState.nachher;
+ if (resState.modus === "Zyklisches Seufzen") resState.intNachher = null;
  if (resState.intNachher != null) felder[R.intNachher] = String(resState.intNachher);
  if (resState.intensitaet != null && resState.intNachher != null) felder[R.delta] = String(resState.intensitaet - resState.intNachher);
  const zusatz = Object.entries(resState.felder).filter(([, v]) => String(v || "").trim()).map(([k, v]) => k + ": " + String(v).trim()).join("\n");
@@ -42813,6 +42815,7 @@ function zeigeTab(id, scrollen) {
   behavior: "instant"
  });
  if (window.__animWache) setTimeout(window.__animWache.scan, 700);
+ if (unter && window.rdUnterWahl) window.rdUnterWahl(unter);
  if (unter === "s-mobility") mobAuf(true);
  if (unter) requestAnimationFrame(() => {
   const u = document.getElementById(unter);
@@ -44767,6 +44770,8 @@ function rdAnwenden(nav){var tab=R.getAttribute('data-tab');document.querySelect
  d.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.seg===w))});
  if(nav){var y=d.getBoundingClientRect().top+scrollY-84;if(scrollY>y)scrollTo({top:y,behavior:'instant'});enter();setTimeout(function(){try{if(typeof render==='function'&&state&&state.journal)render();if(typeof mobZeigen==='function'&&w==='mobility')mobZeigen();if(typeof trsZeigen==='function'&&tab==='s-training')trsZeigen();}catch(e){}dispatchEvent(new Event('resize'))},30);}}
 function rdHash(){var u=UNTER[location.hash.slice(1)];if(u){WAHL[u[0]]=u[1];}}
+/* Teil 289b: Sprung per zeigeTab(Untertab-Id) waehlt den Untertab mit */
+window.rdUnterWahl=function(id){var u=UNTER[id];if(!u)return;WAHL[u[0]]=u[1];rdAnwenden(true);};
 rdHash();window.addEventListener('hashchange',function(){rdHash();rdAnwenden(true);});
 new MutationObserver(function(){rdAnwenden(false);}).observe(R,{attributes:true,attributeFilter:['data-tab']});
 setTimeout(function(){rdAnwenden(false)},800);
