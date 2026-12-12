@@ -26212,24 +26212,15 @@ function ciNachtragStarten() {
  ciState.typ = "Abend";
  ciState.werte = {};
  ciState.msg = null;
+ lxaState.schritt = 0;
 }
 
 function ciNachtragHtml() {
- const d = ciState.d, emo = lxmWert("emoAbend"), fk = lxmWert("fokus10");
- return '<div class="ci-nt"><div class="ci-nt-kopf"><b>Gestern Abend nachtragen</b><span>' + esc(d.slice(8, 10) + "." + d.slice(5, 7) + ".") + ' · wird als „nachgetragen“ markiert</span><button type="button" class="nbtn" id="ci-nt-weg">Abbrechen</button></div>' + '<p class="lxa-frage">Wie hast du dich gestern am Ende des Tages gefühlt?</p>' + '<div class="lxm-chips lxa-emo">' + EMO_ABEND.map(o => lxmKachel("emoAbend", o, esc(o), emo === o)).join("") + "</div>" + '<p class="lxa-frage">Wie gut war dein Fokus gestern?</p>' + '<div class="lxa-skala">' + [ "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" ].map(o => lxmKachel("fokus10", o, o, fk === o)).join("") + "</div>" + lxaText("stress", "Herausforderungen", "Was hat gestern gezogen?") + lxaText("gelernt", "Gelernt", "Was hast du gestern gelernt?") + "</div>";
+ const d = ciState.d;
+ return '<div class="ci-nt"><div class="ci-nt-kopf"><b>Gestern Abend nachtragen</b><span>' + esc(d.slice(8, 10) + "." + d.slice(5, 7) + ".") + ' · wird als „nachgetragen“ markiert</span><button type="button" class="nbtn" id="ci-nt-weg">Abbrechen</button></div></div>';
 }
 
-function ciNachtragBinden(el) {
- el.querySelectorAll("[data-lxw]").forEach(b => b.addEventListener("click", () => {
-  for (const k of [ "stress", "gelernt" ]) {
-   const i = $("#ci-f-" + k);
-   if (i) ciState.werte[k] = i.value;
-  }
-  const k = b.dataset.lxw, v = b.dataset.v;
-  ciState.werte[k] = lxmWert(k) === v ? "" : v;
-  ciState.msg = null;
-  renderCheckin();
- }));
+function ciNachtragBinden() {
  const w = $("#ci-nt-weg");
  if (w) w.addEventListener("click", () => {
   ciState.nachtrag = false;
@@ -26666,6 +26657,7 @@ function belastungHtml() {
 let ckaCheckMsg = null;
 
 function ckaPlanCheckHtml() {
+ if (ciState.nachtrag) return "";
  if (typeof auRecs !== "function" || state.ausr == null) return "";
  const heute = heuteIso(), w = auWoop(montagVon(heute));
  if (!w || !String(w.dann || "").trim()) return "";
@@ -26678,6 +26670,7 @@ function abschlussHtml() {
 }
 
 function journalHinweisHtml() {
+ if (ciState.nachtrag) return "";
  const da = typeof jfRecs === "function" && jfRecs().some(x => x.d === heuteIso() && x.art !== "Framework");
  const spaet = (new Date).getHours() >= 21;
  return '<div class="ckb-nav"><button type="button" class="nbtn" data-cka-journal="1">' + (da ? "Journal von heute ansehen →" : "Reflexion im Journal schreiben →") + "</button>" + (spaet ? '<button type="button" class="nbtn" data-cka-entladen="1">Kopf leeren →</button>' : "") + "</div>";
@@ -29972,7 +29965,8 @@ function renderCheckin() {
  }
  const lxAbend = typ === "Abend";
  const lxMorgen = typ === "Morgen" || lxAbend;
- if (ciState.nachtrag) h += ciNachtragHtml(); else if (lxAbend) h += lxaState.klassisch ? lxAbendHtml(iso) : ckaHtml(iso); else if (lxMorgen) h += lxmState.klassisch ? lxMorgenHtml(iso) : ckbHtml(iso);
+ if (ciState.nachtrag) h += ciNachtragHtml();
+ if (lxAbend) h += lxaState.klassisch ? lxAbendHtml(iso) : ckaHtml(iso); else if (lxMorgen) h += lxmState.klassisch ? lxMorgenHtml(iso) : ckbHtml(iso);
  const zahlen = CI_FELDER[typ].filter(f => f[3] === "zahl");
  if (zahlen.length && !lxMorgen) h += '<div class="ci-zahlen">' + zahlen.map(([k, label, platz]) => '<label class="ci-feld">' + esc(label) + '<input type="text" inputmode="numeric" id="ci-f-' + k + '" placeholder="' + esc(platz) + '" value="' + esc(ciState.werte[k] || "") + '"></label>').join("") + "</div>";
  if (typ === "Morgen" && !lxMorgen && letzteTage && letzteTage.length) {
@@ -30013,7 +30007,8 @@ function renderCheckin() {
   ciNachtragStarten();
   renderCheckin();
  });
- if (ciState.nachtrag) ciNachtragBinden(el); else if (lxAbend) {
+ if (ciState.nachtrag) ciNachtragBinden();
+ if (lxAbend) {
   lxAbendBinden(el);
   if (!lxaState.klassisch) ckaBinden(el);
  } else if (lxMorgen) {
@@ -30025,7 +30020,7 @@ function renderCheckin() {
    if (i) ciState.werte[k] = i.value;
   }
   ciKnopf(typ, c, rec);
-  if (ciState.nachtrag) {} else if (lxAbend) lxAbendFortschritt(); else if (lxMorgen) lxMorgenFortschritt();
+  if (lxAbend) lxAbendFortschritt(); else if (lxMorgen) lxMorgenFortschritt();
  };
  el.querySelectorAll("textarea, input, select").forEach(i => {
   i.addEventListener("input", nachfuehren);
