@@ -5065,7 +5065,6 @@ div.rsb-tile { cursor: default; }
 .hb-hero .ins-top p { font-size: .82rem; line-height: 1.35; }
 .hb-hero .ins-top .ins-top-akt { color: var(--on-hero); font-weight: 700; }
 .hb-ins:hover .ins-top { background: rgba(var(--on-hero-rgb),.14); }
-.hb-termine { grid-column: span 2; }
 .hb-fuss { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
 .hb-fuss .rsb-dauer { margin: 0; }
 .rsb-grid a.rsb-tile { color: var(--ink); text-decoration: none; }
@@ -5081,8 +5080,6 @@ div.rsb-tile { cursor: default; }
 .hb-chips span { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--rule-strong); font: 600 .74rem Archivo, system-ui, sans-serif; }
 .hb-chips span.da { background: var(--accent-2); border-color: var(--accent-2); color: var(--on-hero); }
 .hb-chips span.hb-gelb { border-color: var(--warn) !important; color: var(--warn) !important; }   
-.hb-term { font-size: .82rem; }
-.hb-term b { font-family: Inter, system-ui, sans-serif; }
 .hb-chip { flex-shrink: 0; border-radius: 999px; background: var(--surface-alt); color: var(--ink); padding: 10px 14px; font: 500 .82rem Archivo, system-ui, sans-serif; text-decoration: none; min-height: 40px; box-sizing: border-box; display: inline-flex; align-items: center; }
 @media (min-width: 64rem) { .hb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px; } .hb-kopf,.hb .rsb-chips,.hb .hb-schnell{ grid-column: 1 / -1; } }
 
@@ -5122,15 +5119,29 @@ div.rsb-tile { cursor: default; }
   body #home-b .hb > .rsb-grid > .hb-essen { grid-column: 2 !important; grid-row: 2; }
   body #home-b .hb > .rsb-grid > .hb-gew { grid-column: 3 !important; grid-row: 2; }
   body #home-b .hb > .rsb-grid > .hb-wf-k { grid-column: 4 !important; grid-row: 2; }
-  body #home-b .hb > .rsb-grid > .hb-sup-k { grid-column: 4 !important; grid-row: 3; margin: 0 !important; padding: 14px !important; border-radius: 22px; min-width: 0; }
+  body #home-b .hb > .rsb-grid > .hb-sup-k { grid-column: 3 / 5 !important; grid-row: 3; margin: 0 !important; padding: 14px !important; border-radius: 22px; min-width: 0; }
   #home-b .hb-sup-k #sup-chips { display: flex; flex-wrap: wrap; gap: 5px; }
   #home-b .hb-sup-k #sup-chips .chip { min-height: 30px !important; padding: 4px 10px !important; font-size: .74rem !important; }
   #home-b .hb-sup-k #sup-sub, #home-b .hb-sup-k #sup-foot .sub, #home-b .hb-sup-k #sup-foot p { font-size: .68rem; }
   #home-b .hb-sup-k .p-head h4 { font-size: .8rem; margin: 0; }
+  #home-b .hb-sup-k #sup-foot p:not(.sup-akt) { display: none !important; }   
   #home-b .hb-sup-k #sup-sub, #home-b .hb-sup-k #sup-save:disabled, #home-b .hb-sup-k #sup-foot:has(#sup-save:disabled) .sup-msg { display: none !important; }
   body #home-b .hb > .rsb-grid > .uz-hrv { justify-content: flex-start !important; align-content: flex-start !important; }
-  body #home-b .hb > .rsb-grid > .hb-termine { grid-column: 3 !important; grid-row: 3; min-height: 0 !important; height: auto !important; justify-content: flex-start !important; }
-  body #home-b .hb > .rsb-grid > .uz-hrv { grid-column: 1 / 3 !important; grid-row: 3; }
+  body #home-b .hb > .rsb-grid > .uz-hrv { grid-column: 1 / 3 !important; grid-row: 3; }   
+  
+  #home-b .uz-hrv .uz-kurve { height: 66px !important; }
+  #home-b .rsb-tile.uz-hrv { gap: .4rem !important; }
+  #home-b .rsb-tile.hb-essen { gap: 6px !important; padding: 11px 14px !important; }
+  #home-b .hb-essen .hb-schnell .hb-chip { min-height: 30px !important; padding: 4px 12px !important; }
+  #home-b .hb > .hb-hero { padding-top: 8px !important; padding-bottom: 8px !important; }
+  #home-b .hb-essen .hb-es-haupt { min-height: 32px !important; padding: 5px 12px !important; }
+  body #home-b .hb > .rsb-grid { gap: 10px !important; }
+  #home-b .hb { gap: 10px !important; }
+  #home-b .hb-hero { padding-top: 10px !important; padding-bottom: 10px !important; }
+  #home-b .hb-kopf { margin-bottom: 0 !important; }
+  #home-b .hb-mini3 > .hb-mini { padding-top: 10px !important; padding-bottom: 10px !important; }
+  #home-b .hb-monat .hb-md { padding-top: 2px !important; padding-bottom: 2px !important; }
+  #home-b .uz-hrv .uz-ziffer { font-size: 34px !important; }
   
   #home-b .rsb-tile.hb-wf-k { display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important; gap: 8px !important; padding: 14px !important; min-height: 0 !important; }
   #home-b .hb-wf-kopf { display: flex; justify-content: space-between; align-items: baseline; }
@@ -5169,7 +5180,7 @@ div.rsb-tile { cursor: default; }
   #home-b .rsb-tile.hb-essen { min-height: 0 !important; gap: 8px !important; padding: 14px !important; }
   #home-b .hb-essen .hb-es-k { flex-direction: column; align-items: flex-start; gap: 1px; }
   #home-b .hb-essen .hb-es-msg { margin: 0; font-size: .68rem; }
-  #home-b .hb-essen #hb-essen-text { flex: 1 1 auto; min-height: 64px; resize: none; padding: 9px 11px; font-size: .8rem; }
+  #home-b .hb-essen #hb-essen-text { flex: 1 1 auto; min-height: 46px; resize: none; padding: 9px 11px; font-size: .8rem; }
   #home-b .hb-essen .hb-es-go { flex-wrap: wrap; gap: 6px; }
   #home-b .hb-essen .hb-es-haupt { min-height: 38px; padding: 8px 12px; font-size: .8rem; flex: 1 1 auto; }
   #home-b .hb-essen .hb-es-liste { max-height: 260px; overflow: auto; }
@@ -7285,11 +7296,7 @@ button.hbox:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
        <div id="hk-wf-slot"><div id="wf-body"></div></div>
        
      </div>
-     <div class="card panel" id="hk-auf">
-       <div class="p-head"><h3>Aufgaben</h3><span class="p-meta snap-fort" id="hh-auf-fort"></span></div>
-       <div class="lx-bar hk-bar"><i id="hh-auf-bar" style="width:0%"></i></div>
-       <div id="hh-auf"></div>
-     </div>
+     
      <div class="card panel" id="hk-sup">
        <div id="hk-sup-slot"><div class="home-sub-block" id="sup-block">
           <div class="p-head"><h4>Supplemente</h4>
@@ -24951,7 +24958,7 @@ function renderSup() {
   const bald = x.z.phase === "einnahme" && x.z.rest != null && x.z.rest <= 7 || x.z.phase === "fertig" || x.z.phase === "pause" && x.z.rest <= 7;
   return '<span style="' + (bald ? "color:var(--accent)" : "") + '">' + esc(x.n) + " — " + esc(suZyklusText(x.z)) + "</span>";
  }).join(" · ") + "</p>";
- if (supState.msg) foot += '<p class="sup-msg ' + supState.msgArt + '">' + supState.msg + "</p>"; else if (urlaubHeute) foot += '<p class="sup-msg" style="color:var(--ink-faint)">Urlaub — pausiert.</p>'; else if (!erfasst) foot += '<p class="sup-msg" style="color:var(--ink-faint)">Noch nichts eingetragen. ' + "Ohne Eintrag bleibt der Tag als <i>nicht erfasst</i> stehen — nicht als „nichts genommen“.</p>";
+ if (supState.msg) foot += '<p class="sup-msg sup-akt ' + supState.msgArt + '">' + supState.msg + "</p>"; else if (urlaubHeute) foot += '<p class="sup-msg" style="color:var(--ink-faint)">Urlaub — pausiert.</p>'; else if (!erfasst) foot += '<p class="sup-msg" style="color:var(--ink-faint)">Noch nichts eingetragen. ' + "Ohne Eintrag bleibt der Tag als <i>nicht erfasst</i> stehen — nicht als „nichts genommen“.</p>";
  $("#sup-foot").innerHTML = foot;
  $("#sup-chips").querySelectorAll("button.chip").forEach(b => b.addEventListener("click", () => {
   const n = b.dataset.sup, i = supState.pending.indexOf(n);
@@ -30082,7 +30089,7 @@ function renderHomeB(allDays) {
  const zeilen = tag ? tag.zeilen.filter(z => z.faellig || z.fertig) : [];
  const nF = zeilen.filter(z => z.fertig).length;
  const insIn = vg ? "" : insTopHtml(g1AllDays);
- let x = '<div class="hb">' + '<div class="hb-kopf"><div><span class="hb-gruss">' + esc(gruss) + '</span><b class="rsb-titel hb-titel">' + esc(WT[jetzt.getDay()]) + " " + jetzt.getDate() + "." + (jetzt.getMonth() + 1) + ".</b></div>" + '<div class="hb-ci"><span class="rsb-mini">Check-ins</span><div class="hh-ci" id="hb-ci"></div></div></div>' + (vg ? '<button type="button" class="hb-zurueck" data-hbtag="' + heuteIso() + '">' + esc("◂ Rückblick · zurück zu heute") + "</button>" : "") + '<div class="hb-links">' + '<div class="rsb-hero hb-hero"><div class="rsb-orb" aria-hidden="true"></div>' + '<div class="rsb-hero-t"><span class="rsb-mini">' + esc(jd.k) + "</span><b" + (jd.t.length > 28 ? ' class="hb-lang"' : "") + ">" + esc(jd.t) + "</b></div>" + '<span class="hb-txt">' + esc(jd.x) + "</span>" + '<div class="hb-fuss"><button type="button" class="rsb-play hb-play" data-hbgo="' + esc(jd.go) + '" aria-label="' + esc(jd.aria) + '"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>' + esc(jd.aria.replace(/ öffnen$/, "")) + "</span></button></div></div>" + (insIn ? '<a class="rsb-tile hb-ins-tile" href="#s-muster" data-jump="s-muster" aria-label="Alle Insights öffnen"><span class="rsb-mini">Insight</span>' + insIn + "</a>" : "") + "</div>" + '<div class="rsb-grid">' + '<a class="rsb-tile" href="#s-recovery" data-jump="s-recovery"><span class="rsb-mini">Recovery</span><span class="rsb-ring">' + g1Ring(sc, fb) + "<b>" + (sc == null ? "–" : sc + "%") + "</b></span><em>" + (bez ? "HRV " + (bez.hrv == null ? "–" : fmt0(bez.hrv)) + " · Puls " + (bez.rhrN == null ? "–" : fmt0(bez.rhrN)) : "keine Messwerte") + "</em></a>" + '<a class="rsb-tile" href="#s-schlaf" data-jump="s-schlaf"><span class="rsb-mini">Schlaf</span><b class="rsb-gross">' + (bez && bez.dauer != null ? hhmm(bez.dauer) : "–") + "</b>" + '<span class="hb-bars">' + t7.map((o, i) => '<i style="height:' + Math.max(3, Math.round((o.dauer || 0) / maxD * 22)) + "px" + (i === t7.length - 1 ? ";background:var(--sleep-1, #8E7CF0)" : "") + '"></i>').join("") + "</span></a>" + '<a class="rsb-tile rsb-breit hb-gew" href="#s-gewohnheiten" data-jump="s-gewohnheiten"><span class="hb-gew-k"><span class="rsb-mini">' + (vg ? "Gewohnheiten" : "Gewohnheiten heute") + "</span><b>" + (tag ? nF + "/" + zeilen.length : "–") + '</b></span><span class="hb-chips">' + (tag ? zeilen.map(hbGewChip).join("") : "<span>wird geladen</span>") + "</span></a>" + '<div class="rsb-tile hb-termine"><span class="rsb-mini">' + (vg ? "Termine" : "Termine heute") + "</span>" + (kommend.length ? kommend.slice(0, 3).map(e => '<span class="hb-term"><b>' + esc(e.zeit) + "</b> " + esc(e.titel) + "</span>").join("") : "<em>" + (ev.length ? "keine mehr heute" : "keine Termine") + "</em>") + "</div>" + "</div>" + "</div>";
+ let x = '<div class="hb">' + '<div class="hb-kopf"><div><span class="hb-gruss">' + esc(gruss) + '</span><b class="rsb-titel hb-titel">' + esc(WT[jetzt.getDay()]) + " " + jetzt.getDate() + "." + (jetzt.getMonth() + 1) + ".</b></div>" + '<div class="hb-ci"><span class="rsb-mini">Check-ins</span><div class="hh-ci" id="hb-ci"></div></div></div>' + (vg ? '<button type="button" class="hb-zurueck" data-hbtag="' + heuteIso() + '">' + esc("◂ Rückblick · zurück zu heute") + "</button>" : "") + '<div class="hb-links">' + '<div class="rsb-hero hb-hero"><div class="rsb-orb" aria-hidden="true"></div>' + '<div class="rsb-hero-t"><span class="rsb-mini">' + esc(jd.k) + "</span><b" + (jd.t.length > 28 ? ' class="hb-lang"' : "") + ">" + esc(jd.t) + "</b></div>" + '<span class="hb-txt">' + esc(jd.x) + "</span>" + '<div class="hb-fuss"><button type="button" class="rsb-play hb-play" data-hbgo="' + esc(jd.go) + '" aria-label="' + esc(jd.aria) + '"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>' + esc(jd.aria.replace(/ öffnen$/, "")) + "</span></button></div></div>" + (insIn ? '<a class="rsb-tile hb-ins-tile" href="#s-muster" data-jump="s-muster" aria-label="Alle Insights öffnen"><span class="rsb-mini">Insight</span>' + insIn + "</a>" : "") + "</div>" + '<div class="rsb-grid">' + '<a class="rsb-tile" href="#s-recovery" data-jump="s-recovery"><span class="rsb-mini">Recovery</span><span class="rsb-ring">' + g1Ring(sc, fb) + "<b>" + (sc == null ? "–" : sc + "%") + "</b></span><em>" + (bez ? "HRV " + (bez.hrv == null ? "–" : fmt0(bez.hrv)) + " · Puls " + (bez.rhrN == null ? "–" : fmt0(bez.rhrN)) : "keine Messwerte") + "</em></a>" + '<a class="rsb-tile" href="#s-schlaf" data-jump="s-schlaf"><span class="rsb-mini">Schlaf</span><b class="rsb-gross">' + (bez && bez.dauer != null ? hhmm(bez.dauer) : "–") + "</b>" + '<span class="hb-bars">' + t7.map((o, i) => '<i style="height:' + Math.max(3, Math.round((o.dauer || 0) / maxD * 22)) + "px" + (i === t7.length - 1 ? ";background:var(--sleep-1, #8E7CF0)" : "") + '"></i>').join("") + "</span></a>" + '<a class="rsb-tile rsb-breit hb-gew" href="#s-gewohnheiten" data-jump="s-gewohnheiten"><span class="hb-gew-k"><span class="rsb-mini">' + (vg ? "Gewohnheiten" : "Gewohnheiten heute") + "</span><b>" + (tag ? nF + "/" + zeilen.length : "–") + '</b></span><span class="hb-chips">' + (tag ? zeilen.map(hbGewChip).join("") : "<span>wird geladen</span>") + "</span></a>" + "</div>" + "</div>";
  el.innerHTML = x;
  {
   const gT = el.querySelector(".rsb-grid");
@@ -30830,23 +30837,52 @@ function uzHrvKachel(all) {
   pfad += " C" + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + " " + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + " " + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + " " + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + " " + p2[0].toFixed(1) + " " + p2[1].toFixed(1);
  }
  const flaeche = pfad + " L" + pts[pts.length - 1][0].toFixed(1) + " " + H + " L" + pts[0][0].toFixed(1) + " " + H + " Z";
+ const dd = s => {
+  const q = s.split("-");
+  return +q[2] + "." + +q[1] + ".";
+ };
  const aus = t14.map((o, i) => o.hrv == null || o.hrv >= lo && o.hrv <= hi ? null : {
   i: i,
   o: o,
   unter: o.hrv < lo,
   c: o.hrv < lo ? "#F87171" : "#5EEAD4"
  }).filter(Boolean);
- const punkte = aus.map(a => '<i class="uz-hpkt" style="left:' + (X(a.i) / W * 100).toFixed(1) + "%;top:" + (Y(+a.o.hrv) / H * 100).toFixed(1) + "%;background:" + a.c + '"></i>').join("");
+ const punkte = aus.map(a => {
+  const g = uzHrvGrund(all, a.o.d, a.unter);
+  return '<i class="uz-hpkt" role="button" tabindex="0" data-hd="' + dd(a.o.d) + '" data-hv="' + Math.round(a.o.hrv) + '" data-hg="' + esc(g) + '" data-hc="' + a.c + '" title="' + esc(dd(a.o.d) + ": " + Math.round(a.o.hrv) + " ms · " + g) + '" style="left:' + (X(a.i) / W * 100).toFixed(1) + "%;top:" + (Y(+a.o.hrv) / H * 100).toFixed(1) + "%;background:" + a.c + '"></i>';
+ }).join("");
  const jung = aus.length ? aus[aus.length - 1] : null;
  const zust = heute.hrv < lo ? [ "unter deinem Bereich", "#FFDE00" ] : heute.hrv > hi ? [ "über deinem Bereich", "#16EC06" ] : [ "im Normalbereich", "#16EC06" ];
  const f = "#B4F25C", lp = pts[pts.length - 1];
- const dd = s => {
-  const q = s.split("-");
-  return +q[2] + "." + +q[1] + ".";
- };
  const svg = '<svg class="uz-kurve" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><defs>' + '<linearGradient id="uzHg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + f + '" stop-opacity=".35"/><stop offset="1" stop-color="' + f + '" stop-opacity="0"/></linearGradient></defs>' + '<rect x="0" y="' + Y(hi).toFixed(1) + '" width="' + W + '" height="' + (Y(lo) - Y(hi)).toFixed(1) + '" rx="4" style="fill:rgba(255,255,255,.07);stroke:none"/>' + '<line x1="0" x2="' + W + '" y1="' + Y(mw).toFixed(1) + '" y2="' + Y(mw).toFixed(1) + '" style="stroke:rgba(255,255,255,.22);stroke-dasharray:3 4"/>' + '<path d="' + flaeche + '" style="fill:url(#uzHg);stroke:none"/><path class="uz-linie" d="' + pfad + '" style="fill:none;stroke:' + f + ';stroke-width:2.2;stroke-linecap:round"/>' + '<circle cx="' + lp[0].toFixed(1) + '" cy="' + lp[1].toFixed(1) + '" r="4.5" style="fill:' + f + ';stroke:#0A0A0C;stroke-width:2"/></svg>';
  return '<a class="rsb-tile rsb-breit uz-hrv" href="#s-recovery" data-jump="s-recovery"><span class="uz-kopf"><span class="rsb-mini">HRV &amp; Ruhepuls · 14 Nächte</span>' + '<span class="uz-chip" style="--c:' + zust[1] + '">' + zust[0] + "</span></span>" + '<span class="uz-zahl"><b class="uz-ziffer" style="color:' + f + ';font-size:42px">' + Math.round(heute.hrv) + "</b>" + '<span class="uz-einh">ms HRV<em>Ruhepuls <b>' + (rTag ? Math.round(rTag.rhr) : "–") + "</b>" + rZus + (rhrMw ? " · Ø " + Math.round(rhrMw) : "") + "</em></span></span>" + '<span class="uz-chart">' + svg + punkte + '<span class="uz-band">dein Bereich ' + Math.round(lo) + "–" + Math.round(hi) + " ms</span></span>" + '<span class="uz-achse"><span>' + dd(t14[0].d) + "</span><span>Ø 30 Tage " + Math.round(mw) + " ms</span><span>heute</span></span>" + (jung ? '<span class="uz-hgrund"><i style="background:' + jung.c + '"></i><b>' + dd(jung.o.d) + ": " + Math.round(jung.o.hrv) + " ms</b> <span>" + esc(uzHrvGrund(all, jung.o.d, jung.unter)) + "</span>" + (aus.length > 1 ? " <em>+" + (aus.length - 1) + "</em>" : "") + "</span>" : "") + "</a>";
 }
+
+function uzHpktZeigen(pk) {
+ const t = pk.closest(".uz-hrv"), z = t && t.querySelector(".uz-hgrund");
+ if (!z) return;
+ t.querySelectorAll(".uz-hpkt.an").forEach(x => x.classList.remove("an"));
+ pk.classList.add("an");
+ z.innerHTML = '<i style="background:' + pk.dataset.hc + '"></i><b>' + esc(pk.dataset.hd + ": " + pk.dataset.hv + " ms") + "</b> <span>" + esc(pk.dataset.hg) + "</span>";
+}
+
+document.addEventListener("click", e => {
+ const pk = e.target.closest && e.target.closest(".uz-hpkt");
+ if (!pk) return;
+ e.preventDefault();
+ e.stopImmediatePropagation();
+ uzHpktZeigen(pk);
+}, true);
+
+document.addEventListener("mouseover", e => {
+ const pk = e.target.closest && e.target.closest(".uz-hpkt");
+ if (pk) uzHpktZeigen(pk);
+});
+
+document.addEventListener("focusin", e => {
+ const pk = e.target.closest && e.target.closest(".uz-hpkt");
+ if (pk) uzHpktZeigen(pk);
+});
 
 function uzHrvGrund(all, d, unter) {
  const i = all.findIndex(o => o.d === d), o = all[i], v = i > 0 ? all[i - 1] : null, g = [];
@@ -32127,37 +32163,6 @@ function renderHomeHero(allDays) {
   format: v => Math.round(v) + " %",
   aria: "Recovery ueber sieben Tage"
  });
-}
-
-function aufFristKurz(d) {
- const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ""));
- if (!m) return String(d || "");
- return m[3] + "." + m[2] + "." + (m[1] === heuteIso().slice(0, 4) ? "" : m[1].slice(2));
-}
-
-function renderHomeFokus() {
- const karte = document.getElementById("home-reihe");
- if (!sichtbar(karte)) return;
- const au = $("#hh-auf"), fort = $("#hh-auf-fort");
- if (state.auf == null) {
-  if (au) au.innerHTML = '<div class="snap-leer">wird geladen</div>';
-  return;
- }
- const heute = heuteIso();
- const offen = aufOffen();
- offen.sort((x, y) => (x[A.faellig] ? 0 : 1) - (y[A.faellig] ? 0 : 1) || String(x[A.faellig] || "").localeCompare(String(y[A.faellig] || "")));
- const alle = (state.auf || []).map(r => r.cellValuesByFieldId || {});
- const faellig = alle.filter(c => c[A.faellig] && c[A.faellig] <= heute);
- const fertig = faellig.filter(c => selName(c[A.status]) === "erledigt");
- const quote = faellig.length ? Math.round(fertig.length / faellig.length * 100) : null;
- if (fort) fort.innerHTML = quote != null ? "Fällig bis heute <b>" + quote + " %</b>" : "<b>–</b>";
- const bar = $("#hh-auf-bar");
- if (bar) bar.style.width = (quote || 0) + "%";
- if (au) au.innerHTML = offen.length ? offen.slice(0, 4).map(c => {
-  const spaet = c[A.faellig] && c[A.faellig] < heute;
-  return '<div class="au-zeile">' + (c.__id ? aufHakenBtn(c.__id) : '<span class="au-punkt"></span>') + '<span class="au-txt">' + esc(c[A.titel]) + (c[A.schritt] ? "<small>" + esc(c[A.schritt]) + "</small>" : "") + "</span>" + '<span class="au-frist' + (spaet ? " spaet" : "") + '">' + (c[A.faellig] ? esc(aufFristKurz(c[A.faellig])) : "ohne Frist") + "</span></div>";
- }).join("") + (offen.length > 4 ? '<a href="#s-aufgaben" class="snap-link" data-jump="s-aufgaben" ' + 'style="display:inline-block;margin-top:.5rem">Alle ' + offen.length + " Aufgaben →</a>" : "") : '<div class="snap-leer">Keine offene Aufgabe.</div>';
- if (au) aufHakenBinden(au);
 }
 
 function renderHome(allDays, days, tr, alleTrainTage) {
@@ -43989,7 +43994,6 @@ function renderKern() {
  renderHomeHero(allDays);
  if (renderAn("s-home")) renderHomeB(allDays);
  renderG3(allDays);
- if (renderAn("s-home")) renderHomeFokus();
  if (renderAn("s-recovery")) renderReady(allDays);
  if (renderAn("s-muster")) {
   renderWoche(allDays);
@@ -44217,7 +44221,8 @@ const TAB_PAARE = {
  "s-recovery": [ "s-schlaf" ],
  "s-meditation": [ "s-binaural" ],
  "s-woche": [ "s-analysen" ],
- "s-muster": [ "s-kontext" ]
+ "s-muster": [ "s-kontext" ],
+ "s-kalender": [ "s-aufgaben" ]
 };
 
 const TAB_ZIEL = {
@@ -44225,7 +44230,8 @@ const TAB_ZIEL = {
  "s-schlaf": "s-recovery",
  "s-binaural": "s-meditation",
  "s-analysen": "s-woche",
- "s-kontext": "s-muster"
+ "s-kontext": "s-muster",
+ "s-aufgaben": "s-kalender"
 };
 
 const RAIL_AUS_IDS = new Set([ "s-home", "s-reset", "s-meditation", "s-binaural", "s-journal", "s-denken", "s-ausrichtung", "s-training", "s-mobility", "s-labor", "s-recovery", "s-schlaf", "s-checkin", "s-gut", "s-tag", "s-kalender", "s-karriere", "s-finanzen", "s-kontext", "s-zeit" ]);
@@ -44249,7 +44255,7 @@ const NAV2 = [ {
 }, {
  g: "lx-mehr",
  titel: "Mehr",
- ids: [ "s-aufgaben", "s-notizen", "s-lese", "s-zeit", "s-labor", "s-finanzen", "s-karriere" ]
+ ids: [ "s-notizen", "s-lese", "s-zeit", "s-labor", "s-finanzen", "s-karriere" ]
 } ];
 
 const NAV2_AUS = new Set([ "s-befinden", "s-roh" ]);
@@ -46104,7 +46110,6 @@ html[data-rd^="g"]:root[data-lx="lifeos"]::after{ /* feines Korn gegen Banding *
 :root[data-lx="lifeos"][data-enter] section[id].on .lb-bar i,
 :root[data-lx="lifeos"][data-enter] section[id].on .les-fill,
 :root[data-lx="lifeos"][data-enter] section[id].on [class*="-bar"] > i:not([style*="left"]),
-:root[data-lx="lifeos"][data-enter] section[id].on #hh-auf-bar{ transform-origin:left center; animation:gGrow 1.1s cubic-bezier(.22,1,.36,1) .3s both; }
 /* Schlaf-Säulen steigen nacheinander auf */
 :root[data-lx="lifeos"][data-enter] section[id].on .rsb-tile i{ transform-origin:bottom; animation:gRise .7s cubic-bezier(.22,1,.36,1) both; }
 :root[data-lx="lifeos"][data-enter] section[id].on .rsb-tile i:nth-child(2){ animation-delay:.38s; } :root[data-lx="lifeos"][data-enter] section[id].on .rsb-tile i:nth-child(3){ animation-delay:.44s; }
@@ -46368,6 +46373,7 @@ if(document.readyState!=='loading')mv();else document.addEventListener('DOMConte
 var R=document.documentElement,T;function enter(){R.setAttribute('data-enter','');clearTimeout(T);T=setTimeout(function(){R.removeAttribute('data-enter')},1700);}
 var IC={puls:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',kreise:'<circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',kal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',hantel:'<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',stretch:'<circle cx="14" cy="4.5" r="1.8"/><path d="M13 8l-3 5 4 3v5M10 13l-5 1M13 8l5 3"/>',liste:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',balken:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',mond:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',sonne:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',stift:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',welle:'<path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/><path d="M2 17c2-4 4-4 6 0s4 4 6 0 4-4 6 0" opacity=".5"/>',lotus:'<path d="M12 20c-5 0-9-3-9-7 3 0 6 1 9 4 3-3 6-4 9-4 0 4-4 7-9 7Z"/><path d="M12 17c-2-3-2-7 0-11 2 4 2 8 0 11Z"/>',teller:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>',tasse:'<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path d="M17 10h2a2 2 0 0 1 0 4h-2M8 2v3M12 2v3"/>',pille:'<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/>',blatt:'<path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19l8-8"/>',herz:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',haken:'<path d="M20 6 9 17l-5-5"/>',flamme:'<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-7 6-7 11 0 1 .3 2 .7 3A4 4 0 0 1 6 15c0 4 2.7 7 6 7Z"/>',koffer:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>',pfad:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',euro:'<path d="M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10"/>',torte:'<path d="M21 12A9 9 0 1 1 12 3v9Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15Z"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
 var SEG={
+ 's-kalender':[['planer','Planer','Tag & Kalender','kal',['#s-kalender > h2','#kal-karte','#kal-tag-karte']],['aufgaben','Aufgaben','Offen & Fristen','liste',['#s-aufgaben']]],
  's-muster':[['ueberblick','Überblick','Diese Woche','puls',['#mu-b','#fdd-karte','#s-muster > .grid:not(:has(#mu-b))']],['kg','Körper-Geist','Zusammenhang','kreise',['#kgm-karte']],['verlauf','Verlauf','120 Tage','chart',['#hm-card','#ins-karte']],['kontext','Kontext','Wochentag','kal',['#s-kontext']]],
  's-training':[['heute','Heute','Plan & Session','hantel',['#trs-karte']],['mobility','Mobility','Routinen','stretch',['#s-mobility']],['workouts','Workouts','Vorlagen','liste',['#s-workouts']],['statistik','Statistik','Zeit & Volumen','balken',['#tr-zeit-auf','H:Training']]],
  's-recovery':[['heute','Heute','Score & Plan','puls',['#rec-gate','#rec-b','#rec-karte-ready']],['verlauf','Verlauf','Kalibrierung','chart',['#rec-karte-verlauf','#uz-ins-karte','#rec-karte-kalib']],['schlaf','Schlaf','Phasen & HRV','mond',['#s-schlaf']]],
@@ -46380,7 +46386,7 @@ var SEG={
  's-ziele':[['dash','Jahresplan','2027 & heute','kal',['#jp-dash']],['real','Realität','Notizbuch','balken',['#rc-umsch','#rc-real','#rc-ist']],['fuenf','5 Minuten','Timer & Schritte','flamme',['#jp-fuenf']],['bingo','Bingo','5 × 5','haken',['#jp-bingo']],['roadmap','Roadmap','4 Quartale','pfad',['#jp-road']],['notion','Notion','Ziele & Vision','liste',['#zg-b','#zg-karte']]],
 's-finanzen':[['ueberblick','Überblick','Vermögen & FIRE','torte',['#vx-b','#vx-hero','H:Asset Allocation','H:Vermögensentwicklung','H:FIRE-Ziel']],['budget','Budget','Ausgaben','euro',['#s-finanzen .vx-fuenf','H:Budget-Ampel','H:Ausgaben nach','H:Prüfpunkte','H:Gehaltsplan']],['erfassen','Erfassen','Stand','plus',['H:Stand erfassen']]]
 };
-var UNTER={'s-kontext':['s-muster','kontext'],'s-mobility':['s-training','mobility'],'s-workouts':['s-training','workouts'],'s-schlaf':['s-recovery','schlaf'],'s-binaural':['s-meditation','binaural']};
+var UNTER={'s-aufgaben':['s-kalender','aufgaben'],'s-kontext':['s-muster','kontext'],'s-mobility':['s-training','mobility'],'s-workouts':['s-training','workouts'],'s-schlaf':['s-recovery','schlaf'],'s-binaural':['s-meditation','binaural']};
 var WAHL={},AKT=null;
 function rdKarten(tab,tok){var sec=document.getElementById(tab);if(!sec)return[];if(tok.indexOf('H:')===0){var t=tok.slice(2);return [].slice.call(sec.querySelectorAll(':scope > .grid > *, :scope > div:not(.grid)')).filter(function(c){var h=c.querySelector('h3');return h&&h.textContent.trim().indexOf(t)===0;});}return [].slice.call(document.querySelectorAll(tok));}
 function rdAnwenden(nav){var tab=R.getAttribute('data-tab');document.querySelectorAll('.rd-aus').forEach(function(e){e.classList.remove('rd-aus')});var cfg=SEG[tab],d=document.getElementById('rd-seg');
@@ -47094,7 +47100,9 @@ a.rsb-tile .uz-cs i { max-width: 6px; }
 :root[data-lx="lifeos"] .uz-einh em{ font-style:normal; font-weight:400; color:#A1A1AA; font-size:.72rem; }
 :root[data-lx="lifeos"] .uz-einh em b{ color:#F4F4F5; }
 :root[data-lx="lifeos"] .uz-chart{ position:relative; display:block; }
-:root[data-lx="lifeos"] .uz-hpkt{ position:absolute; width:11px; height:11px; border-radius:50%; transform:translate(-50%,-50%); border:2px solid #0A0A0C; box-shadow:0 0 0 2px rgba(255,255,255,.12); }   /* Teil 298 */
+:root[data-lx="lifeos"] .uz-hpkt{ position:absolute; width:11px; height:11px; border-radius:50%; transform:translate(-50%,-50%); border:2px solid #0A0A0C; box-shadow:0 0 0 2px rgba(255,255,255,.12); cursor:pointer; z-index:2; }   /* Teil 298 */
+:root[data-lx="lifeos"] .uz-hpkt::after{ content:""; position:absolute; inset:-9px; border-radius:50%; }   /* Teil 300k: groessere Tippflaeche */
+:root[data-lx="lifeos"] .uz-hpkt.an, :root[data-lx="lifeos"] .uz-hpkt:hover{ box-shadow:0 0 0 3px rgba(255,255,255,.55); }
 :root[data-lx="lifeos"] .uz-hgrund{ display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; font-size:.72rem; color:#A1A1AA; align-self:stretch; }
 :root[data-lx="lifeos"] .uz-hgrund i{ width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
 :root[data-lx="lifeos"] .uz-hgrund b{ color:#E4E4E7; font-weight:600; }
