@@ -5121,9 +5121,28 @@ div.rsb-tile { cursor: default; }
   body #home-b .hb-mini3 > .hb-mini:nth-child(1) { grid-column: 2; } body #home-b .hb-mini3 > .hb-mini:nth-child(2) { grid-column: 3; } body #home-b .hb-mini3 > .hb-mini:nth-child(3) { grid-column: 4; }
   body #home-b .hb > .rsb-grid > .hb-essen { grid-column: 2 !important; grid-row: 2; }
   body #home-b .hb > .rsb-grid > .hb-gew { grid-column: 3 !important; grid-row: 2; }
-  body #home-b .hb > .rsb-grid > .hb-termine { grid-column: 4 !important; grid-row: 2; min-height: 0 !important; height: auto !important; justify-content: flex-start !important; }
-  body #home-b .hb > .rsb-grid > .hb-sl-kachel { grid-column: 1 !important; grid-row: 3; }
-  body #home-b .hb > .rsb-grid > .uz-hrv { grid-column: 2 / 5 !important; grid-row: 3; }
+  body #home-b .hb > .rsb-grid > .hb-wf-k { grid-column: 4 !important; grid-row: 2; }
+  body #home-b .hb > .rsb-grid > .hb-sup-k { grid-column: 4 !important; grid-row: 3; margin: 0 !important; padding: 14px !important; border-radius: 22px; min-width: 0; }
+  #home-b .hb-sup-k #sup-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  #home-b .hb-sup-k #sup-chips .chip { min-height: 30px !important; padding: 4px 10px !important; font-size: .74rem !important; }
+  #home-b .hb-sup-k #sup-sub, #home-b .hb-sup-k #sup-foot .sub, #home-b .hb-sup-k #sup-foot p { font-size: .68rem; }
+  #home-b .hb-sup-k .p-head h4 { font-size: .8rem; margin: 0; }
+  #home-b .hb-sup-k #sup-sub, #home-b .hb-sup-k #sup-save:disabled, #home-b .hb-sup-k #sup-foot:has(#sup-save:disabled) .sup-msg { display: none !important; }
+  body #home-b .hb > .rsb-grid > .uz-hrv { justify-content: flex-start !important; align-content: flex-start !important; }
+  body #home-b .hb > .rsb-grid > .hb-termine { grid-column: 3 !important; grid-row: 3; min-height: 0 !important; height: auto !important; justify-content: flex-start !important; }
+  body #home-b .hb > .rsb-grid > .uz-hrv { grid-column: 1 / 3 !important; grid-row: 3; }
+  
+  #home-b .rsb-tile.hb-wf-k { display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important; gap: 8px !important; padding: 14px !important; min-height: 0 !important; }
+  #home-b .hb-wf-kopf { display: flex; justify-content: space-between; align-items: baseline; }
+  #home-b .hb-wf-kopf b { font: 700 .85rem Inter, system-ui, sans-serif; }
+  #home-b .hb-wf-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  #home-b .hb-wf-l label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; font-size: .8rem; line-height: 1.3; }
+  #home-b .hb-wf-l input { margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+  #home-b .hb-wf-l li.haupt span { font-weight: 600; }
+  #home-b .hb-wf-l li.done span { text-decoration: line-through; opacity: .55; }
+  #home-b .hb-wf-k em { font-size: .78rem; opacity: .7; font-style: normal; }
+  #home-b .hb-wf-setzen { font-size: .78rem; color: var(--accent); text-decoration: none; }
+  #home-b:has(.hb-wf-k) ~ #home-reihe #hk-wf { display: none !important; }
   
   :root .hb-klein > .rsb-tile.hb-mini { display: grid !important; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; justify-items: start;
     column-gap: 12px; row-gap: 3px; text-align: left; padding: 12px 14px !important; }
@@ -5163,15 +5182,9 @@ div.rsb-tile { cursor: default; }
   #home-b .hb-hero .hb-ins-band > .rsb-mini { display: none; }
   #home-b .hb-hero .hb-ins-band, #home-b .hb-hero .hb-ins-band .ins-top { outline: 0 !important; background: none !important; background-image: none !important; box-shadow: none !important; }
   #home-b .hb-hero .hb-ins-band .ins-top { border: 0 !important; padding: 0 !important; margin: 0 !important; }
-  #home-b .hb-sl-kachel::before { content: "Schnell erfassen"; font-size: .72rem; font-weight: 600; opacity: .7; margin-bottom: 2px; }
   #home-b .hb-hero .hb-ins-band .ins-top p { margin: 0; font-size: .8rem; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   #home-b .hb-hero .hb-ins-band .ins-top p b { font-size: .86rem; }
   #home-b .hb-hero .hb-ins-band .ins-top-akt { -webkit-line-clamp: 1 !important; }
-  
-  #home-b .hb-sl-kachel { background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.08); border-radius: 22px; padding: 14px; align-content: center; }
-  #home-b .hb-sl-kachel .rsb-chips { display: grid !important; grid-template-columns: 1fr; gap: 8px; }
-  #home-b .hb-sl-kachel .hb-chip { justify-content: center; }
-  #home-b .hb-sl-kachel .hb-kaffee { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   #home-b .hb-essen .hb-es-link { display: none; }
   
   body #home-b .hb > .rsb-grid > .hb-gew { flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important; gap: 8px !important; padding: 14px !important; min-height: 0 !important; height: auto !important; }
@@ -5194,6 +5207,8 @@ div.rsb-tile { cursor: default; }
 .hb-es-weg { all: unset; cursor: pointer; padding: 0 6px; font-size: 1.1rem; color: var(--ink-soft); }
 
 .hb-schnell { display: grid; gap: 6px; min-width: 0; }
+.hb-essen .hb-schnell .hb-chip { min-height: 34px; padding: 6px 12px; font-size: .78rem; }   
+.hb-essen .hb-kaffee { display: flex; flex-wrap: wrap; gap: 6px; }
 .hb-chip.hb-kontext { background: var(--accent-hi, var(--accent)); color: #0A0A0C !important; border: 0; font-weight: 600; cursor: pointer; }
 .hb-chip.hb-kontext.on { box-shadow: 0 0 0 2px #0A0A0C inset; }
 .hb-kaffee { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -29734,11 +29749,29 @@ function hbBandPc(el) {
   ins.classList.add("hb-ins-band");
   hero.insertBefore(ins, fuss);
  }
- const sl = el.querySelector(".hb-schnell");
- if (grid && sl) {
-  sl.classList.add("hb-sl-kachel");
-  grid.appendChild(sl);
+ const sup = document.getElementById("hk-sup");
+ if (grid && sup && !el.closest(".hb-vg")) {
+  sup.classList.add("hb-sup-k");
+  grid.appendChild(sup);
  }
+ if (grid && !el.closest(".hb-vg")) {
+  grid.insertAdjacentHTML("beforeend", hbWfKachel());
+  grid.querySelectorAll(".hb-wf-k [data-hbwfdone]").forEach(b => b.addEventListener("change", async ev => {
+   b.disabled = true;
+   await wfokErledigt(b.dataset.hbwfdone, ev.target.checked);
+   renderBald();
+  }));
+ }
+}
+
+function hbWfKachel() {
+ if (state.wfok == null) return '<div class="rsb-tile hb-wf-k"><span class="rsb-mini">Wochenfokus</span><em>wird geladen</em></div>';
+ const rows = wfokWoche(montagVon(heuteIso())).slice(0, WF_MAX);
+ const erl = rows.filter(r => (r.cellValuesByFieldId || {})[WF.erledigt]).length;
+ return '<div class="rsb-tile hb-wf-k"><span class="hb-wf-kopf"><span class="rsb-mini">Wochenfokus</span>' + (rows.length ? "<b>" + erl + "/" + rows.length + "</b>" : "") + "</span>" + (rows.length ? '<ul class="hb-wf-l">' + rows.map((r, i) => {
+  const c = r.cellValuesByFieldId || {};
+  return '<li class="' + (c[WF.erledigt] ? "done" : "") + (i === 0 ? " haupt" : "") + '"><label><input type="checkbox" data-hbwfdone="' + esc(r.id) + '"' + (c[WF.erledigt] ? " checked" : "") + ">" + "<span>" + esc(c[WF.titel] || "–") + "</span></label></li>";
+ }).join("") + "</ul>" : '<em>Für diese Woche ist noch kein Fokus gesetzt.</em><a class="hb-wf-setzen" href="#s-ausrichtung" data-jump="s-ausrichtung">Fokus setzen ›</a>') + "</div>";
 }
 
 function hbKompakt(el) {
@@ -29777,7 +29810,7 @@ const HB_ESSEN_ZEIT = {
 function hbEssenHtml() {
  const h = heuteIso(), heute = mahlzeiten()[h] || [];
  const kcal = heute.reduce((a, e) => a + (num(e.kcal) || 0), 0), prot = heute.reduce((a, e) => a + (num(e.protein) || 0), 0);
- let x = '<div class="rsb-tile rsb-breit hb-essen"><span class="hb-es-k"><span class="rsb-mini">Heute gegessen</span><span class="hb-es-n">' + (heute.length ? heute.length + (heute.length === 1 ? " Mahlzeit · " : " Mahlzeiten · ") + fmt0(kcal) + " kcal · " + fmt0(prot) + " g Protein" : "noch nichts") + "</span></span>";
+ let x = '<div class="rsb-tile rsb-breit hb-essen"><span class="hb-es-k"><span class="rsb-mini">Heute gegessen</span><span class="hb-es-n">' + (heute.length ? heute.length + (heute.length === 1 ? " Mahlzeit · " : " Mahlzeiten · ") + fmt0(kcal) + " kcal · " + fmt0(prot) + " g Protein" : "noch nichts") + "</span></span>" + hbSchnellLogs();
  if (!hbEssen.liste) {
   x += '<textarea id="hb-essen-text" rows="2" placeholder="Diktieren oder tippen: Frühstück Porridge mit Beeren, Mittag Hähnchen mit Reis, Abendessen …"' + (hbEssen.busy ? " disabled" : "") + ">" + esc(hbEssen.text) + "</textarea>" + '<div class="hb-es-go"><button type="button" class="lx-tap hb-es-haupt" data-hbessen="schaetzen"' + (hbEssen.busy || !jfSampleDa() ? " disabled" : "") + ">" + (hbEssen.busy ? "Claude teilt auf …" : "✦ Aufteilen & schätzen") + "</button>" + '<a href="#s-ernaehrung" data-jump="s-ernaehrung" class="hb-es-link">einzeln loggen ›</a></div>' + (jfSampleDa() ? "" : '<p class="hb-es-msg">Claude ist hier nicht verfügbar — einzeln loggen.</p>');
  } else {
@@ -29806,6 +29839,7 @@ function hbEssenNeu(el) {
 function hbEssenBinden(el) {
  const k = el.querySelector(".hb-essen");
  if (!k) return;
+ hbSchnellBinden(el);
  const ta = k.querySelector("#hb-essen-text");
  if (ta) ta.addEventListener("input", () => {
   hbEssen.text = ta.value;
@@ -29940,41 +29974,10 @@ const hbSL = {
  msg: ""
 };
 
-function hbKontextChip() {
- const h = (new Date).getHours(), iso = heuteIso();
- let stress = null;
- try {
-  stress = uzResetHinweis(uzTag(iso), h);
- } catch (e) {
-  stress = null;
- }
- if (stress) return {
-  txt: "🫁 Stress hoch · kurzer Reset",
-  ziel: "s-reset"
- };
- if (h >= 19 && !ciAusgefuellt(iso, "Abend")) return {
-  txt: "🌙 Abend-Check-in",
-  ziel: "s-checkin",
-  ci: "Abend"
- };
- if (h >= 14 && h < 22) return {
-  txt: "☕ Kaffee nach " + KF_GRENZE,
-  kaffee: true
- };
- if (h < 11 && !ciAusgefuellt(iso, "Morgen")) return {
-  txt: "☀️ Morgen-Check-in",
-  ziel: "s-checkin",
-  ci: "Morgen"
- };
- return null;
-}
-
 function hbSchnellLogs() {
- const k = hbKontextChip();
- const a = (z, n, ci, cls) => '<a href="#' + z + '" data-jump="' + z + '"' + (ci ? ' data-ci="' + ci + '"' : "") + ' class="hb-chip' + (cls || "") + '">' + n + "</a>";
- let x = !k ? "" : k.kaffee ? '<button type="button" class="hb-chip hb-kontext' + (hbSL.kaffee ? " on" : "") + '" data-hbkaffee="1" aria-expanded="' + hbSL.kaffee + '">' + esc(k.txt) + "</button>" : a(k.ziel, esc(k.txt), k.ci, " hb-kontext");
- x += a("s-ernaehrung", "+ Mahlzeit") + a("s-reset", "+ Reset") + a("s-gut", "+ Bauch-Beschwerde");
- const reihe = k && k.kaffee && hbSL.kaffee ? '<div class="hb-kaffee">' + KF_GETRAENKE.slice(0, 4).map(([n, m]) => '<button type="button" class="hb-chip" data-hbkf="' + esc(n) + '" data-mg="' + m + '"' + (kfState.busy ? " disabled" : "") + ">+ " + esc(n) + "</button>").join("") + (hbSL.msg ? '<span class="hb-kf-msg">' + hbSL.msg + "</span>" : "") + "</div>" : hbSL.msg ? '<div class="hb-kaffee"><span class="hb-kf-msg">' + hbSL.msg + "</span></div>" : "";
+ if ((new Date).getHours() < 14) return "";
+ const x = '<button type="button" class="hb-chip hb-kontext' + (hbSL.kaffee ? " on" : "") + '" data-hbkaffee="1" aria-expanded="' + hbSL.kaffee + '">' + esc("☕ Kaffee nach " + KF_GRENZE) + "</button>";
+ const reihe = hbSL.kaffee ? '<div class="hb-kaffee">' + KF_GETRAENKE.slice(0, 4).map(([n, m]) => '<button type="button" class="hb-chip" data-hbkf="' + esc(n) + '" data-mg="' + m + '"' + (kfState.busy ? " disabled" : "") + ">+ " + esc(n) + "</button>").join("") + (hbSL.msg ? '<span class="hb-kf-msg">' + hbSL.msg + "</span>" : "") + "</div>" : hbSL.msg ? '<div class="hb-kaffee"><span class="hb-kf-msg">' + hbSL.msg + "</span></div>" : "";
  return '<div class="hb-schnell"><div class="rsb-chips">' + x + "</div>" + reihe + "</div>";
 }
 
@@ -30007,6 +30010,10 @@ function renderHomeB(allDays) {
  g1AllDays = allDays || g1AllDays;
  const el = $("#home-b");
  if (!sichtbar(el)) return;
+ {
+  const sup = document.getElementById("hk-sup"), hr = document.getElementById("home-reihe");
+  if (sup && hr && el.contains(sup)) hr.appendChild(sup);
+ }
  const vg = homeTag && homeTag < heuteIso() ? homeTag : null;
  if (!vg) homeTag = null;
  const tagAll = vg ? (allDays || []).filter(o => o.d <= vg) : allDays;
@@ -30075,9 +30082,8 @@ function renderHomeB(allDays) {
  const zeilen = tag ? tag.zeilen.filter(z => z.faellig || z.fertig) : [];
  const nF = zeilen.filter(z => z.fertig).length;
  const insIn = vg ? "" : insTopHtml(g1AllDays);
- let x = '<div class="hb">' + '<div class="hb-kopf"><div><span class="hb-gruss">' + esc(gruss) + '</span><b class="rsb-titel hb-titel">' + esc(WT[jetzt.getDay()]) + " " + jetzt.getDate() + "." + (jetzt.getMonth() + 1) + ".</b></div>" + '<div class="hb-ci"><span class="rsb-mini">Check-ins</span><div class="hh-ci" id="hb-ci"></div></div></div>' + (vg ? '<button type="button" class="hb-zurueck" data-hbtag="' + heuteIso() + '">' + esc("◂ Rückblick · zurück zu heute") + "</button>" : "") + '<div class="hb-links">' + '<div class="rsb-hero hb-hero"><div class="rsb-orb" aria-hidden="true"></div>' + '<div class="rsb-hero-t"><span class="rsb-mini">' + esc(jd.k) + "</span><b" + (jd.t.length > 28 ? ' class="hb-lang"' : "") + ">" + esc(jd.t) + "</b></div>" + '<span class="hb-txt">' + esc(jd.x) + "</span>" + '<div class="hb-fuss"><button type="button" class="rsb-play hb-play" data-hbgo="' + esc(jd.go) + '" aria-label="' + esc(jd.aria) + '"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>' + esc(jd.aria.replace(/ öffnen$/, "")) + "</span></button></div></div>" + (insIn ? '<a class="rsb-tile hb-ins-tile" href="#s-muster" data-jump="s-muster" aria-label="Alle Insights öffnen"><span class="rsb-mini">Insight</span>' + insIn + "</a>" : "") + "</div>" + '<div class="rsb-grid">' + '<a class="rsb-tile" href="#s-recovery" data-jump="s-recovery"><span class="rsb-mini">Recovery</span><span class="rsb-ring">' + g1Ring(sc, fb) + "<b>" + (sc == null ? "–" : sc + "%") + "</b></span><em>" + (bez ? "HRV " + (bez.hrv == null ? "–" : fmt0(bez.hrv)) + " · Puls " + (bez.rhrN == null ? "–" : fmt0(bez.rhrN)) : "keine Messwerte") + "</em></a>" + '<a class="rsb-tile" href="#s-schlaf" data-jump="s-schlaf"><span class="rsb-mini">Schlaf</span><b class="rsb-gross">' + (bez && bez.dauer != null ? hhmm(bez.dauer) : "–") + "</b>" + '<span class="hb-bars">' + t7.map((o, i) => '<i style="height:' + Math.max(3, Math.round((o.dauer || 0) / maxD * 22)) + "px" + (i === t7.length - 1 ? ";background:var(--sleep-1, #8E7CF0)" : "") + '"></i>').join("") + "</span></a>" + '<a class="rsb-tile rsb-breit hb-gew" href="#s-gewohnheiten" data-jump="s-gewohnheiten"><span class="hb-gew-k"><span class="rsb-mini">' + (vg ? "Gewohnheiten" : "Gewohnheiten heute") + "</span><b>" + (tag ? nF + "/" + zeilen.length : "–") + '</b></span><span class="hb-chips">' + (tag ? zeilen.map(hbGewChip).join("") : "<span>wird geladen</span>") + "</span></a>" + '<div class="rsb-tile hb-termine"><span class="rsb-mini">' + (vg ? "Termine" : "Termine heute") + "</span>" + (kommend.length ? kommend.slice(0, 3).map(e => '<span class="hb-term"><b>' + esc(e.zeit) + "</b> " + esc(e.titel) + "</span>").join("") : "<em>" + (ev.length ? "keine mehr heute" : "keine Termine") + "</em>") + "</div>" + "</div>" + (vg ? "" : hbSchnellLogs()) + "</div>";
+ let x = '<div class="hb">' + '<div class="hb-kopf"><div><span class="hb-gruss">' + esc(gruss) + '</span><b class="rsb-titel hb-titel">' + esc(WT[jetzt.getDay()]) + " " + jetzt.getDate() + "." + (jetzt.getMonth() + 1) + ".</b></div>" + '<div class="hb-ci"><span class="rsb-mini">Check-ins</span><div class="hh-ci" id="hb-ci"></div></div></div>' + (vg ? '<button type="button" class="hb-zurueck" data-hbtag="' + heuteIso() + '">' + esc("◂ Rückblick · zurück zu heute") + "</button>" : "") + '<div class="hb-links">' + '<div class="rsb-hero hb-hero"><div class="rsb-orb" aria-hidden="true"></div>' + '<div class="rsb-hero-t"><span class="rsb-mini">' + esc(jd.k) + "</span><b" + (jd.t.length > 28 ? ' class="hb-lang"' : "") + ">" + esc(jd.t) + "</b></div>" + '<span class="hb-txt">' + esc(jd.x) + "</span>" + '<div class="hb-fuss"><button type="button" class="rsb-play hb-play" data-hbgo="' + esc(jd.go) + '" aria-label="' + esc(jd.aria) + '"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>' + esc(jd.aria.replace(/ öffnen$/, "")) + "</span></button></div></div>" + (insIn ? '<a class="rsb-tile hb-ins-tile" href="#s-muster" data-jump="s-muster" aria-label="Alle Insights öffnen"><span class="rsb-mini">Insight</span>' + insIn + "</a>" : "") + "</div>" + '<div class="rsb-grid">' + '<a class="rsb-tile" href="#s-recovery" data-jump="s-recovery"><span class="rsb-mini">Recovery</span><span class="rsb-ring">' + g1Ring(sc, fb) + "<b>" + (sc == null ? "–" : sc + "%") + "</b></span><em>" + (bez ? "HRV " + (bez.hrv == null ? "–" : fmt0(bez.hrv)) + " · Puls " + (bez.rhrN == null ? "–" : fmt0(bez.rhrN)) : "keine Messwerte") + "</em></a>" + '<a class="rsb-tile" href="#s-schlaf" data-jump="s-schlaf"><span class="rsb-mini">Schlaf</span><b class="rsb-gross">' + (bez && bez.dauer != null ? hhmm(bez.dauer) : "–") + "</b>" + '<span class="hb-bars">' + t7.map((o, i) => '<i style="height:' + Math.max(3, Math.round((o.dauer || 0) / maxD * 22)) + "px" + (i === t7.length - 1 ? ";background:var(--sleep-1, #8E7CF0)" : "") + '"></i>').join("") + "</span></a>" + '<a class="rsb-tile rsb-breit hb-gew" href="#s-gewohnheiten" data-jump="s-gewohnheiten"><span class="hb-gew-k"><span class="rsb-mini">' + (vg ? "Gewohnheiten" : "Gewohnheiten heute") + "</span><b>" + (tag ? nF + "/" + zeilen.length : "–") + '</b></span><span class="hb-chips">' + (tag ? zeilen.map(hbGewChip).join("") : "<span>wird geladen</span>") + "</span></a>" + '<div class="rsb-tile hb-termine"><span class="rsb-mini">' + (vg ? "Termine" : "Termine heute") + "</span>" + (kommend.length ? kommend.slice(0, 3).map(e => '<span class="hb-term"><b>' + esc(e.zeit) + "</b> " + esc(e.titel) + "</span>").join("") : "<em>" + (ev.length ? "keine mehr heute" : "keine Termine") + "</em>") + "</div>" + "</div>" + "</div>";
  el.innerHTML = x;
- hbSchnellBinden(el);
  {
   const gT = el.querySelector(".rsb-grid");
   if (gT) try {
