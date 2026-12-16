@@ -1370,7 +1370,9 @@
    "Stress Verlauf": verlauf.join(","),
    "Entspannt %": anteil(v => v < 40), "Normal %": anteil(v => v >= 40 && v < 60), "Mittel %": anteil(v => v >= 60 && v < 80), "Hoch %": anteil(v => v >= 80),
    Readiness: ganz(55, 92), Schlafscore: ganz(62, 90),
-   "Charge Morgen": chM, "Charge aktuell": t.heute ? Math.max(20, chM - jetztStunde * 2) : ganz(25, 45)
+   "Charge Morgen": chM, "Charge aktuell": t.heute ? Math.max(20, chM - jetztStunde * 2) : ganz(25, 45),
+   /* Teil 293: Hauptnacht in Minuten */
+   ...(() => { const ti = ganz(60, 110), re = ganz(70, 120), le = ganz(200, 260); return { Schlafdauer: ti + re + le, Tief: ti, REM: re, Leicht: le, Wach: ganz(5, 40) }; })()
   });
  }
  R.gut = [];
@@ -7209,6 +7211,12 @@ button.hbox:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
       <p class="sub" id="ready-sub">was die Werte über Belastbarkeit sagen — und was nicht</p>
       <div id="ready"></div>
     </div>
+    
+    <div class="card full" id="uz-ins-karte">
+      <h3>Was die Uhr zeigt</h3>
+      <p class="sub">Stress, Schlaf und Charge gegen Termine, Gefühl, Koffein und Pausen</p>
+      <div id="uz-ins"></div>
+    </div>
     <div class="card" id="rec-karte-kalib">
       <h3>Kalibrierung</h3>
       <p class="sub">Wie stark jeder Eingang mit deinem Befinden zusammenhängt</p>
@@ -10442,7 +10450,12 @@ const UZ = {
  chargeA: "chargeA",
  chargeMin: "chargeMin",
  chargeV: "chargeV",
- aktualisiert: "aktualisiert"
+ aktualisiert: "aktualisiert",
+ sDauer: "sDauer",
+ tief: "tief",
+ rem: "rem",
+ leicht: "leicht",
+ wach: "wach"
 };
 
 const UZ_PROP = {
@@ -10517,6 +10530,26 @@ const UZ_PROP = {
  aktualisiert: {
   name: "Aktualisiert",
   kind: "date"
+ },
+ sDauer: {
+  name: "Schlafdauer",
+  kind: "number"
+ },
+ tief: {
+  name: "Tief",
+  kind: "number"
+ },
+ rem: {
+  name: "REM",
+  kind: "number"
+ },
+ leicht: {
+  name: "Leicht",
+  kind: "number"
+ },
+ wach: {
+  name: "Wach",
+  kind: "number"
  }
 };
 
@@ -13539,6 +13572,21 @@ function byDay() {
   o.tief = s.tief;
   o.rem = s.rem;
   o.bett = s.bett;
+  o.quelle = o.quelle || "wp";
+ }
+ for (const z of uzRecs()) {
+  if (z.sDauer == null && z.schlaf == null && z.chargeM == null) continue;
+  const o = map.get(z.d) || blank(z.d);
+  map.set(z.d, o);
+  if (o.dauer == null && z.sDauer) {
+   o.dauer = z.sDauer;
+   o.tief = z.tief;
+   o.rem = z.rem;
+   o.wach = z.wach;
+   o.dauerUhr = true;
+  }
+  if (o.score == null && z.schlaf != null) o.score = z.schlaf;
+  if (o.charge == null && z.chargeM != null) o.charge = z.chargeM;
   o.quelle = o.quelle || "wp";
  }
  for (const [d, arr] of Object.entries(mahlzeiten())) {
@@ -21491,9 +21539,12 @@ const BER_GEWICHT = {
  hrv: 3,
  schlaf: 3,
  rhr: 2,
+ uhr: 2,
  kater: 2,
  energie: 2
 };
+
+const BER_MIN = 6;
 
 const BER_MAX = Object.values(BER_GEWICHT).reduce((a, b) => a + b, 0);
 
@@ -21539,6 +21590,16 @@ function bereitschaft(allDays) {
   if (z > 1.5) warn.push("Ruhepuls deutlich über deinem Schnitt");
   nimm("rhr", "Ruhepuls", fmt0(tag.rhrN) + " bpm", "Schnitt " + fmt0(bRhr.m) + " bpm über " + bRhr.n + " Tage · " + (z >= 0 ? "+" : "−") + fmt(Math.abs(z), 1) + " SD", a, a === 1 ? [ "go", "normal" ] : a === .5 ? [ "warn", "erhöht" ] : [ "stop", "deutlich erhöht" ]);
  }
+ const zr = uzTag(tag.d);
+ if (zr && zr.readiness != null) {
+  const vor = uzRecs().filter(z => z.d < tag.d).slice(-28).map(z => z.readiness);
+  const bR = baselineOf(vor);
+  const zz = bR ? (zr.readiness - bR.m) / bR.sd : null;
+  const a = zz != null ? zz >= -.5 ? 1 : zz >= -1.5 ? .5 : 0 : zr.readiness >= 70 ? 1 : zr.readiness >= 50 ? .5 : 0;
+  if (a === 0) warn.push("Uhr-Readiness deutlich unter deinem Schnitt");
+  if (zr.chargeM != null && zr.chargeM < 30) warn.push("HybridCharge am Morgen unter 30");
+  nimm("uhr", "Uhr-Readiness", fmt0(zr.readiness) + " / 100", (bR ? "Schnitt " + fmt0(bR.m) + " über " + bR.n + " Tage · " + (zz >= 0 ? "+" : "−") + fmt(Math.abs(zz), 1) + " SD" : "Stufen der Uhr") + (zr.chargeM != null ? " · Charge " + fmt0(zr.chargeM) : ""), a, a === 1 ? [ "go", "normal" ] : a === .5 ? [ "warn", "gedämpft" ] : [ "stop", "deutlich tief" ]);
+ }
  if (tag.kater != null) {
   const a = tag.kater <= 3 ? 1 : tag.kater <= 6 ? .5 : 0;
   if (tag.kater >= 7) warn.push("starker Muskelkater");
@@ -21548,7 +21609,7 @@ function bereitschaft(allDays) {
   const a = tag.mEnergie >= 7 ? 1 : tag.mEnergie >= 5 ? .5 : 0;
   nimm("energie", "Energie", fmt(tag.mEnergie, 0) + " / 10", "dein Check-in", a, a === 1 ? [ "go", "gut" ] : a === .5 ? [ "warn", "mittel" ] : [ "stop", "niedrig" ]);
  }
- const genug = gewicht >= BER_MAX / 2;
+ const genug = gewicht >= BER_MIN;
  const prozent = genug ? Math.round(punkte / gewicht * 100) : null;
  const band = prozent == null ? [ "grau", "zu wenig Daten", "Für eine Einschätzung fehlen Messwerte." ] : prozent >= 80 ? [ "go", "grüner Bereich", "Nichts spricht dagegen, heute voll durchzuziehen." ] : prozent >= 50 ? [ "warn", "eingeschränkt", "Trainieren ja — aber eher Technik, Umfang oder Grundlage als eine harte Einheit." ] : [ "stop", "zurückhaltend", "Mehrere Größen liegen unter deinem Normalzustand. Ein leichter Tag oder eine Pause kostet nichts." ];
  const gestern = allDays[idx - 1];
@@ -21579,7 +21640,7 @@ function renderReady(allDays) {
   return;
  }
  const zeilen = b.teile.map(t => '<div class="dnum"><span>' + esc(t.label) + (t.sub ? '<br><span class="dsub">' + esc(t.sub) + "</span>" : "") + '</span><span style="text-align:right;white-space:nowrap"><b>' + t.wert + "</b>" + (t.cls ? " " + statPill(t.cls[0], t.cls[1]) : "") + "</span></div>");
- el.innerHTML = '<div style="display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;margin-bottom:.6rem">' + statPill(b.band[0], b.band[1]) + (b.prozent == null ? "" : '<b style="font-size:1.1rem">' + b.prozent + " %</b>") + '<span style="font-size:.9rem">' + esc(b.band[2]) + "</span></div>" + '<div style="display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));column-gap:1.6rem">' + zeilen.join("") + "</div>" + (b.warn.length ? '<p class="rec-expl"><b>Was auffällt:</b> ' + esc(b.warn.join(" · ")) + ".</p>" : "") + (b.hartGestern ? '<p class="rec-expl">Gestern ' + fmt0(b.hartGestern.srpe) + " AU Training (RPE × Minuten) — eine gedämpfte HRV danach ist die normale Reaktion auf Belastung, kein Warnzeichen.</p>" : "") + '<p class="rec-expl">Gewichtet: HRV und Schlaf je 3, Ruhepuls, Muskelkater und Energie je 2. ' + "Ruhepuls zählt weniger als die HRV, weil beide dasselbe messen; Muskelkater und Energie " + "weniger, weil beide aus demselben Check-in stammen. Fehlende Werte fallen aus Zähler und " + "Nenner — heute " + b.gewicht + " von " + b.maxGewicht + " Gewichtspunkten belegt.</p>" + '<p class="rec-expl" style="color:var(--ink-faint)">Die Schwellen sind allgemeine Faustwerte ' + "(Abweichung von der eigenen Baseline), <b>nicht an deinen Daten validiert</b> — die Kalibrierung " + "im Recovery-Abschnitt zeigt bislang keinen Eingang, der bei dir stark genug mit dem Befinden " + "zusammenhängt. Das ist ein Messwert-Überblick, keine Trainings- oder medizinische Empfehlung.</p>";
+ el.innerHTML = '<div style="display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;margin-bottom:.6rem">' + statPill(b.band[0], b.band[1]) + (b.prozent == null ? "" : '<b style="font-size:1.1rem">' + b.prozent + " %</b>") + '<span style="font-size:.9rem">' + esc(b.band[2]) + "</span></div>" + '<div style="display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));column-gap:1.6rem">' + zeilen.join("") + "</div>" + (b.warn.length ? '<p class="rec-expl"><b>Was auffällt:</b> ' + esc(b.warn.join(" · ")) + ".</p>" : "") + (b.hartGestern ? '<p class="rec-expl">Gestern ' + fmt0(b.hartGestern.srpe) + " AU Training (RPE × Minuten) — eine gedämpfte HRV danach ist die normale Reaktion auf Belastung, kein Warnzeichen.</p>" : "") + '<p class="rec-expl">Gewichtet: HRV und Schlaf je 3, Ruhepuls, Uhr-Readiness, Muskelkater und Energie je 2. ' + "Ruhepuls zählt weniger als die HRV, weil beide dasselbe messen; Muskelkater und Energie " + "weniger, weil beide aus demselben Check-in stammen. Fehlende Werte fallen aus Zähler und " + "Nenner — heute " + b.gewicht + " von " + b.maxGewicht + " Gewichtspunkten belegt.</p>" + '<p class="rec-expl" style="color:var(--ink-faint)">Die Schwellen sind allgemeine Faustwerte ' + "(Abweichung von der eigenen Baseline), <b>nicht an deinen Daten validiert</b> — die Kalibrierung " + "im Recovery-Abschnitt zeigt bislang keinen Eingang, der bei dir stark genug mit dem Befinden " + "zusammenhängt. Das ist ein Messwert-Überblick, keine Trainings- oder medizinische Empfehlung.</p>";
  $("#ready-sub").textContent = "Stand " + b.tag.d + (b.tag.wbQuelle ? " · inklusive deinem Wohlbefinden-Check" : " · ohne Check-in");
 }
 
@@ -29721,7 +29782,11 @@ function uzRecs() {
    readiness: num(c[UZ.readiness]),
    schlaf: num(c[UZ.schlaf]),
    chargeM: num(c[UZ.chargeM]),
-   chargeA: num(c[UZ.chargeA])
+   chargeA: num(c[UZ.chargeA]),
+   sDauer: num(c[UZ.sDauer]),
+   tief: num(c[UZ.tief]),
+   rem: num(c[UZ.rem]),
+   wach: num(c[UZ.wach])
   };
  }).filter(z => /^\d{4}-\d{2}-\d{2}$/.test(z.d)).sort((a, b) => a.d < b.d ? -1 : 1);
 }
@@ -29838,6 +29903,8 @@ function uzHome(el, all) {
  const zS = zH && uzPunkte(zH.verlauf).length >= 2 ? [ zH, true ] : zG && uzPunkte(zG.verlauf).length ? [ zG, false ] : null;
  const st = zS ? uzStressKachel(zS[0], zS[1]) : null;
  if (st && nach) nach.insertAdjacentHTML("afterend", st);
+ const hw = uzResetHinweis(zH, (new Date).getHours());
+ if (hw) grid.insertAdjacentHTML("afterbegin", uzResetKachel(hw));
  const rec = grid.querySelector('a[href="#s-recovery"]');
  const zR = zH && (zH.readiness != null || zH.chargeA != null) ? zH : null;
  if (rec && zR && !rec.querySelector(".uz-rd")) {
@@ -29846,6 +29913,170 @@ function uzHome(el, all) {
   if (zR.chargeA != null) teile.push("Charge <b>" + Math.round(zR.chargeA) + "</b>");
   (rec.querySelector("em") || rec.lastElementChild).insertAdjacentHTML("afterend", '<span class="uz-rd">Uhr · ' + teile.join(" · ") + "</span>");
  }
+}
+
+function uzResetHinweis(z, jetztH) {
+ const pkt = uzPunkte(z && z.verlauf).sort((a, b) => a[0] - b[0]);
+ if (pkt.length < 2) return null;
+ const [h1, v1] = pkt[pkt.length - 2], [h2, v2] = pkt[pkt.length - 1];
+ if (h2 !== h1 + 1 || v1 < 60 || v2 < 60 || jetztH - h2 > 2 || h2 > jetztH) return null;
+ const gemacht = (state.reset || []).some(r => {
+  const c = r.cellValuesByFieldId || {};
+  const t = hhmmAus(c[R.uhrzeit]);
+  return String(c[R.datum] || "").slice(0, 10) === z.d && t && +t.slice(0, 2) >= h1;
+ });
+ return gemacht ? null : {
+  von: h1,
+  bis: h2 + 1,
+  mw: Math.round((v1 + v2) / 2)
+ };
+}
+
+function uzResetKachel(hw) {
+ return '<div class="rsb-tile rsb-breit uz-reset"><span class="uz-reset-t"><span class="rsb-mini">Stress erhöht</span>' + "<b>" + hw.von + "–" + hw.bis + " Uhr · Ø " + hw.mw + "</b><small>Zwei Stunden in Folge mittel oder hoch</small></span>" + '<button type="button" class="rsb-play hb-play uz-reset-go" data-hbgo="reset:Bedarf" aria-label="Kurzen Reset starten">' + '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>Kurzer Reset</span></button></div>';
+}
+
+const uzMw = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+
+function uzPearson(xs, ys) {
+ const n = xs.length;
+ if (n < 5) return null;
+ const mx = uzMw(xs), my = uzMw(ys);
+ let sxy = 0, sxx = 0, syy = 0;
+ for (let i = 0; i < n; i++) {
+  sxy += (xs[i] - mx) * (ys[i] - my);
+  sxx += (xs[i] - mx) ** 2;
+  syy += (ys[i] - my) ** 2;
+ }
+ return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null;
+}
+
+function uzInsights(allDays) {
+ const recs = uzRecs(), stunde = new Map(recs.map(z => [ z.d, new Map(uzPunkte(z.verlauf)) ]));
+ const out = [];
+ const plus = d => {
+  const t = new Date(d + "T12:00:00");
+  t.setDate(t.getDate() + 1);
+  return isoLokal(t);
+ };
+ const zahl = v => v == null ? "–" : String(Math.round(v));
+ if (state.cal) {
+  const mit = [], ohne = [];
+  for (const [d, h] of stunde) {
+   const ev = (state.cal[d] || []).filter(e => e.zeit && e.zeit !== "ganztägig").map(e => +e.zeit.slice(0, 2));
+   if (!ev.length) continue;
+   for (const [hh, v] of h) if (hh >= 8 && hh < 20) (ev.includes(hh) ? mit : ohne).push(v);
+  }
+  if (mit.length >= 4 && ohne.length >= 4) {
+   const d = uzMw(mit) - uzMw(ohne);
+   out.push({
+    k: "Termine",
+    wert: (d >= 0 ? "+" : "−") + Math.abs(Math.round(d)),
+    farbe: d > 5 ? "warn" : "go",
+    txt: "Stress in Stunden mit Terminbeginn Ø " + zahl(uzMw(mit)) + " gegen Ø " + zahl(uzMw(ohne)) + " ohne (8–20 Uhr, Tage mit Terminen)",
+    n: mit.length + " / " + ohne.length + " h"
+   });
+  }
+ }
+ const paar = (allDays || []).filter(o => o.stressN != null).map(o => [ o.stressN, (uzTag(o.d) || {}).stress ]).filter(p => p[1] != null);
+ const r = uzPearson(paar.map(p => p[0]), paar.map(p => p[1]));
+ if (r != null) out.push({
+  k: "Gefühl vs. Uhr",
+  wert: "r " + fmt(r, 2).replace("-", "−"),
+  farbe: Math.abs(r) >= .3 ? "go" : "warn",
+  txt: Math.abs(r) < .3 ? "Dein Stress-Gefühl am Morgen und der gemessene Tagesstress hängen kaum zusammen" : r > 0 ? "Gefühl und Messung gehen in dieselbe Richtung" : "Gefühl und Messung laufen gegeneinander",
+  n: paar.length + " Tage"
+ });
+ if (state.koffein) {
+  const spaet = new Set(kfRecs().filter(x => x.zeit.slice(11, 16) >= KF_GRENZE).map(x => x.zeit.slice(0, 10)));
+  const nm = {
+   j: [],
+   n: []
+  }, sc = {
+   j: [],
+   n: []
+  };
+  for (const z of recs) {
+   const k = spaet.has(z.d) ? "j" : "n", h = stunde.get(z.d);
+   const v = [ ...h ].filter(([hh]) => hh >= 14 && hh < 20).map(p => p[1]);
+   if (v.length >= 3) nm[k].push(uzMw(v));
+   const morgen = uzTag(plus(z.d));
+   if (morgen && morgen.schlaf != null) sc[k].push(morgen.schlaf);
+  }
+  if (sc.j.length >= 4 && sc.n.length >= 4) {
+   const d = uzMw(sc.j) - uzMw(sc.n);
+   out.push({
+    k: "Koffein nach 14 Uhr",
+    wert: (d >= 0 ? "+" : "−") + Math.abs(Math.round(d)),
+    farbe: d < -3 ? "stop" : d < 0 ? "warn" : "go",
+    txt: "Schlafscore danach Ø " + zahl(uzMw(sc.j)) + " gegen Ø " + zahl(uzMw(sc.n)) + " ohne" + (nm.j.length >= 4 && nm.n.length >= 4 ? " · Stress 14–20 Uhr Ø " + zahl(uzMw(nm.j)) + " gegen " + zahl(uzMw(nm.n)) : ""),
+    n: sc.j.length + " / " + sc.n.length + " Nächte"
+   });
+  }
+ }
+ const nacht = [];
+ for (const z of recs) {
+  const v = recs.find(x => x.d === plus(z.d));
+  if (v && v.chargeM != null && z.chargeA != null) nacht.push([ v.d, v.chargeM - z.chargeA ]);
+ }
+ if (nacht.length >= 4) {
+  const a7 = uzMw(nacht.slice(-7).map(x => x[1])), aa = uzMw(nacht.map(x => x[1]));
+  out.push({
+   k: "Charge über Nacht",
+   wert: (a7 >= 0 ? "+" : "−") + Math.abs(Math.round(a7)),
+   farbe: a7 >= aa - 3 ? "go" : "warn",
+   txt: "Morgenwert minus Vorabend, Ø der letzten " + Math.min(7, nacht.length) + " Nächte · alle Nächte Ø " + (aa >= 0 ? "+" : "−") + Math.abs(Math.round(aa)),
+   n: nacht.length + " Nächte"
+  });
+ }
+ const vorNach = liste => {
+  const d = [];
+  for (const [tag, t] of liste) {
+   const h = stunde.get(tag), hh = t ? +t.slice(0, 2) : null;
+   if (!h || hh == null || !h.has(hh - 1) || !h.has(hh + 1)) continue;
+   d.push(h.get(hh + 1) - h.get(hh - 1));
+  }
+  return d;
+ };
+ const quellen = [ [ "Nerve Reset", (state.reset || []).map(r => {
+  const c = r.cellValuesByFieldId || {};
+  return [ String(c[R.datum] || "").slice(0, 10), hhmmAus(c[R.uhrzeit]) ];
+ }) ], [ "Meditation", (state.med || []).map(r => {
+  const z = String((r.cellValuesByFieldId || {})[MED.zeitpunkt] || "");
+  return [ z.slice(0, 10), hhmmAus(z.slice(11)) ];
+ }) ] ];
+ for (const [name, l] of quellen) {
+  const d = vorNach(l);
+  if (d.length < 3) continue;
+  const m = uzMw(d);
+  out.push({
+   k: name,
+   wert: (m >= 0 ? "+" : "−") + Math.abs(Math.round(m)),
+   farbe: m <= -3 ? "go" : m < 3 ? "warn" : "stop",
+   txt: "Stress in der Stunde danach gegen die Stunde davor",
+   n: d.length + "×"
+  });
+ }
+ return {
+  out: out,
+  tage: recs.length
+ };
+}
+
+function renderUzIns(allDays) {
+ const el = $("#uz-ins");
+ if (!el || !sichtbar(el)) return;
+ if (state.uhr == null) {
+  el.innerHTML = '<div class="empty">wird geladen</div>';
+  return;
+ }
+ const {out: out, tage: tage} = uzInsights(allDays);
+ const farbe = {
+  go: "var(--good)",
+  warn: "var(--warn)",
+  stop: "var(--stop)"
+ };
+ el.innerHTML = !out.length ? '<div class="empty">Noch zu wenig Uhrdaten für Zusammenhänge.</div>' : '<div class="uz-ins">' + out.map(x => '<div class="uz-ins-z"><span class="uz-ins-k">' + esc(x.k) + "<small>" + esc(x.txt) + "</small></span>" + '<span class="uz-ins-w"><b style="color:' + farbe[x.farbe] + '">' + esc(x.wert) + "</b><small>" + esc(x.n) + "</small></span></div>").join("") + "</div>" + '<p class="rec-expl" style="color:var(--ink-faint)">Grundlage: die letzten ' + tage + " Tage der Uhr. Zusammenhänge, keine Ursachen — " + "der Uhr-Stress ist eine Schätzung aus der Herzfrequenzvariabilität.</p>";
 }
 
 function uzVorfuellen(iso) {
@@ -42503,6 +42734,7 @@ function renderKern() {
  if (renderAn("s-recovery")) {
   renderRecovery(allDays, days);
   renderRecB(allDays);
+  renderUzIns(allDays);
   renderRecHealth(allDays, days);
  }
  if (renderAn("s-befinden")) {
@@ -45051,7 +45283,7 @@ var IC={puls:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',kreise:'<circle cx="8" cy="12"
 var SEG={
  's-muster':[['ueberblick','Überblick','Diese Woche','puls',['#mu-b','#fdd-karte','#s-muster > .grid:not(:has(#mu-b))']],['kg','Körper-Geist','Zusammenhang','kreise',['#kgm-karte']],['verlauf','Verlauf','120 Tage','chart',['#hm-card','#ins-karte']],['kontext','Kontext','Wochentag','kal',['#s-kontext']]],
  's-training':[['heute','Heute','Plan & Session','hantel',['#trs-karte']],['mobility','Mobility','Routinen','stretch',['#s-mobility']],['workouts','Workouts','Vorlagen','liste',['#s-workouts']],['statistik','Statistik','Zeit & Volumen','balken',['#tr-zeit-auf','H:Training']]],
- 's-recovery':[['heute','Heute','Score & Plan','puls',['#rec-gate','#rec-b','#rec-karte-score','#rec-karte-ready']],['verlauf','Verlauf','Kalibrierung','chart',['#rec-karte-verlauf','#rec-karte-kalib','#rec-karte-val']],['schlaf','Schlaf','Phasen & HRV','mond',['#s-schlaf']]],
+ 's-recovery':[['heute','Heute','Score & Plan','puls',['#rec-gate','#rec-b','#rec-karte-score','#rec-karte-ready']],['verlauf','Verlauf','Kalibrierung','chart',['#rec-karte-verlauf','#uz-ins-karte','#rec-karte-kalib','#rec-karte-val']],['schlaf','Schlaf','Phasen & HRV','mond',['#s-schlaf']]],
  's-meditation':[['ueberblick','Überblick','Praxis','lotus',['#med-lx']],['eintrag','Einträge','Neu & alle','stift',['H:Neuer Eintrag','H:Alle Meditationen']],['binaural','Binaural','Beats','welle',['#s-binaural']]],
  's-ernaehrung':[['mahlzeiten','Mahlzeiten','Loggen & Makros','teller',['#ern-karte','#food-gate','H:Kalorien nach','H:Letzte Mahlzeiten']],['koffein','Koffein','Tagesbilanz','tasse',['#kf-b','#kf-karte']],['supps','Supplemente','Verwalten','pille',['H:Supplemente verwalten']]],
  's-gut':[['heute','Heute','Erfassen','blatt',['#gut-b','#gut-lx','H:Tag erfassen']],['eintraege','Einträge','Alle','liste',['H:Alle Einträge']],['muster','Muster','Essen × Bauch','kreise',['H:Muster: Ernährung']]],
@@ -45602,6 +45834,19 @@ enter();document.addEventListener('click',function(e){if(e.target.closest('#grp 
   alles();
   syncStart(0);
 })();</script>
+<style id="uz293-css">/* Teil 293: Hinweis Kurzer Reset + Uhr-Zusammenhaenge */
+.uz-reset{display:flex;align-items:center;justify-content:space-between;gap:.8rem;border-color:rgba(251,191,36,.35)!important;background:linear-gradient(135deg,rgba(251,191,36,.12),rgba(248,113,113,.06))!important}
+.uz-reset-t{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.uz-reset-t b{font-size:1.05rem;color:#FBBF24}
+.uz-reset-t small{color:var(--ink-faint,#A1A1AA);font-size:.78rem}
+.uz-reset-go{height:40px!important;white-space:nowrap;flex:none}
+.uz-ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));column-gap:1.6rem}
+.uz-ins-z{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;padding:.6rem 0;border-bottom:1px solid rgba(255,255,255,.06);min-width:0}
+.uz-ins-k{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.uz-ins-k small,.uz-ins-w small{color:var(--ink-faint,#A1A1AA);font-size:.76rem;line-height:1.35}
+.uz-ins-w{display:flex;flex-direction:column;align-items:flex-end;text-align:right;flex:none}
+.uz-ins-w b{font-size:1.15rem}
+</style>
 <style id="uz-css">/* Teil 292 (Alex, 16.12.2026): Uhrdaten auf Start - Schlaf-Ring, HRV-Band, Stress-Uhr */
 :root[data-lx="lifeos"] .uz-kopf{ display:flex; align-items:center; justify-content:space-between; gap:.4rem; width:100%; }
 :root[data-lx="lifeos"] .uz-chip{ font-size:.66rem; font-weight:600; letter-spacing:.01em; padding:.18rem .5rem; border-radius:999px; white-space:nowrap;
