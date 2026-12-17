@@ -1378,7 +1378,9 @@
      for (let h = 0; h <= ende; h++) out.push(h + ":" + Math.round(h <= 7 ? lo + (chM - lo) * h / 7 : chM - (chM - 30) * (h - 7) / 16 + ganz(-2, 2)));
      return out.join(","); })(),
    /* Teil 293: Hauptnacht in Minuten */
-   ...(() => { const ti = ganz(60, 110), re = ganz(70, 120), le = ganz(200, 260); return { Schlafdauer: ti + re + le, Tief: ti, REM: re, Leicht: le, Wach: ganz(5, 40) }; })()
+   ...(() => { const ti = ganz(60, 110), re = ganz(70, 120), le = ganz(200, 260); return { Schlafdauer: ti + re + le, Tief: ti, REM: re, Leicht: le, Wach: ganz(5, 40) }; })(),
+   /* Teil 311: Schritte direkt von der Uhr - etwas ueber dem Export (Sync-Luecke), heute ohne Wert = Rueckfall testen */
+   ...(t.heute ? {} : { Schritte: Math.round(t.schritte * 1.02) })
   });
  }
  R.uhrAlt = R.uhr.slice();   /* Teil 296: Kalender-Abfrage (ganze Historie); Live: letzter Monat + alle */
@@ -10844,7 +10846,8 @@ const UZ = {
  tief: "tief",
  rem: "rem",
  leicht: "leicht",
- wach: "wach"
+ wach: "wach",
+ schritte: "schritte"
 };
 
 const UZ_PROP = {
@@ -10938,6 +10941,10 @@ const UZ_PROP = {
  },
  wach: {
   name: "Wach",
+  kind: "number"
+ },
+ schritte: {
+  name: "Schritte",
   kind: "number"
  }
 };
@@ -14004,6 +14011,19 @@ function byDay() {
   }
   if (o.score == null && z.schlaf != null) o.score = z.schlaf;
   if (o.charge == null && z.chargeM != null) o.charge = z.chargeM;
+  o.quelle = o.quelle || "wp";
+ }
+ const heuteS = heuteIso();
+ for (const z of uzRecs()) {
+  if (!(z.schritte > 0)) continue;
+  const o = map.get(z.d) || blank(z.d);
+  map.set(z.d, o);
+  if (z.d === heuteS && o.schritte != null && o.schritte > z.schritte) {
+   o.schritteQ = "hde";
+   continue;
+  }
+  o.schritte = z.schritte;
+  o.schritteQ = "uhr";
   o.quelle = o.quelle || "wp";
  }
  for (const [d, arr] of Object.entries(mahlzeiten())) {
@@ -31637,6 +31657,7 @@ function uzRecs() {
    tief: num(c[UZ.tief]),
    rem: num(c[UZ.rem]),
    wach: num(c[UZ.wach]),
+   schritte: num(c[UZ.schritte]),
    chargeV: String(c[UZ.chargeV] || "")
   };
  }).filter(z => /^\d{4}-\d{2}-\d{2}$/.test(z.d));
