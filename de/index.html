@@ -5207,29 +5207,31 @@ div.rsb-tile { cursor: default; }
 @media (min-width: 1024px) { .gs-jf textarea { flex: 1 1 auto; } #gstart-b .hub-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } #gstart-b .hub-rel { grid-column: span 1; } }
 
 @media (min-width: 1024px) {
-  #gstart-b { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  #gstart-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
   #gstart-b #gs-eingabe { display: contents; }
-  #gstart-b .gs-jf { grid-column: 1; grid-row: 1 / span 2; align-self: stretch; }
-  #gstart-b .gs-ei-k { grid-column: 2; grid-row: 1; }
-  #gstart-b #gs-oben { grid-column: 2; grid-row: 2; min-width: 0; }
+  #gstart-b #gs-oben { grid-column: 1 / -1; grid-row: 1; min-width: 0; }
+  #gstart-b .gs-jf { grid-column: 1; grid-row: 2; }
+  #gstart-b .gs-ei-k { grid-column: 2; grid-row: 2; }
+  .gs-jf textarea { min-height: 5rem; }
   html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei, html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei .ckb-karte { padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; min-height: 0 !important; }
   html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei .ckb-karte { gap: 8px; }
-  html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei .ckb-karte::before, html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei .ckb-karte::after, html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei::before, html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei::after { display: none !important; }
+  html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei .ckb-karte::before, html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei .ckb-karte::after { display: none !important; }
   html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei .ckb-karte > .rsb-mini { display: none; }
   html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei .ckb-karte > b { font-size: 1.1rem !important; line-height: 1.25; }
   html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei .ckb-skala button { min-height: 32px !important; height: 32px; padding: 0 !important; font-size: .85rem; }
   html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei .au-hinweis { font-size: .78rem; margin: 0; }
   html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei .ckb-nav { margin-top: 0 !important; }
   html:root[data-lx] #gstart-b .gs-ei-k .ckb.ei .ckb-weiter { min-height: 30px !important; padding: 5px 14px !important; font-size: .8rem; }
-  #gstart-b .hub-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; }
-  #gstart-b .hub-grid > .rsb-tile { display: grid !important; grid-template-columns: 9.5rem auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 8px 10px 8px 14px !important; min-height: 0 !important; }
-  #gstart-b .hub-grid .rsb-mini { grid-column: 1; margin: 0; }
-  #gstart-b .hub-grid .hub-wert { grid-column: 2; grid-row: 1; font-size: 1rem !important; display: inline; }
-  #gstart-b .hub-grid .hub-sub { grid-column: 3; grid-row: 1; justify-self: end; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  #gstart-b .hub-grid .hub-go { grid-column: 4; grid-row: 1; margin: 0 !important; }
-  #gstart-b .hub-grid .hub-rel-r { grid-column: 2 / span 2; grid-row: 1; }
-  #gstart-b .hub-grid .hub-rel .hub-sub { display: none; }
-  #gstart-b .hub-grid .hub-rel-r i { width: 22px; height: 22px; font-size: .7rem; }
+  
+  html body #gstart-b #gs-oben .hub-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 8px !important; }
+  #gstart-b .hub-grid > .rsb-tile { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 2px; padding: 8px 10px 8px 14px !important; min-height: 0 !important; }
+  #gstart-b .hub-grid .rsb-mini { grid-column: 1; grid-row: 1; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gstart-b .hub-grid .hub-wert { grid-column: 1; grid-row: 2; font-size: 1rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gstart-b .hub-grid .hub-sub { display: none !important; }
+  #gstart-b .hub-grid .hub-rel-r { grid-column: 1; grid-row: 2; gap: 4px; }
+  #gstart-b .hub-grid .hub-rel-r i { width: 20px; height: 20px; font-size: .65rem; }
+  #gstart-b .hub-grid .hub-go { grid-column: 2; grid-row: 1 / span 2; margin: 0 !important; font-size: 0 !important; width: 34px; height: 34px; padding: 0 !important; display: grid; place-items: center; border-radius: 50%; }
+  #gstart-b .hub-grid .hub-go::after { content: "›"; font-size: 1.1rem; line-height: 1; }
 }
 @media (max-width: 1023px) { .hub-ein { padding: 12px !important; } .gs-ei-k .ckb-karte { padding: 14px !important; border-radius: 18px !important; } .gs-ei-k .ckb-karte b { font-size: 1.35rem; } }
 .hub-rel-r { display: flex; gap: 6px; }
