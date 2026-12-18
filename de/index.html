@@ -5744,6 +5744,8 @@ div.rsb-tile { cursor: default; }
 @media (max-width: 30rem) { .zg-hab { grid-template-columns: minmax(0, 1fr) auto; } .zg-dots { grid-column: 1; } }
 
 #kos-wechsel { margin-bottom: .8rem; }
+
+.card[hidden] { display: none !important; }
 .kos-w-kopf { display: flex; align-items: center; gap: 1rem; margin-top: .4rem; }
 
 .kos-a-stufen { margin: .35rem 0 .5rem; }
@@ -29540,7 +29542,8 @@ function g3Hero(o) {
 
 function g3Tile(mini, gross, em, o) {
  o = o || {};
- return '<div class="rsb-tile' + (o.cls ? " " + o.cls : "") + '"><span class="rsb-mini">' + mini + '</span><b class="rsb-gross"' + (o.farbe ? ' style="color:' + o.farbe + '"' : "") + ">" + gross + "</b><em>" + em + "</em></div>";
+ const lang = o.lang || String(gross).replace(/<[^>]*>/g, "").length > 5;
+ return '<div class="rsb-tile' + (o.cls ? " " + o.cls : "") + '"><span class="rsb-mini">' + mini + '</span><b class="rsb-gross' + (lang ? " rsb-lang" : "") + '"' + (o.farbe ? ' style="color:' + o.farbe + '"' : "") + ">" + gross + "</b><em>" + em + "</em></div>";
 }
 
 function g3Zu(ziel, mini, b, em) {
@@ -48842,7 +48845,9 @@ button.trb-rpe{appearance:none;border:0;cursor:pointer;margin-top:10px;width:aut
 #s-lese .lc-abandoned{ filter:grayscale(.7) brightness(.75); }
 #s-lese .lc-detail,#s-lese .lw-detail{ margin-top:.8rem; padding:.6rem .7rem .2rem; border-radius:16px !important; background:rgba(255,255,255,.035) !important; border:1px solid color-mix(in srgb,var(--accent-hi) 35%,transparent) !important; }
 /* C · Regal: ein Brett je Genre, Buchrücken mit senkrechtem Titel */
-#s-lese .lw{ display:grid; gap:18px; padding-top:.4rem; }
+#s-lese .lw{ display:grid; grid-template-columns:minmax(0,1fr); gap:18px; padding-top:.4rem; }
+/* Teil 323c: Reihe darf die Karte nicht verbreitern, sie scrollt quer */
+#s-lese .lw-brett,#s-lese .lw-reihe,#s-lese #lese-treffer,#s-lese .lbib-gruppe,#s-lese .lc-raster{ min-width:0; max-width:100%; }
 #s-lese .lw-kopf{ display:flex; align-items:center; gap:8px; margin:0 0 6px; font:700 .72rem Inter,system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#D4D4D8; }
 #s-lese .lw-kopf::before{ content:""; width:8px; height:8px; border-radius:2px; background:var(--gf); }
 #s-lese .lw-kopf span{ color:#71717A; letter-spacing:0; }
@@ -49909,8 +49914,8 @@ details.rc-ziel[open]{background:rgba(255,255,255,.06)}
     var v = vermDelta();
     if (!v) return { q: null, sagen: "500 € Anlagen + 500 € Liquidität/Monat", tun: "zu wenige Stände", sub: "Mindestens zwei Stände im Abstand von 2 Wochen nötig", quelle: "Vermögen · Stände" };
     var q = (Math.min(v.liq, 500) + Math.min(v.anl, 500)) / 1000;
-    return { q: q, sagen: "+1.000 €/Monat", tun: euro(v.liq + v.anl) + "/Monat", ist: v.liq + v.anl, soll: 1000,
-      sub: "Liquidität " + euro(v.liq) + " · Anlagen " + euro(v.anl) + " je Monat · Anlagen inkl. Kursschwankung",
+    return { q: q, sagen: "500 € Liquidität + 500 € Anlagen/Monat", tun: euro(v.liq + v.anl) + "/Monat", ist: v.liq + v.anl, soll: 1000,
+      sub: "Liquidität " + euro(v.liq) + " · Anlagen " + euro(v.anl) + " je Monat · je Topf zählen höchstens 500 € · Anlagen inkl. Kursschwankung",
       quelle: "Vermögen · Stände " + datumDe(v.von) + "–" + datumDe(v.bis) };
   }
   function mJournal(d, z) {
