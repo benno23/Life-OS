@@ -13948,6 +13948,10 @@ const UW_TYP = {
 
 const UW_LAUF = /^(laufen|running|trail running|treadmill|indoor running)$/i;
 
+const UW_GEHEN_MIN = 30;
+
+const uwSelbstGehen = z => !z.auto && WP_GEHEN_NIE.test(z.typ) && z.min != null && z.min >= UW_GEHEN_MIN;
+
 const UW_FELDER = [ "puls", "pulsMax", "last", "teA", "teAn", "vo2", "zid", "zAuto" ];
 
 const uwoMemo = {
@@ -14023,6 +14027,11 @@ function uwoEinmischen() {
   }
   if (best) {
    Object.assign(best, z.werte);
+   if (!best.einheit && uwSelbstGehen(z)) {
+    best.einheitHde = best.einheit;
+    best.einheit = true;
+    continue;
+   }
    if (!z.auto && !best.einheit && best.min != null && best.min < HDE_MIN_MIN) {
     best.einheitHde = best.einheit;
     best.einheit = best.typ === "Lauf" || wpEinheit(best.typ, best.min, best.km, best.d, best.kcal);
@@ -14040,7 +14049,7 @@ function uwoEinmischen() {
    nsi: null,
    zNeu: true
   }, z.werte);
-  e.einheit = !(z.auto && !(z.min >= HDE_MIN_MIN)) && (z.lauf || wpEinheit(z.typ, z.min, z.km, z.d, z.kcal));
+  e.einheit = uwSelbstGehen(z) || !(z.auto && !(z.min >= HDE_MIN_MIN)) && (z.lauf || wpEinheit(z.typ, z.min, z.km, z.d, z.kcal));
   const q = z.lauf ? state.runs : state.work;
   (q[z.d] = q[z.d] || []).push(e);
   neu++;
