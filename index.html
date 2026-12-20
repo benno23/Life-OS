@@ -48129,14 +48129,49 @@ function dsAkt() {
  }
 }
 
+const DS_IKON = {
+ '<path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path>': [ '<path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 7v2M6.3 10.3l1.4 1.4M17.7 10.3l-1.4 1.4"/>', '<path d="M12 3.5 18.5 12 12 20.5 5.5 12Z"/><circle cx="12" cy="12" r="1.4"/>' ],
+ '<path d="M12 20s-7-4.4-7-9.4A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.6c0 5-7 9.4-7 9.4Z"></path>': [ '<path d="M2 13h4l2-5 3 9 3-11 2 7h6"/>', '<path d="M7 4v16M17 4v16M7 12h10"/>' ],
+ '<path d="M12 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"></path><path d="M5 20l4-6h6l4 6M9 14v-3h6v3"></path>': [ '<path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10Z"/><path d="M17 4v3M15.5 5.5h3"/>', '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a4.25 4.25 0 0 1 0 8.5 4.25 4.25 0 0 0 0 8.5"/>' ],
+ '<path d="M4 6h16M4 12h16M4 18h16"></path>': [ '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6Z"/>', '<path d="M5 7h14M5 12h14M5 17h9"/>' ],
+ '<circle cx="11" cy="11" r="7"></circle><path d="M21 21l-5-5"></path>': [ '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/><path d="M7.5 12l2-2.5 1.5 1.5 1.5-2"/>', '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/><path d="M10.5 7.5 12 10.5 10.5 13.5 9 10.5Z"/>' ],
+ '<path d="M5 12h14M13 6l6 6-6 6"></path>': [ '<path d="M4 12h15"/><path d="M14 7l5 5-5 5"/>', '<path d="M3 12h17"/><path d="M16.5 8.5 20 12l-3.5 3.5"/><circle cx="3.5" cy="12" r=".9"/>' ],
+ '<rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M3 9h18M8 2v4M16 2v4"></path>': [ '<rect x="3" y="4.5" width="18" height="16" rx="4"/><path d="M8 2.5v4M16 2.5v4"/><path d="M6 17l4-5 2.5 2.5 2-2.5 3.5 5"/>', '<path d="M6 3h12v18H6Z"/><path d="M9 3v6l2-1.5L13 9V3"/><path d="M9 13h6M9 16h4"/>' ],
+ '<path d="M8 5v14l11-7z" fill="currentColor"></path>': [ '<path d="M8.5 5.8v12.4a1 1 0 0 0 1.5.9l9.3-6.2a1 1 0 0 0 0-1.7L10 5a1 1 0 0 0-1.5.8Z" fill="currentColor"/>', '<path d="M9 6.5v11l8.5-5.5Z" fill="currentColor"/>' ],
+ '<path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path>': [ '<path d="M3 20 9 10l4 6 3-4 5 8"/><path d="M3 20h18"/>', '<path d="M4 19h16"/><path d="M7 19V9M12 19V5M17 19v-7"/>' ],
+ '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"></path>': [ '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>', '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 4.8 5.7 6 4.5 7.2 3.3 6ZM4.5 10.8 5.7 12 4.5 13.2 3.3 12ZM4.5 16.8 5.7 18 4.5 19.2 3.3 18Z"/>' ],
+ '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>': [ '<path d="M3 17h18"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 17l3-5"/>', '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2"/><path d="M12 8v4l2.5 1.5"/>' ],
+ '<circle cx="8" cy="12" r="5"></circle><circle cx="16" cy="12" r="5"></circle>': [ '<path d="M2 18 8 9l4 5 3-3 7 7"/><circle cx="17" cy="6" r="2"/>', '<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/><path d="M12 8v8"/>' ],
+ '<path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"></path><path d="M2 17c2-4 4-4 6 0s4 4 6 0 4-4 6 0" opacity=".5"></path>': [ '<path d="M2 15c3-3 5-3 8 0s5 3 8 0 3-2 4-2"/><path d="M4 9l3-3 3 3 3-4 4 4 3-2" opacity=".55"/>', '<path d="M3 12c3-5 6-5 9 0s6 5 9 0"/>' ],
+ '<path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4"></path><circle cx="12" cy="12" r="3.5"></circle>': [ '<path d="M3 17h18"/><path d="M7 17a5 5 0 0 1 10 0"/><path d="M12 6v3M5.5 9.5l2 1.5M18.5 9.5l-2 1.5"/>', '<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.4 2.4M16.3 16.3l2.4 2.4M5.3 18.7l2.4-2.4M16.3 7.7l2.4-2.4"/>' ],
+ '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path>': [ '<path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10Z"/><path d="M17 4v3M15.5 5.5h3"/>', '<path d="M16 4a8.5 8.5 0 1 0 4 11A7 7 0 0 1 16 4Z"/><circle cx="19" cy="5" r=".8"/>' ],
+ '<path d="M12 5c1.5 2 2.5 4 2.5 6.5S13.5 16 12 18c-1.5-2-2.5-4-2.5-6.5S10.5 7 12 5z"></path><path d="M5 11c2 .5 4 2 5 5M19 11c-2 .5-4 2-5 5"></path>': [ '<path d="M12 3l5.5 7.5H14l4.5 6.5h-13L10 10.5H6.5Z"/><path d="M12 17v4"/>', '<path d="M12 21V7"/><path d="M12 10c-3 0-4.5-2-4.5-4.5C10 5.5 12 7 12 10ZM12 14c3 0 4.5-2 4.5-4.5C14 9.5 12 11 12 14ZM12 18c-3 0-4.5-2-4.5-4.5C10 13.5 12 15 12 18Z"/>' ],
+ '<path d="M20 6 9 17l-5-5"></path>': [ '<path d="M20 6.5 9.5 17 4 11.5"/>', '<path d="M4 12.5 9 17.5 20.5 6"/>' ],
+ '<path d="M3 12h4l3-8 4 16 3-8h4"></path>': [ '<path d="M2 13h4l2-5 3 9 3-11 2 7h6"/>', '<path d="M3 12h5l2-5 3 10 2-5h6"/>' ],
+ '<rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path>': [ '<rect x="3" y="4.5" width="18" height="16" rx="4"/><path d="M8 2.5v4M16 2.5v4"/><path d="M6 17l4-5 2.5 2.5 2-2.5 3.5 5"/>', '<path d="M6 3h12v18H6Z"/><path d="M9 3v6l2-1.5L13 9V3"/><path d="M9 13h6M9 16h4"/>' ],
+ '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path>': [ '<path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10Z"/><path d="M17 4v3M15.5 5.5h3"/>', '<path d="M16 4a8.5 8.5 0 1 0 4 11A7 7 0 0 1 16 4Z"/><circle cx="19" cy="5" r=".8"/>' ],
+ '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>': [ '<path d="M4 20h16"/><path d="M15.5 4.5a2 2 0 0 1 3 3L8 18l-4 1 1-4Z"/>', '<path d="M20 3.5C12 4 7 9 5.5 19.5"/><path d="M20 3.5c-1.5 5.5-5 9-10.5 10"/><path d="M4 21l1.5-1.5"/>' ],
+ '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>': [ '<path d="M3 20 9 10l4 6 3-4 5 8"/><path d="M3 20h18"/>', '<path d="M4 19h16"/><path d="M7 19V9M12 19V5M17 19v-7"/>' ],
+ '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"></path>': [ '<path d="M2 13h4l2-5 3 9 3-11 2 7h6"/>', '<path d="M7 4v16M17 4v16M7 12h10"/>' ]
+};
+
 function dsIcons() {
  const d = dsAkt();
- document.querySelectorAll("nav.grp button[data-grp] svg.grp-ico, .fnav-gb[data-fgrp] svg").forEach(svg => {
-  const b = svg.closest("[data-grp],[data-fgrp]"), g = b.dataset.grp || b.dataset.fgrp;
-  if (!svg.dataset.dsOrig) svg.dataset.dsOrig = svg.innerHTML;
-  const neu = DS_ICO[d] && DS_ICO[d][g] || svg.dataset.dsOrig;
+ document.querySelectorAll('svg[viewBox="0 0 24 24"]').forEach(svg => {
+  if (svg.dataset.dsD === d) return;
+  if (svg.dataset.dsOrig == null) svg.dataset.dsOrig = svg.innerHTML.replace(/\s+/g, " ");
+  const b = svg.closest("[data-grp],[data-fgrp]"), g = b && (b.dataset.grp || b.dataset.fgrp), e = DS_IKON[svg.dataset.dsOrig];
+  const neu = d === "glas" ? svg.dataset.dsOrig : g && DS_ICO[d] && DS_ICO[d][g] || e && e[d === "alpen" ? 0 : 1] || svg.dataset.dsOrig;
   if (svg.innerHTML !== neu) svg.innerHTML = neu;
+  svg.dataset.dsD = d;
  });
+}
+
+function dsKopfWerte() {
+ const r = document.documentElement, n = new Date, h = n.getHours() + n.getMinutes() / 60;
+ r.style.setProperty("--ds-sonne", String(Math.max(0, Math.min(1, (h - 6) / 14)).toFixed(3)));
+ const tag = Math.round((n - new Date(n.getFullYear(), 0, 0)) / 864e5);
+ r.style.setProperty("--ds-nr", JSON.stringify((window.__gzLang === "en" ? "No. " : "Nr. ") + tag + " · " + n.getFullYear()));
 }
 
 function dsAnwenden() {
@@ -48166,10 +48201,19 @@ function dsSetz(d) {
   const pop = document.getElementById("theme-pop");
   if (pop) pop.classList.remove("open");
  }));
- const fl = document.getElementById("sidenav-flach");
- if (fl) new MutationObserver(dsIcons).observe(fl, {
-  childList: true
+ let dsRaf = 0;
+ new MutationObserver(() => {
+  if (dsRaf || dsAkt() === "glas") return;
+  dsRaf = requestAnimationFrame(() => {
+   dsRaf = 0;
+   dsIcons();
+  });
+ }).observe(document.body, {
+  childList: true,
+  subtree: true
  });
+ dsKopfWerte();
+ setInterval(dsKopfWerte, 5 * 60 * 1e3);
  setInterval(() => {
   if (dsAkt() === "alpen") document.documentElement.setAttribute("data-tz", dsTz());
  }, 5 * 60 * 1e3);
@@ -51777,6 +51821,41 @@ html[data-design="alpen"]:root[data-lx="lifeos"] .hb-hero .rsb-play, html[data-d
 html[data-design="samt"]:root[data-lx="lifeos"] .hb-hero .rsb-play, html[data-design="samt"] .rsb-play{ background:transparent !important; color:#E8D5AE !important; border:1px solid #C9A96E !important; border-radius:2px !important; box-shadow:none !important;
   text-transform:uppercase; letter-spacing:.14em; font-size:.74rem !important; }
 @media (max-width:59.99rem){ html[data-design="samt"]:root[data-lx="lifeos"] nav.grp .mob-fab{ font:400 1.6rem/1 "Cormorant Garamond",Georgia,serif !important; } }
+</style>
+<style id="teil332">/* Teil 332 (Alex, 20.12.2026): "symbole usw hast du nicht mitgeändert?" - Symbole, Heute-Kopf, Kacheln je Design */
+/* Symbole: Strichstärke je Design */
+html[data-design="alpen"] svg[data-ds-d]{ stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+html[data-design="samt"] svg[data-ds-d]{ stroke-width:1.25; }
+/* ---- Alpenglühen: Heute-Kopf mit Tagesbogen, Sonne nach Uhrzeit, Bergkamm ---- */
+html[data-design="alpen"] #s-home .hb-kopf{ position:relative; padding-top:74px; }
+html[data-design="alpen"] #s-home .hb-kopf::before{ content:""; position:absolute; left:0; right:0; top:0; height:70px; pointer-events:none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 70' preserveAspectRatio='none'%3E%3Cpath d='M0 70V52l30-10 22 8 34-22 20 14 26-18 30 20 24-10 30 16 40-26 24 18 30-12 26 14 34-20 30 22V70Z' fill='%23fff' fill-opacity='.07'/%3E%3Cpath d='M0 52l30-10 22 8 34-22 20 14 26-18 30 20 24-10 30 16 40-26 24 18 30-12 26 14 34-20 30 22' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='1.4'/%3E%3C/svg%3E") bottom/100% 60% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 70' preserveAspectRatio='none'%3E%3Cpath d='M8 66 Q200 -54 392 66' fill='none' stroke='%23fff' stroke-opacity='.28' stroke-width='1.2' stroke-dasharray='3 5'/%3E%3C/svg%3E") top/100% 100% no-repeat; }
+html[data-design="alpen"] #s-home .hb-kopf::after{ content:""; position:absolute; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; pointer-events:none;
+  left:calc(2% + var(--ds-sonne,.5) * 96%); top:calc(66px - 4 * var(--ds-sonne,.5) * (1 - var(--ds-sonne,.5)) * 60px);
+  background:radial-gradient(circle,#fff 0 30%,var(--accent-2) 45%,var(--accent-hi) 70%); box-shadow:0 0 22px 6px var(--accent-glow); }
+html[data-design="alpen"][data-tz="nacht"] #s-home .hb-kopf::after{ background:radial-gradient(circle at 35% 40%,#E2E6FF 0 55%,transparent 56%); box-shadow:0 0 18px 2px rgba(179,190,255,.35); }
+html[data-design="alpen"] #s-home .hb-gruss{ color:var(--accent-2) !important; }
+/* Kacheln: kleiner Grat am Fuss, Eyebrow in Akzent */
+html[data-design="alpen"] .rsb-tile{ background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V22l20-6 14 5 22-12 14 8 18-10 22 12 16-6 20 9 26-14 28 16V30Z' fill='%23fff' fill-opacity='.035'/%3E%3C/svg%3E"),
+  linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01) 45%) !important;
+  background-repeat:no-repeat !important; background-position:bottom,0 0 !important; background-size:100% 34px,100% 100% !important; }
+html[data-design="alpen"] .rsb-tile > .rsb-mini, html[data-design="alpen"] .hub-k .rsb-mini{ color:var(--accent-2) !important; letter-spacing:.08em; }
+/* ---- Samt & Gold: Zeitungskopf, römische Nummern, Haarlinien ---- */
+html[data-design="samt"] #s-home .hb-kopf{ position:relative; padding-top:46px; border-bottom:1px solid rgba(201,169,110,.28); padding-bottom:12px; }
+html[data-design="samt"] #s-home .hb-kopf::before{ content:"Life OS  ·  " var(--ds-nr,""); position:absolute; left:0; right:0; top:0; padding:0 0 9px;
+  font:600 .72rem/1 Inter,system-ui,sans-serif; letter-spacing:.32em; text-transform:uppercase; color:#C9A96E; text-align:center;
+  border-bottom:3px double rgba(201,169,110,.55); white-space:pre; }
+html[data-design="samt"] #s-home .hb-gruss{ font-family:"Cormorant Garamond",Georgia,serif !important; font-style:italic; font-size:1.05rem !important; color:#B9AEA6 !important; }
+html[data-design="samt"] #s-home .hb-titel{ font-size:2.4rem !important; font-weight:500 !important; text-transform:none !important; }
+html[data-design="samt"] #s-home .rsb-grid{ counter-reset:dsk; }
+html[data-design="samt"] #s-home .rsb-grid > .rsb-tile{ counter-increment:dsk; }
+html[data-design="samt"] #s-home .rsb-grid > .rsb-tile > .rsb-mini::before{ content:counter(dsk,upper-roman) ".\00a0\00a0"; color:#C9A96E; font-family:"Cormorant Garamond",Georgia,serif; font-weight:600; letter-spacing:.05em; }
+html[data-design="samt"] .rsb-tile > .rsb-mini, html[data-design="samt"] .hub-k .rsb-mini, html[data-design="samt"] .rsb-mini{ letter-spacing:.2em !important; text-transform:uppercase; font-size:.66rem !important; color:#C9A96E !important; }
+html[data-design="samt"] .hh-ci-ic a{ border-radius:50% !important; box-shadow:inset 0 0 0 1px rgba(201,169,110,.35) !important; background:transparent !important; }
+html[data-design="samt"] .hh-ci-ic a.da{ box-shadow:inset 0 0 0 1px #C9A96E !important; color:#E8D5AE !important; }
 </style>
 <style id="teil330">/* Teil 330: Morgen-Prognose (Experiment) */
 .hb-prog{ flex-direction:column !important; align-items:stretch !important; gap:4px !important; }
