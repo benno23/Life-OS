@@ -3814,7 +3814,7 @@ html .fcmd-in input:focus, html .fcmd-in input:focus-visible { outline: none !im
 :root[data-lx="lifeos"] .lx-versteckt { display: none !important; }
 
 :root[data-lx="lifeos"] main.col-main:has(> #s-reset.on):has(> #s-meditation.on) { display: block; }
-:root[data-lx="lifeos"] main.col-main:has(> #s-reset.on):has(> #s-meditation.on) > #s-meditation { margin-top: 1.4rem; }
+:root[data-lx="lifeos"] main.col-main:has(> #s-reset.on):has(> #s-meditation.on) > :is(#s-meditation,.zs-karte) { margin-top: 1.4rem; }
 .lxr .res-zust { grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); }
 .lxk { margin-top: .3rem; }
 .lxk .lx-tap { font-family: Inter, system-ui, sans-serif; text-transform: none; letter-spacing: 0; }
@@ -7538,7 +7538,7 @@ button.hbox:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
     </nav>
     <span id="jump-anchor" hidden></span>
     <nav class="jump" id="jump" role="tablist" aria-label="Abschnitte">
-      <a href="#s-home" role="tab" aria-selected="false" data-grp="home">Start</a>
+      <a href="#s-home" role="tab" aria-selected="false" data-grp="home">Heute</a>
       <a href="#s-gewohnheiten" role="tab" aria-selected="false" data-grp="home">Gewohnheiten</a>
       <a href="#s-ziele" role="tab" aria-selected="false" data-grp="home">Ziele</a>
       <a href="#s-zeit" role="tab" aria-selected="false" data-grp="home">Zeit</a>
@@ -7547,7 +7547,7 @@ button.hbox:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
       <a href="#s-meditation" role="tab" aria-selected="false" data-grp="health">Meditation</a>
       <a href="#s-binaural" role="tab" aria-selected="false" data-grp="health">Binaural Beats</a>
       <a href="#s-schlaf" role="tab" aria-selected="false" data-grp="health">Schlaf</a>
-      <a href="#s-kstart" role="tab" aria-selected="false" data-grp="health" class="nur-lifeos">Start Körper</a>
+      <a href="#s-kstart" role="tab" aria-selected="false" data-grp="health" class="nur-lifeos">Körper &amp; Geist</a>
       <a href="#s-training" role="tab" aria-selected="false" data-grp="health">Training</a>
       <a href="#s-mobility" role="tab" aria-selected="false" data-grp="health">Mobility</a>
       <a href="#s-ernaehrung" role="tab" aria-selected="false" data-grp="health">Ernährung</a>
@@ -7643,12 +7643,13 @@ button.hbox:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
   </section>
 
   <section id="s-kstart">
-  <h2>Körper <span class="h-note">was heute für den Körper dran ist</span></h2>
-  <div class="grid"><div class="card full hub-karte"><div id="kstart-b" class="hub"></div></div></div>
+  <h2>Körper &amp; Geist <span class="h-note">was heute für Körper und Kopf dran ist</span></h2>
+  
+  <div class="grid"><div class="card full hub-karte"><div id="kstart-b" class="hub"></div></div><div class="card full hub-karte"><div id="gstart-b" class="hub"></div></div></div>
   </section>
   <section id="s-gstart">
-  <h2>Geist <span class="h-note">schreiben, regulieren, entscheiden</span></h2>
-  <div class="grid"><div class="card full hub-karte"><div id="gstart-b" class="hub"></div></div></div>
+  <h2>Geist</h2>
+  <div class="grid"></div>
   </section>
 
   <section id="s-checkin">
@@ -7956,10 +7957,10 @@ button.hbox:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
   </section>
 
   <section id="s-ziele">
-  <h2>Ziele <span class="h-note">Jahresplan 2027 und Notion-Ziele</span></h2>
+  <h2>Ziele <span class="h-note">Jahresplan, Gewohnheiten und Realität</span></h2>
   <div class="grid">
     
-    <div class="card full jp-k nur-lifeos" id="jp-dash"></div>
+    <div class="card full hub-karte nur-lifeos" id="jp-dash"></div>
     
     <div class="card full rc-umsch nur-lifeos" id="rc-umsch"></div>
     <div class="card full rc-k rc-hero nur-lifeos" id="rc-real"></div>
@@ -8017,8 +8018,10 @@ button.hbox:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
   </section>
   
   <section id="s-woche">
-  <h2>Wochenreflexion <span class="h-note">einmal pro Woche, etwa 5 Minuten — geführt, alles optional</span></h2>
+  <h2>Woche <span class="h-note">Analyse, Verlauf und Woche abschließen</span></h2>
   <div class="grid">
+    
+    <div class="card full rsb-tile zs-wf"><div><span class="rsb-mini">Sonntag-Reset</span><b>Woche abschließen</b><span class="kb-mini-s">Note, was dazwischen kam, Fokus für nächste Woche</span></div><button type="button" class="kb-cta" data-jp="woche">Öffnen ›</button></div>
     
     <div class="card full panel" id="an-letzte"><div class="p-head"><h3>Letzte Analyse</h3><span class="p-meta" id="an-letzte-meta">&nbsp;</span></div><div id="an-letzte-body"></div></div>
     
@@ -14765,9 +14768,371 @@ function sichtbar(el) {
  return el.offsetParent !== null;
 }
 
+var UEB = {
+ offen: null
+};
+
+var UEB_TAB = {
+ "s-checkin": [ "s-home", "checkin" ],
+ "s-gewohnheiten": [ "s-ziele", "gewohnheiten" ],
+ "s-tag": [ null, "tag" ],
+ "s-ausrichtung": [ "s-ziele", "fokus" ],
+ "s-meditation": [ "s-reset", "med" ],
+ "s-gstart": [ "s-kstart", null ]
+};
+
+function ueberZu() {
+ const o = UEB.offen;
+ if (!o) return;
+ UEB.offen = null;
+ o.teile.forEach(([el, platz]) => platz.replaceWith(el));
+ o.d.remove();
+ o.s.remove();
+ if (o.nachZu) {
+  try {
+   o.nachZu();
+  } catch (e) {
+   console.warn(e);
+  }
+ }
+}
+
+function ueberGesten(s) {
+ let y0 = null, dy = 0;
+ s.addEventListener("touchstart", e => {
+  if (s.scrollTop > 0 && !e.target.closest(".grip") || e.target.closest("input,textarea,select")) {
+   y0 = null;
+   return;
+  }
+  y0 = e.touches[0].clientY;
+  dy = 0;
+  s.style.transition = "none";
+ }, {
+  passive: true
+ });
+ s.addEventListener("touchmove", e => {
+  if (y0 == null) return;
+  dy = Math.max(0, e.touches[0].clientY - y0);
+  if (dy > 0) s.style.transform = "translateY(" + dy + "px)";
+ }, {
+  passive: true
+ });
+ s.addEventListener("touchend", () => {
+  if (y0 == null) return;
+  y0 = null;
+  s.style.transition = "transform .2s";
+  if (dy > 110) {
+   s.style.transform = "translateY(100%)";
+   setTimeout(() => {
+    if (UEB.offen && UEB.offen.s === s) ueberZu();
+   }, 180);
+  } else s.style.transform = "";
+ });
+ s.addEventListener("focusin", e => {
+  if (e.target.matches("input,textarea,select")) setTimeout(() => e.target.scrollIntoView({
+   block: "center",
+   behavior: "smooth"
+  }), 300);
+ });
+}
+
+function ueberAuf(o) {
+ ueberZu();
+ const d = document.createElement("div");
+ d.className = "zs-dim";
+ d.addEventListener("click", ueberZu);
+ const s = document.createElement("div");
+ s.className = "zs-sheet" + (o.klasse ? " " + o.klasse : "") + (o.breit ? " zs-breit" : "");
+ s.setAttribute("role", "dialog");
+ s.setAttribute("aria-modal", "true");
+ if (o.titel) s.setAttribute("aria-label", o.titel);
+ s.innerHTML = '<div class="grip"></div><button type="button" class="zu" aria-label="Schließen">✕</button>' + (o.titel && o.eyebrow !== false ? '<span class="zs-ci-eye">' + esc(o.titel) + "</span>" : "");
+ s.querySelector(".zu").addEventListener("click", ueberZu);
+ const inner = document.createElement("div");
+ inner.className = "zs-in";
+ if (o.html) inner.innerHTML = o.html;
+ (o.teile || []).forEach(([el]) => inner.appendChild(el));
+ s.appendChild(inner);
+ document.body.append(d, s);
+ UEB.offen = {
+  d: d,
+  s: s,
+  inner: inner,
+  teile: o.teile || [],
+  an: o.an || null,
+  nachZu: o.nachZu || null,
+  art: o.art || ""
+ };
+ ueberGesten(s);
+ if (o.bind) o.bind(inner);
+ return inner;
+}
+
+function ueberNeu(html, bind) {
+ const o = UEB.offen;
+ if (!o) return;
+ const inner = document.createElement("div");
+ inner.className = "zs-in";
+ inner.innerHTML = html;
+ o.inner.replaceWith(inner);
+ o.inner = inner;
+ if (bind) bind(inner);
+}
+
+document.addEventListener("keydown", e => {
+ if (e.key === "Escape" && UEB.offen) ueberZu();
+});
+
+var UEB_KARTEN = {
+ checkin: {
+  t: "Check-in",
+  sel: [ "#s-checkin > .grid > .card" ],
+  an: "s-checkin",
+  klasse: "zs-ci",
+  eyebrow: false,
+  r: () => {
+   renderCheckin();
+   ciSchrittDeko(true);
+  },
+  zu: () => ciSchrittDeko(false)
+ },
+ gewohnheiten: {
+  t: d => "Gewohnheiten · " + (d && d !== heuteIso() ? kosDatum(d) : "heute"),
+  sel: [ "#s-gewohnheiten > .grid > .panel" ],
+  an: "s-gewohnheiten",
+  r: d => {
+   renderHabitCard(letzteTage, letzteTrain);
+   const h = UEB.offen && UEB.offen.s.querySelector(".p-head h3");
+   if (h) h.textContent = d && d !== heuteIso() ? "Nachtragen · " + kosDatum(d) : "Heute abhaken";
+  },
+  zu: () => {
+   const h = document.querySelector("#s-gewohnheiten .p-head h3");
+   if (h) h.textContent = "Heute abhaken";
+   const fertig = () => {
+    if (habAuto.timer || habState.busy) {
+     setTimeout(fertig, 300);
+     return;
+    }
+    habState.tagWahl = null;
+    if (typeof render === "function") render();
+   };
+   fertig();
+  }
+ },
+ tag: {
+  t: "Tag",
+  sel: [ "#s-tag > .daypick", "#s-tag > .grid" ],
+  an: "s-tag",
+  breit: true,
+  r: () => render()
+ },
+ med: {
+  t: "Meditation",
+  sel: [ "#s-meditation > .grid" ],
+  an: "s-meditation",
+  breit: true,
+  r: () => renderMeditation()
+ },
+ journal: {
+  t: "Journal",
+  sel: [ ".gs-jf" ],
+  an: "s-kstart",
+  r: () => {
+   hubGeist();
+   setTimeout(() => {
+    const t = document.getElementById("gs-jf-text");
+    if (t) t.focus();
+   }, 250);
+  },
+  zu: () => zsGlStand()
+ },
+ entladen: {
+  t: "Entladen",
+  sel: [ ".gs-ei-k" ],
+  an: "s-kstart",
+  r: () => gsEiZeichnen(),
+  zu: () => zsGlStand()
+ },
+ fokus: {
+  t: "Wochenfokus",
+  sel: [ "#s-ausrichtung > .grid" ],
+  an: "s-ausrichtung",
+  breit: true,
+  r: () => renderAusrichtung(true)
+ },
+ fuenf: {
+  t: "5-Minuten-Modus",
+  sel: [ "#jp-fuenf" ],
+  breit: true
+ },
+ bingo: {
+  t: "Bingo",
+  sel: [ "#jp-bingo" ]
+ },
+ road: {
+  t: "Roadmap · 4 Quartale",
+  sel: [ "#jp-road" ],
+  breit: true
+ },
+ ziele: {
+  t: "Alle Ziele & Vision",
+  sel: [ "#zg-b", "#zg-karte" ],
+  an: "s-ziele",
+  breit: true,
+  r: () => renderZielTab()
+ }
+};
+
+function ueberKarte(k, arg) {
+ const c = UEB_KARTEN[k];
+ if (!c) return;
+ ueberZu();
+ if (k === "tag" && arg) dayState.d = arg;
+ if (k === "gewohnheiten") habState.tagWahl = arg && arg !== heuteIso() ? arg : null;
+ const teile = c.sel.map(q => document.querySelector(q)).filter(Boolean).map(el => {
+  const p = document.createComment("ueberfenster");
+  el.replaceWith(p);
+  return [ el, p ];
+ });
+ if (!teile.length) return;
+ ueberAuf({
+  titel: typeof c.t === "function" ? c.t(arg) : c.t,
+  teile: teile,
+  an: c.an,
+  klasse: "zs-karte" + (c.klasse ? " " + c.klasse : ""),
+  breit: c.breit,
+  eyebrow: c.eyebrow,
+  nachZu: c.zu,
+  art: k
+ });
+ try {
+  if (c.r) c.r(arg);
+ } catch (e) {
+  console.warn(e);
+ }
+}
+
+document.addEventListener("click", e => {
+ const b = e.target.closest && e.target.closest("[data-zsk]");
+ if (!b) return;
+ e.preventDefault();
+ e.stopPropagation();
+ ueberKarte(b.dataset.zsk, b.dataset.zsarg || null);
+}, true);
+
+let ciDekoBeob = null;
+
+function ciKontextChips() {
+ try {
+  const K = kalDaten(g1AllDays), d = heuteIso(), u = K.U.get(d) || {}, o = K.A.get(d) || {}, c = [];
+  const sc = o.score != null ? o.score : u.schlaf;
+  if (sc != null || o.dauer != null) c.push("😴 Schlaf " + (sc != null ? Math.round(sc) : "") + (o.dauer != null ? " · " + hhmm(o.dauer) + " h" : ""));
+  if (u.chargeM != null) c.push("⚡ Charge " + Math.round(u.chargeM)); else if (u.readiness != null) c.push("⚡ Readiness " + Math.round(u.readiness));
+  const r = K.rec.scores.get(d);
+  if (r != null) c.push("🟢 Recovery " + r + " %");
+  return c;
+ } catch (e) {
+  return [];
+ }
+}
+
+function ciSchrittDekoEinmal() {
+ const s = UEB.offen && UEB.offen.art === "checkin" ? UEB.offen.s : null;
+ if (!s) return;
+ const k = s.querySelector(".ckb-karte"), mini = k && k.querySelector(":scope > .rsb-mini");
+ if (!k || k.dataset.zsDeko === (mini ? mini.textContent : "")) return;
+ k.dataset.zsDeko = mini ? mini.textContent : "";
+ const m = /(\d+)\s+(?:von|of)\s+(\d+)/.exec(mini ? mini.textContent : "");
+ s.querySelectorAll(".zs-ci-deko").forEach(x => x.remove());
+ const reiter = s.querySelector('.ci-tabs [aria-selected="true"]'), typ = reiter ? reiter.textContent.replace("✓", "").trim() : "";
+ const i = m ? +m[1] : 1, n = m ? +m[2] : 1;
+ const kopf = document.createElement("div");
+ kopf.className = "zs-ci-deko zs-ci-kopf";
+ kopf.innerHTML = '<span class="zs-ci-eye">' + esc((typ || "Check-in") + " · Schritt " + i + " von " + n) + '</span><div class="zs-ci-bar">' + Array.from({
+  length: n
+ }, (_, j) => '<i class="' + (j < i ? "on" : "") + '"></i>').join("") + "</div>";
+ k.prepend(kopf);
+ if (i === 1) {
+  const c = ciKontextChips(), q = k.querySelector(":scope > b");
+  if (c.length && q) {
+   const ch = document.createElement("div");
+   ch.className = "zs-ci-deko zs-ci-chips";
+   ch.innerHTML = c.map((t, j) => '<span class="' + (j ? "" : "acc") + '">' + esc(t) + "</span>").join("");
+   q.after(ch);
+  }
+ }
+}
+
+function ciSchrittDeko(an) {
+ if (ciDekoBeob) {
+  ciDekoBeob.disconnect();
+  ciDekoBeob = null;
+ }
+ if (!an || !UEB.offen) return;
+ ciSchrittDekoEinmal();
+ ciDekoBeob = new MutationObserver(ciSchrittDekoEinmal);
+ ciDekoBeob.observe(UEB.offen.s, {
+  childList: true,
+  subtree: true
+ });
+}
+
+function zsGlStand() {
+ const st = document.getElementById("gs-jf-stand"), rf = document.getElementById("gs-jf-rf");
+ const a = document.getElementById("zs-gl-jf");
+ if (a) a.textContent = st && st.textContent ? st.textContent : "Gedanken, Tagesabschluss";
+ const b = document.getElementById("zs-gl-rf");
+ if (b) b.hidden = !(rf && rf.textContent.trim());
+}
+
+function kbGeistRetten() {
+ let lager = document.getElementById("kb-geist-lager");
+ if (!lager) {
+  lager = document.createElement("div");
+  lager.id = "kb-geist-lager";
+  lager.hidden = true;
+  document.body.appendChild(lager);
+ }
+ [ "zs-gl", "gs-oben" ].map(id => document.getElementById(id)).filter(n => n && n.closest("#kb-rest")).forEach(n => lager.appendChild(n));
+}
+
+function kbGeistEinsetzen() {
+ const r = document.querySelector("#kstart-b .kb-rechts");
+ if (!r) return;
+ let gl = document.getElementById("zs-gl");
+ if (!gl) {
+  gl = document.createElement("div");
+  gl.id = "zs-gl";
+  gl.className = "zs-gl";
+  gl.innerHTML = '<button type="button" class="rsb-tile zs-gl-k" data-zsk="journal"><span class="rsb-mini">Journal</span><b>Schreiben</b><em class="hub-sub" id="zs-gl-jf">&nbsp;</em><span class="zs-gl-rf" id="zs-gl-rf" hidden>Offene Rückfrage ›</span></button>' + '<button type="button" class="rsb-tile zs-gl-k" data-zsk="entladen"><span class="rsb-mini">Entladen</span><b>Kopf leeren</b><em class="hub-sub">Gedanken raus, sortieren später</em></button>';
+ }
+ if (gl.parentElement !== r) r.appendChild(gl);
+ const ob = document.getElementById("gs-oben");
+ if (ob && ob.parentElement !== r) r.appendChild(ob);
+ zsGlStand();
+}
+
+function zsToast(html) {
+ let t = document.getElementById("zs-toast");
+ if (!t) {
+  t = document.createElement("div");
+  t.id = "zs-toast";
+  t.className = "zs-toast";
+  t.setAttribute("role", "status");
+  document.body.appendChild(t);
+ }
+ t.innerHTML = html;
+ t.hidden = false;
+ clearTimeout(t._z);
+ t._z = setTimeout(() => {
+  t.hidden = true;
+ }, 7e3);
+ return t;
+}
+
 function abschnittAn(id) {
  const sec = document.getElementById(id);
- return !!sec && sec.classList.contains("on");
+ return !!sec && sec.classList.contains("on") || !!UEB.offen && UEB.offen.an === id;
 }
 
 function renderAn(...ids) {
@@ -24036,7 +24401,7 @@ const BEREICHE = [ "Health", "Brain", "Journal", "Karriere", "Alltag" ];
 const FREQUENZEN = [ [ "taeglich", "täglich" ], [ "werktags", "werktags" ], [ "pro Woche", "mehrmals pro Woche" ], [ "pro Monat", "mehrmals pro Monat" ] ];
 
 function habitCardTag() {
- return heuteIso();
+ return habState.tagWahl || heuteIso();
 }
 
 function renderHabitCard(allDays, tr) {
@@ -31085,7 +31450,9 @@ function kbBand() {
   x += '<div class="rsb-tile kb-essen"><span class="rsb-mini">Heute gegessen</span><div class="kb-ez"><div class="kb-ring-w">' + kbRing(E.prot, E.ziel, "var(--good)") + "<span><b>" + Math.round(E.prot) + "</b><small>/ " + (E.ziel || "–") + " g</small></span></div>" + '<div class="kb-em"><span><b>' + fmt0(E.kcal) + "</b> kcal</span><span>" + fmt0(E.kh) + " g KH · " + fmt0(E.fett) + " g Fett</span>" + '<span class="kb-chip ' + (E.training ? "kb-go" : "kb-grau") + '">' + (E.training ? "Trainingstag · 2,0 g/kg" : "Ruhetag · 1,6 g/kg") + "</span></div></div>" + kbErkl("Protein-Ziel aus deinem letzten Gewicht: 1,6 g je kg, an Trainingstagen 2,0 g. Trainingstag = heute eine Einheit ab 20 Min oder Kraft/Ausdauer vorgeschlagen.") + hubSicher(() => hbSchnellLogs(), "") + '<button type="button" class="hub-go" data-hubziel="s-ernaehrung" data-hubseg="mahlzeiten">Mahlzeit loggen ›</button></div>';
  }
  x += "</div>";
+ kbGeistRetten();
  el.innerHTML = x;
+ kbGeistEinsetzen();
  hubBinden(el);
  hubSicher(() => {
   hbSchnellBinden(el);
@@ -31185,7 +31552,6 @@ function hubGeist() {
  const jfTage = jf ? tage7.filter(d => jf.some(r => r.d === d)).length : null;
  const rs = hubSicher(() => state.reset == null ? null : resetEintraege(), null);
  const rsHeute = rs ? rs.filter(r => r.datum === h).length : null;
- const kz = hubSicher(() => state.med == null ? null : medLxKennzahlen(), null);
  const ent = hubSicher(() => state.entsch == null ? null : entListe(), null);
  const entOffen = ent ? ent.filter(e => e.status !== "geprüft").length : null, entF = hubSicher(() => ent ? entFaellig().length : 0, 0);
  const wf = hubSicher(() => state.wfok == null ? null : wfokWoche(montagVon(h)).slice(0, WF_MAX), null);
@@ -31222,14 +31588,6 @@ function hubGeist() {
   cls: rsHeute ? "hub-ok" : ""
  });
  x += hubKachel({
-  t: "Meditation",
-  wert: kz ? kz.serie ? kz.serie + (kz.serie === 1 ? " Tag Serie" : " Tage Serie") : "keine Serie" : null,
-  sub: kz ? fmt0(kz.woche) + " Min diese Woche" : "",
-  ziel: "s-meditation",
-  seg: "meditation",
-  knopf: "Session starten"
- });
- x += hubKachel({
   t: "Entscheidungen",
   wert: entOffen == null ? null : entOffen + " offen",
   sub: entF ? entF + " zur Prüfung fällig" : "nichts fällig",
@@ -31248,9 +31606,15 @@ function hubGeist() {
  });
  x += '<div class="rsb-tile hub-k hub-rel"><span class="rsb-mini">Morgen relativ · 7 Tage</span><span class="hub-rel-r">' + tage7.map((d, i) => '<i class="' + (rel[i] ? "r-" + rel[i].replace(" ", "-") : "") + '" title="' + esc(kosDatum(d)) + (rel[i] ? " · " + esc(rel[i]) : "") + '">' + (HUB_REL[rel[i]] || "·") + "</i>").join("") + '</span><em class="hub-sub">▼ schlechter · = wie immer · ▲ besser</em><button type="button" class="hub-go" data-hubziel="s-checkin">Check-in ›</button></div>';
  x += "</div>";
- const ob = document.getElementById("gs-oben");
+ let ob = document.getElementById("gs-oben");
+ if (!ob) {
+  ob = document.createElement("div");
+  ob.id = "gs-oben";
+  el.appendChild(ob);
+ }
  ob.innerHTML = x;
  hubBinden(ob);
+ kbGeistEinsetzen();
 }
 
 const gsJf = {
@@ -31880,6 +32244,90 @@ function hbShBinden(el) {
  }));
 }
 
+const PR_START = "2026-12-17";
+
+function prIso(iso, n) {
+ const d = kalDat(iso);
+ d.setDate(d.getDate() + n);
+ return isoLokal(d);
+}
+
+function prPrognose(iso) {
+ const z = typeof uzTag === "function" ? uzTag(iso) : null;
+ const tr = (typeof trainByDay === "function" ? trainByDay() : []).find(t => t.d === iso);
+ const aR = ciRecord(iso, "Abend"), aC = aR ? aR.cellValuesByFieldId || {} : {};
+ const st = num(aC[F.stress10]);
+ const hart = !!(tr && ((tr.kcal || 0) >= 600 || (tr.min || 0) >= 75));
+ const g = [];
+ let s = 0;
+ if (z && z.schritte != null && z.schritte < 6e3) {
+  s--;
+  g.push("wenig Bewegung (" + Math.round(z.schritte).toLocaleString("de-DE") + " Schritte)");
+ }
+ if (hart) {
+  s--;
+  g.push("harte Einheit (" + Math.round(tr.min || 0) + " Min)");
+ }
+ if (st != null && st >= 4) {
+  s--;
+  g.push("Stress " + st + "/10");
+ }
+ if (z && z.schlaf != null && z.schlaf < 70) {
+  s--;
+  g.push("schwache letzte Nacht (Score " + z.schlaf + ")");
+ }
+ if (z && z.schritte != null && z.schritte >= 12e3 && !hart) {
+  s++;
+  g.push("viel Bewegung ohne harte Einheit");
+ }
+ const datenDa = !!(z || tr || aR);
+ return {
+  s: s,
+  g: g,
+  datenDa: datenDa,
+  p: s <= -2 ? "schlechter" : s >= 1 ? "besser" : "wie immer"
+ };
+}
+
+function prIst(iso) {
+ const r = ciRecord(iso, "Morgen");
+ return r ? selName((r.cellValuesByFieldId || {})[F.morgenRel]) || "" : "";
+}
+
+function prBilanz() {
+ const b = {
+  n: 0,
+  treffer: 0,
+  faust: 0
+ }, heute = heuteIso();
+ for (let d = PR_START; d < heute; d = prIso(d, 1)) {
+  const ist = prIst(prIso(d, 1));
+  if (!ist) continue;
+  const pr = prPrognose(d);
+  if (!pr.datenDa) continue;
+  b.n++;
+  if (pr.p === ist) b.treffer++;
+  if (ist === "wie immer") b.faust++;
+ }
+ return b;
+}
+
+function prKachelHtml(h) {
+ if (state.journal == null) return "";
+ const heute = heuteIso(), abend = h >= 17 || h < 5;
+ const morgenDa = ciAusgefuellt(heute, "Morgen");
+ if (!abend && (h >= 12 || morgenDa && !prIst(heute))) return "";
+ const tagD = abend ? h < 5 ? prIso(heute, -1) : heute : prIso(heute, -1);
+ const pr = prPrognose(tagD), ist = abend ? "" : prIst(heute), b = prBilanz();
+ const PFEIL = {
+  schlechter: "▼",
+  "wie immer": "=",
+  besser: "▲"
+ };
+ const bil = b.n ? "Bisher " + b.treffer + "/" + b.n + " getroffen · Faustregel „wie immer“ " + b.faust + "/" + b.n : "Noch keine Bilanz — zählt ab dem ersten Morgen mit „Morgen relativ“.";
+ return '<div class="rsb-tile rsb-breit hb-prog"><span class="rsb-mini">' + (abend ? "Morgen-Prognose" : "Prognose für heute") + " · Experiment</span>" + '<b class="hb-prog-p">' + PFEIL[pr.p] + " eher " + esc(pr.p) + "</b>" + '<span class="hb-prog-g">' + esc(pr.g.length ? pr.g.join(" · ") : "keine Auffälligkeiten heute") + "</span>" + (ist ? '<span class="hb-prog-ist">Du sagst: ' + esc(ist) + (ist === pr.p ? " ✓ getroffen" : " ✗ daneben") + "</span>" : "") + '<span class="hb-prog-b">' + esc(bil) + "</span>" + '<span class="hb-prog-h">Trifft im Rückwärtstest nicht besser als dein Schnitt. Was den Morgen sichtbar bestimmt, ist die Nacht.</span></div>';
+}
+
 function renderHomeB(allDays) {
  g1AllDays = allDays || g1AllDays;
  const el = $("#home-b");
@@ -31987,6 +32435,12 @@ function renderHomeB(allDays) {
    insT.classList.add("rsb-breit");
    gT.appendChild(insT);
   }
+ }
+ if (!vg) try {
+  const gP = el.querySelector(".rsb-grid"), pH = prKachelHtml(h);
+  if (gP && pH) gP.insertAdjacentHTML("beforeend", pH);
+ } catch (e) {
+  console.error("Teil 330 Prognose", e);
  }
  try {
   hbBandPc(el);
@@ -32123,8 +32577,6 @@ const KAL_LEG = {
  training: [ "ab 60 Min", "30 bis 59 Min", "unter 30 Min" ]
 };
 
-const KAL_WT = [ "So", "Mo", "Di", "Mi", "Do", "Fr", "Sa" ];
-
 const KAL_WT_LANG = [ "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag" ];
 
 const KAL_MON = [ "Jänner", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember" ];
@@ -32208,11 +32660,6 @@ function kalWert(K, d, met) {
  return null;
 }
 
-function kalPunkte(K, d) {
- const o = K.A.get(d) || {}, ev = (K.cal[d] || []).length;
- return '<span class="kd-pk">' + (ev ? '<i class="kd-p-ev"></i>' : "") + (o.trainMin ? '<i class="kd-p-tr"></i>' : "") + (o.krank ? '<i class="kd-p-kr"></i>' : "") + "</span>";
-}
-
 function kalKw(iso) {
  const t = kalDat(iso), dn = (t.getDay() + 6) % 7;
  t.setDate(t.getDate() - dn + 3);
@@ -32220,13 +32667,65 @@ function kalKw(iso) {
  return 1 + Math.round(((t - j) / 864e5 - 3 + (j.getDay() + 6) % 7) / 7);
 }
 
+const PW_H0 = 6, PW_H1 = 24, PW_PX = 46, PW_WT = [ "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So" ];
+
+const pwFarbe = c => c === "g" ? "var(--good)" : c === "m" ? "var(--warn, #E8B04A)" : c === "s" ? "var(--stop)" : c && c[0] === "t" ? "var(--accent)" : "transparent";
+
+let pwScrollNach = null;
+
+function kalWoche(K, heute) {
+ const mo = montagVon(kalState.ref), tage = [ 0, 1, 2, 3, 4, 5, 6 ].map(i => kalPlus(mo, i));
+ const jetzt = new Date, jm = jetzt.getHours() * 60 + jetzt.getMinutes();
+ let kopf = '<div class="kn-ecke"></div>', gt = '<div class="kn-ecke kn-gt-l">ganzt.</div>', spalten = "";
+ tage.forEach((d, i) => {
+  const t = kalDat(d), w = d <= heute ? kalWert(K, d, kalState.met) : null, ev = K.cal[d] || [];
+  const ganz = ev.filter(e => !e.zeit || e.zeit === "ganztägig"), o = K.A.get(d) || {};
+  kopf += '<button type="button" class="kn-tk' + (d === heute ? " heute" : "") + (i > 4 ? " we" : "") + '" data-kald="' + d + '"><span>' + PW_WT[i] + "</span><b>" + t.getDate() + "</b>" + '<i style="background:' + pwFarbe(w && w.c) + '" title="' + esc(w ? w.t : "") + '"></i></button>';
+  gt += '<div class="kn-gt">' + ganz.map(e => '<span class="kn-pill">' + esc(e.titel) + "</span>").join("") + (o.trainMin ? '<span class="kn-pill kn-tr">Training ' + Math.round(o.trainMin) + "′</span>" : "") + "</div>";
+  const u = K.U.get(d), st = new Map(u ? uzPunkte(u.verlauf) : []);
+  let band = "";
+  for (let h = PW_H0; h < PW_H1; h++) {
+   const v = st.get(h);
+   if (v != null) band += '<i style="top:' + (h - PW_H0) * PW_PX + "px;height:" + PW_PX + "px;background:" + (v < 40 ? "var(--good)" : v < 60 ? "var(--warn,#E8B04A)" : "var(--stop)") + '" title="Stress ' + Math.round(v) + '"></i>';
+  }
+  const bl = kalBloecke(K, d).map(b => {
+   const top = (Math.max(b.a, PW_H0 * 60) - PW_H0 * 60) / 60 * PW_PX, h = Math.max(22, (b.b - Math.max(b.a, PW_H0 * 60)) / 60 * PW_PX - 2);
+   const kann = typeof kalKann === "function" && kalKann(b);
+   return '<div class="kn-bl' + (b.extern ? " ext" : "") + (h < 40 ? " kurz" : "") + (kann ? ' kann" data-kalev="' + esc(b.id) + '" data-d="' + d + '" data-i="' + i + '" data-a="' + b.a + '" data-b="' + b.b : "") + '" style="top:' + top.toFixed(0) + "px;height:" + h.toFixed(0) + 'px" title="' + esc(b.von + "–" + b.bis + " " + b.titel) + '"><b>' + esc(b.titel) + "</b><span>" + esc(b.von) + "–" + esc(b.bis) + "</span></div>";
+  }).join("");
+  const jl = d === heute && jm >= PW_H0 * 60 ? '<div class="kn-jetzt" style="top:' + ((jm - PW_H0 * 60) / 60 * PW_PX).toFixed(0) + 'px"></div>' : "";
+  spalten += '<div class="kn-sp' + (d === heute ? " heute" : "") + (i > 4 ? " we" : "") + '" style="height:' + (PW_H1 - PW_H0) * PW_PX + 'px"><div class="kn-band">' + band + "</div>" + bl + jl + "</div>";
+ });
+ let zeit = "";
+ for (let h = PW_H0; h < PW_H1; h++) zeit += '<span style="top:' + (h - PW_H0) * PW_PX + 'px">' + String(h).padStart(2, "0") + ":00</span>";
+ pwScrollNach = {
+  art: "woche",
+  idx: tage.indexOf(heute),
+  top: Math.max(0, ((tage.includes(heute) ? jm : 8 * 60) - PW_H0 * 60) / 60 * PW_PX - 90)
+ };
+ setTimeout(pwNachRender, 0);
+ setTimeout(kalWocheZiehen, 0);
+ const a = kalDat(tage[0]), b = kalDat(tage[6]);
+ return {
+  titel: "KW " + kalKw(mo) + " · " + a.getDate() + "." + (a.getMonth() + 1) + ".–" + b.getDate() + "." + (b.getMonth() + 1) + ".",
+  html: '<div class="kn-woche"><div class="kn-rahmen"><div class="kn-grid kn-kopf">' + kopf + '</div><div class="kn-grid kn-gtz">' + gt + '</div><div class="kn-scroll"><div class="kn-grid kn-koerper" style="height:' + (PW_H1 - PW_H0) * PW_PX + 'px"><div class="kn-zeit">' + zeit + "</div>" + spalten + "</div></div></div>" + '<div class="kn-leg"><span><i class="kn-l-bl"></i>Termin / Block</span><span><i style="background:var(--good)"></i><i style="background:var(--warn,#E8B04A)"></i><i style="background:var(--stop)"></i>Stress-Streifen</span><span><i style="background:var(--accent);height:2px"></i>jetzt</span></div></div>'
+ };
+}
+
 function kalMonat(K, heute) {
  const r = kalDat(kalState.ref), y = r.getFullYear(), mo = r.getMonth(), off = (new Date(y, mo, 1, 12).getDay() + 6) % 7, n = new Date(y, mo + 1, 0).getDate();
- let x = '<div class="kd-mon">' + [ "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So" ].map(t => '<span class="kd-wt">' + t + "</span>").join("");
- for (let i = 0; i < off; i++) x += '<span class="kd-z kd-leer"></span>';
+ let x = '<div class="kn-mon">' + PW_WT.map((t, i) => '<span class="kn-wt' + (i > 4 ? " we" : "") + '">' + t + "</span>").join("");
+ for (let i = 0; i < off; i++) x += '<span class="kn-z leer"></span>';
  for (let t = 1; t <= n; t++) {
-  const d = isoLokal(new Date(y, mo, t, 12)), w = d <= heute ? kalWert(K, d, kalState.met) : null;
-  x += '<button type="button" class="kd-z' + (w ? " kd-" + w.c : "") + (d > heute ? " kd-zuk" : "") + (d === kalState.sel ? " sel" : "") + (d === heute ? " heute" : "") + '" data-kald="' + d + '" aria-label="' + esc(kosDatum(d) + (w ? " · " + w.t : "")) + '"><b>' + t + "</b>" + kalPunkte(K, d) + "</button>";
+  const d = isoLokal(new Date(y, mo, t, 12)), wd = (off + t - 1) % 7, w = d <= heute ? kalWert(K, d, kalState.met) : null, ev = (K.cal[d] || []).slice().sort((a, b) => String(a.zeit).localeCompare(String(b.zeit))), o = K.A.get(d) || {};
+  const items = ev.map(e => ({
+   t: (e.zeit && e.zeit !== "ganztägig" ? e.zeit + " " : "") + e.titel,
+   k: "ev"
+  })).concat(o.trainMin ? [ {
+   t: "Training " + Math.round(o.trainMin) + "′",
+   k: "tr"
+  } ] : []);
+  x += '<button type="button" class="kn-z' + (d > heute ? " zuk" : "") + (d === heute ? " heute" : "") + (wd > 4 ? " we" : "") + '" data-kald="' + d + '" data-knblatt="1" aria-label="' + esc(kosDatum(d) + (w ? " · " + w.t : "") + (ev.length ? " · " + ev.length + " Termine" : "")) + '">' + '<span class="kn-nr">' + t + "</span>" + (w ? '<span class="kn-wert">' + esc(w.t) + "</span>" : "") + '<span class="kn-its">' + items.slice(0, 3).map(i => '<span class="kn-it kn-' + i.k + '"><em>' + esc(i.t) + "</em></span>").join("") + (items.length > 3 ? '<span class="kn-mehr">+' + (items.length - 3) + "</span>" : "") + "</span>" + '<span class="kn-mbar" style="background:' + pwFarbe(w && w.c) + '"></span></button>';
  }
  return {
   titel: KAL_MON[mo] + " " + y,
@@ -32234,30 +32733,177 @@ function kalMonat(K, heute) {
  };
 }
 
-function kalWoche(K, heute) {
- const mo = montagVon(kalState.ref), tage = [ 0, 1, 2, 3, 4, 5, 6 ].map(i => kalPlus(mo, i));
- let x = '<div class="kd-woche"><span></span>' + tage.map(d => {
-  const t = kalDat(d), gt = (K.cal[d] || []).filter(e => !e.zeit || e.zeit === "ganztägig");
-  return '<button type="button" class="kd-wk' + (d === kalState.sel ? " sel" : "") + (d === heute ? " heute" : "") + '" data-kald="' + d + '"><span>' + KAL_WT[t.getDay()] + "</span><b>" + t.getDate() + "</b>" + (gt.length ? '<em title="' + esc(gt.map(e => e.titel).join(", ")) + '">' + esc(gt[0].titel) + "</em>" : "") + "</button>";
- }).join("");
- const ST = tage.map(d => {
-  const u = K.U.get(d);
-  return new Map(u ? uzPunkte(u.verlauf) : []);
- });
- for (let h = 6; h <= 23; h++) {
-  x += '<span class="kd-h">' + h + "</span>";
-  tage.forEach((d, i) => {
-   const ev = (K.cal[d] || []).filter(e => e.zeit && e.zeit !== "ganztägig" && +e.zeit.slice(0, 2) === h), v = ST[i].get(h);
-   const c = v == null ? "" : v < 40 ? " kd-g" : v < 60 ? " kd-m" : " kd-s";
-   x += '<span class="kd-c' + c + (ev.length ? " kd-ev" : "") + '" title="' + esc((v == null ? "" : "Stress " + Math.round(v)) + (ev.length ? " · " + ev.map(e => e.zeit + " " + e.titel).join(", ") : "")) + '">' + (ev.length ? esc(ev[0].titel) : "") + "</span>";
-  });
- }
- const a = kalDat(tage[0]), b = kalDat(tage[6]);
- return {
-  titel: "KW " + kalKw(mo) + " · " + a.getDate() + "." + (a.getMonth() + 1) + ".–" + b.getDate() + "." + (b.getMonth() + 1) + ".",
-  html: x + "</div>"
+const pwHm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+
+async function kalWocheVerschieben(d, id, d2, na, rueck) {
+ const e = (state.cal && state.cal[d] || []).find(x => x.id === id);
+ if (!e) return;
+ const a = kalMin(e.zeit), b = e.ende ? kalMin(e.ende) : a + 60, dauer = b - a;
+ na = Math.max(0, Math.min(1440 - dauer, na));
+ if (d2 === d && na === a) return;
+ const alt = {
+  zeit: e.zeit,
+  ende: e.ende
  };
+ const setze = (von, nach, z, en) => {
+  state.cal[von] = state.cal[von].filter(x => x !== e);
+  Object.assign(e, {
+   zeit: z,
+   ende: en
+  });
+  (state.cal[nach] = state.cal[nach] || []).push(e);
+  state.cal[nach].sort((x, y) => x.zeit < y.zeit ? -1 : 1);
+ };
+ setze(d, d2, pwHm(na), pwHm(Math.min(na + dauer, 1439)));
+ zsToast("verschiebt …");
+ renderKalender(g1AllDays);
+ try {
+  await kalTerminAendern(d2, id, {
+   startTime: d2 + "T" + pwHm(na) + ":00",
+   endTime: d2 + "T" + pwHm(Math.min(na + dauer, 1439)) + ":00"
+  }, {});
+  const t = zsToast("✓ " + esc(e.titel) + " jetzt " + (d2 !== d ? esc(kosDatum(d2)) + " " : "") + e.zeit + "–" + e.ende + (rueck ? "" : ' <button type="button" class="lx-tap">Rückgängig</button>'));
+  const k = t.querySelector("button");
+  if (k) k.onclick = () => {
+   t.hidden = true;
+   kalWocheVerschieben(d2, id, d, a, true);
+  };
+ } catch (err) {
+  setze(d2, d, alt.zeit, alt.ende);
+  renderKalender(g1AllDays);
+  zsToast("Nicht verschoben: " + esc(String(err && err.message || err)));
+ }
 }
+
+const kalZieht = {
+ an: false,
+ wartet: false
+};
+
+const kalZiehEnde = () => {
+ kalZieht.an = false;
+ if (kalZieht.wartet) {
+  kalZieht.wartet = false;
+  setTimeout(() => renderKalender(g1AllDays), 0);
+ }
+};
+
+function kalWocheZiehen() {
+ const spn = [ ...document.querySelectorAll(".kn-koerper .kn-sp") ];
+ if (!spn.length) return;
+ const tage = spn.map((_, i) => kalPlus(montagVon(kalState.ref), i));
+ document.querySelectorAll(".kn-koerper .kn-bl.kann").forEach(bl => {
+  if (bl.dataset.zb) return;
+  bl.dataset.zb = "1";
+  bl.addEventListener("pointerdown", e => {
+   if (e.button) return;
+   const x0 = e.clientX, y0 = e.clientY, touch = e.pointerType !== "mouse", cw = spn[0].offsetWidth, i0 = +bl.dataset.i, a0 = +bl.dataset.a, b0 = +bl.dataset.b;
+   const zt = bl.querySelector("span"), ztAlt = zt ? zt.textContent : "";
+   let aktiv = !touch, bewegt = false, weg = false, dx = 0, dy = 0, off = 0;
+   kalZieht.an = true;
+   const timer = touch ? setTimeout(() => {
+    aktiv = true;
+    bl.classList.add("zieht");
+    if (navigator.vibrate) navigator.vibrate(12);
+   }, 350) : null;
+   const sperre = ev => {
+    if (aktiv) ev.preventDefault();
+   };
+   bl.addEventListener("touchmove", sperre, {
+    passive: false
+   });
+   try {
+    bl.setPointerCapture(e.pointerId);
+   } catch (err) {}
+   const mv = ev => {
+    const rx = ev.clientX - x0, ry = ev.clientY - y0;
+    if (!aktiv) {
+     if (Math.hypot(rx, ry) > 8) {
+      weg = true;
+      aufr();
+     }
+     return;
+    }
+    if (Math.hypot(rx, ry) > 4) {
+     bewegt = true;
+     bl.classList.add("zieht");
+    }
+    dy = Math.round(ry / (PW_PX / 4)) * (PW_PX / 4);
+    off = Math.max(-i0, Math.min(6 - i0, Math.round(rx / cw)));
+    dx = off * cw;
+    bl.style.transform = "translate(" + dx + "px," + dy + "px)";
+    const dm = dy / PW_PX * 60;
+    if (zt) zt.textContent = (off ? PW_WT[i0 + off] + " " : "") + pwHm(Math.max(0, a0 + dm)) + "–" + pwHm(Math.min(1439, b0 + dm));
+   };
+   const aufr = () => {
+    kalZiehEnde();
+    clearTimeout(timer);
+    bl.removeEventListener("pointermove", mv);
+    bl.removeEventListener("pointerup", up);
+    bl.removeEventListener("pointercancel", ab);
+    bl.removeEventListener("touchmove", sperre);
+   };
+   const ab = () => {
+    aufr();
+    bl.style.transform = "";
+    bl.classList.remove("zieht");
+    if (zt) zt.textContent = ztAlt;
+   };
+   const up = () => {
+    aufr();
+    if (weg) return;
+    const dm = Math.round(dy / PW_PX * 60);
+    if (!bewegt || !dm && !off) {
+     ab();
+     return;
+    }
+    kalWocheVerschieben(bl.dataset.d, bl.dataset.kalev, tage[i0 + off], a0 + dm);
+   };
+   bl.addEventListener("pointermove", mv);
+   bl.addEventListener("pointerup", up);
+   bl.addEventListener("pointercancel", ab);
+  });
+ });
+}
+
+function pwNachRender() {
+ if (!pwScrollNach) return;
+ const rah = document.querySelector(".kn-rahmen"), sc = rah;
+ if (sc) sc.scrollTop = pwScrollNach.top;
+ if (rah && pwScrollNach.idx >= 0 && rah.scrollWidth > rah.clientWidth) {
+  const sp = rah.querySelectorAll(".kn-koerper .kn-sp")[pwScrollNach.idx];
+  if (sp) rah.scrollLeft = Math.max(0, sp.offsetLeft - 52 - 2 * sp.offsetWidth);
+ }
+ pwScrollNach = null;
+}
+
+document.addEventListener("click", e => {
+ const b = e.target.closest(".kn-z[data-knblatt]");
+ if (!b) return;
+ e.stopPropagation();
+ e.preventDefault();
+ const d = b.dataset.kald, K = kalDaten(g1AllDays), heute = heuteIso();
+ kalState.sel = d;
+ ueberAuf({
+  titel: kosDatum(d),
+  eyebrow: false,
+  html: '<div class="kn-blatt">' + kalTagHtml(K, d, heute, false) + '</div><div class="zs-akt"><button type="button" class="kb-cta" data-kntag="' + d + '">＋ Block an diesem Tag</button><button type="button" class="lx-tap" data-kntag="' + d + '">Tagesplan</button><button type="button" class="lx-tap" data-zstag="' + d + '">Alles an diesem Tag ›</button></div>',
+  bind: s => s.addEventListener("click", ev => {
+   const g = ev.target.closest("[data-zstag]");
+   if (g) {
+    ueberKarte("tag", g.dataset.zstag);
+    return;
+   }
+   const t = ev.target.closest("[data-kntag]");
+   if (!t) return;
+   kalState.sel = t.dataset.kntag;
+   kalState.ref = t.dataset.kntag;
+   kalState.ans = "tag";
+   ueberZu();
+   renderKalender(g1AllDays);
+  })
+ });
+}, true);
 
 const KAL_H0 = 6, KAL_H1 = 24, KAL_PX = 52;
 
@@ -32771,6 +33417,10 @@ function kalTagHtml(K, d, heute, ohneTermine) {
 }
 
 function renderKalender(allDays) {
+ if (kalZieht.an) {
+  kalZieht.wartet = true;
+  return;
+ }
  const el = $("#kal"), tg = $("#kal-tag");
  if (!el || !sichtbar(el)) return;
  const heute = heuteIso(), K = kalDaten(allDays || g1AllDays);
@@ -36882,13 +37532,7 @@ function renderWrBanner() {
   el.innerHTML = "";
   return;
  }
- el.innerHTML = '<div class="wr-banner"><p><b>Wochenreflexion KW ' + wrKw(mo) + " ist offen</b> · etwa 5 Minuten</p>" + '<button type="button" class="lx-cta" id="wr-banner-go">Jetzt reflektieren</button></div>';
- const b = $("#wr-banner-go");
- if (b) b.addEventListener("click", () => {
-  wrState.mo = mo;
-  wrState.schritt = 0;
-  springeZuTab("s-woche");
- });
+ el.innerHTML = '<div class="wr-banner"><p><b>Woche KW ' + wrKw(mo) + " abschließen</b> · etwa 2 Minuten</p>" + '<button type="button" class="lx-cta" data-jp="woche">Jetzt abschließen</button></div>';
 }
 
 const gutState = {
@@ -46173,7 +46817,8 @@ function renderKern() {
  renderHomeHero(allDays);
  if (renderAn("s-home")) renderHomeB(allDays);
  if (renderAn("s-kstart")) hubKoerper();
- if (renderAn("s-gstart")) hubGeist();
+ if (renderAn("s-kstart")) hubGeist();
+ if (renderAn("s-ziele") && window.jpZeichnen) window.jpZeichnen();
  renderG3(allDays);
  if (renderAn("s-recovery")) renderReady(allDays);
  if (renderAn("s-muster")) {
@@ -46373,10 +47018,9 @@ const TAB_PAARE = {
  "s-recovery": [ "s-schlaf" ],
  "s-woche": [ "s-muster", "s-kontext" ],
  "s-kalender": [ "s-aufgaben", "s-zeit" ],
- "s-reset": [ "s-meditation", "s-binaural" ],
+ "s-reset": [ "s-binaural" ],
  "s-journal": [ "s-denken" ],
- "s-ernaehrung": [ "s-gut" ],
- "s-ziele": [ "s-ausrichtung" ]
+ "s-ernaehrung": [ "s-gut" ]
 };
 
 const TAB_ZIEL = {
@@ -46399,26 +47043,22 @@ const RAIL_AUS_IDS = new Set([ "s-home", "s-reset", "s-meditation", "s-binaural"
 const NAV2 = [ {
  g: "lx-heute",
  titel: "Heute",
- ids: [ "s-home", "s-checkin", "s-tag", "s-kalender" ]
+ ids: [ "s-home", "s-kstart", "s-ziele", "s-kalender" ]
 }, {
  g: "lx-koerper",
  titel: "Körper",
- ids: [ "s-kstart", "s-training", "s-ernaehrung", "s-recovery", "s-koerper" ]
+ ids: [ "s-training", "s-ernaehrung", "s-recovery", "s-koerper" ]
 }, {
  g: "lx-geist",
  titel: "Geist",
- ids: [ "s-gstart", "s-journal", "s-reset" ]
-}, {
- g: "lx-insights",
- titel: "Rückblick",
- ids: [ "s-woche", "s-gewohnheiten", "s-ziele" ]
+ ids: [ "s-journal", "s-reset", "s-woche" ]
 }, {
  g: "lx-mehr",
  titel: "Mehr",
  ids: [ "s-notizen", "s-lese", "s-labor", "s-finanzen", "s-karriere" ]
 } ];
 
-const NAV2_AUS = new Set([ "s-befinden", "s-roh" ]);
+const NAV2_AUS = new Set([ "s-befinden", "s-roh", "s-checkin", "s-gewohnheiten", "s-tag", "s-gstart", "s-ausrichtung" ]);
 
 const nav2Grp = {};
 
@@ -46567,6 +47207,16 @@ function navZustand(id) {
 }
 
 function zeigeTab(id, scrollen) {
+ const ue = UEB_TAB[id], jetzt = document.documentElement.getAttribute("data-tab");
+ if (ue) {
+  const basis = ue[0] || (jetzt && !UEB_TAB[jetzt] ? jetzt : "s-home");
+  if (!ue[1] || !jetzt) id = basis; else {
+   if (jetzt !== basis) zeigeTab(basis, scrollen);
+   ueberKarte(ue[1]);
+   return;
+  }
+ }
+ ueberZu();
  if (tabIds.indexOf(id) < 0) id = tabIds[0];
  const unter = TAB_ZIEL[id] ? id : null;
  if (unter) id = TAB_ZIEL[id];
@@ -47936,7 +48586,7 @@ html:root[data-lx="lifeos"][data-tab="s-woche"],html:root[data-lx="lifeos"] #s-w
 html:root[data-lx="lifeos"][data-tab="s-kalender"],html:root[data-lx="lifeos"] #s-kalender,html:root[data-lx="lifeos"][data-tab="s-tag"],html:root[data-lx="lifeos"] #s-tag{--accent:#D9C4A0;--accent-hi:#D9C4A0;--accent-2:#E6D9C1;--accent-glow:rgba(217,196,160,.28);--accent-soft:#332E27;--grad-a:#D9C4A0;--grad-b:#E6D9C1;--grad-brand:linear-gradient(135deg,#D9C4A0,#E6D9C1);}
 html:root[data-lx="lifeos"][data-tab="s-gewohnheiten"],html:root[data-lx="lifeos"] #s-gewohnheiten{--accent:#D9B070;--accent-hi:#D9B070;--accent-2:#E6CCA2;--accent-glow:rgba(217,176,112,.28);--accent-soft:#332A1F;--grad-a:#D9B070;--grad-b:#E6CCA2;--grad-brand:linear-gradient(135deg,#D9B070,#E6CCA2);}
 html:root[data-lx="lifeos"][data-tab="s-zeit"],html:root[data-lx="lifeos"] #s-zeit{--accent:#AFC6D0;--accent-hi:#AFC6D0;--accent-2:#CBDAE0;--accent-glow:rgba(175,198,208,.28);--accent-soft:#2B2E30;--grad-a:#AFC6D0;--grad-b:#CBDAE0;--grad-brand:linear-gradient(135deg,#AFC6D0,#CBDAE0);}
-html:root[data-lx="lifeos"][data-tab="s-ziele"],html:root[data-lx="lifeos"] #s-ziele{--accent:#E3C15A;--accent-hi:#E3C15A;--accent-2:#EDD794;--accent-glow:rgba(227,193,90,.28);--accent-soft:#342D1B;--grad-a:#E3C15A;--grad-b:#EDD794;--grad-brand:linear-gradient(135deg,#E3C15A,#EDD794);}
+html:root[data-lx="lifeos"][data-tab="s-ziele"],html:root[data-lx="lifeos"] :is(#s-ziele,.zs-karte){--accent:#E3C15A;--accent-hi:#E3C15A;--accent-2:#EDD794;--accent-glow:rgba(227,193,90,.28);--accent-soft:#342D1B;--grad-a:#E3C15A;--grad-b:#EDD794;--grad-brand:linear-gradient(135deg,#E3C15A,#EDD794);}
 html:root[data-lx="lifeos"][data-tab="s-recovery"],html:root[data-lx="lifeos"] #s-recovery{--accent:#9FD3B0;--accent-hi:#9FD3B0;--accent-2:#C1E2CC;--accent-glow:rgba(159,211,176,.28);--accent-soft:#28312A;--grad-a:#9FD3B0;--grad-b:#C1E2CC;--grad-brand:linear-gradient(135deg,#9FD3B0,#C1E2CC);}
 html:root[data-lx="lifeos"][data-tab="s-gut"],html:root[data-lx="lifeos"] #s-gut{--accent:#A7C77E;--accent-hi:#A7C77E;--accent-2:#C6DBAB;--accent-glow:rgba(167,199,126,.28);--accent-soft:#2A2E21;--grad-a:#A7C77E;--grad-b:#C6DBAB;--grad-brand:linear-gradient(135deg,#A7C77E,#C6DBAB);}
 html:root[data-lx="lifeos"][data-tab="s-ernaehrung"],html:root[data-lx="lifeos"] #s-ernaehrung{--accent:#C9CF6A;--accent-hi:#C9CF6A;--accent-2:#DCE09E;--accent-glow:rgba(201,207,106,.28);--accent-soft:#30301E;--grad-a:#C9CF6A;--grad-b:#DCE09E;--grad-brand:linear-gradient(135deg,#C9CF6A,#DCE09E);}
@@ -48799,7 +49449,7 @@ html[data-rd^="g"]:root[data-lx="lifeos"] .hb-titel{ background:linear-gradient(
 #rd-seg button[aria-selected="true"] svg{ opacity:1; color:var(--accent-hi,#A78BFA); transform:scale(1.12); filter:drop-shadow(0 0 6px var(--accent-hi,#A78BFA)); }
 :root[data-lx="lifeos"] .rd-aus{ display:none !important; }
 /* Teil 305: im Untertab Wochenfokus nur die Ausrichtung */
-:root[data-tab="s-ziele"][data-rdseg="ausr"] #s-ziele{ display:none !important; }
+:root[data-tab="s-ziele"][data-rdseg="ausr"] :is(#s-ziele,.zs-karte){ display:none !important; }
 /* Teil 303: Muster-Ueberschrift nur in den Muster-Untertabs */
 :root[data-tab="s-woche"][data-rdseg="woche"] #s-muster > h2, :root[data-tab="s-woche"][data-rdseg="kontext"] #s-muster > h2{ display:none !important; }
 /* gleiche Optik für die Ansichts-Umschalter in Karten (Training: Pläne/Übungen/Verlauf, Mobility: Für dich/…) */
@@ -48828,15 +49478,14 @@ var R=document.documentElement,T;function enter(){R.setAttribute('data-enter',''
 var IC={uhr:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',puls:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',kreise:'<circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',kal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',hantel:'<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',stretch:'<circle cx="14" cy="4.5" r="1.8"/><path d="M13 8l-3 5 4 3v5M10 13l-5 1M13 8l5 3"/>',liste:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',balken:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',mond:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',sonne:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',stift:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',welle:'<path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/><path d="M2 17c2-4 4-4 6 0s4 4 6 0 4-4 6 0" opacity=".5"/>',lotus:'<path d="M12 20c-5 0-9-3-9-7 3 0 6 1 9 4 3-3 6-4 9-4 0 4-4 7-9 7Z"/><path d="M12 17c-2-3-2-7 0-11 2 4 2 8 0 11Z"/>',teller:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>',tasse:'<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path d="M17 10h2a2 2 0 0 1 0 4h-2M8 2v3M12 2v3"/>',pille:'<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/>',blatt:'<path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19l8-8"/>',herz:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',haken:'<path d="M20 6 9 17l-5-5"/>',flamme:'<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-7 6-7 11 0 1 .3 2 .7 3A4 4 0 0 1 6 15c0 4 2.7 7 6 7Z"/>',koffer:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>',pfad:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',euro:'<path d="M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10"/>',torte:'<path d="M21 12A9 9 0 1 1 12 3v9Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15Z"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
 var SEG={
  's-kalender':[['planer','Planer','Tag & Kalender','kal',['#s-kalender > h2','#kal-karte','#kal-tag-karte']],['aufgaben','Aufgaben','Offen & Fristen','liste',['#s-aufgaben']],['zeit','Timer','Fokus & Zeit','uhr',['#s-zeit']],['entsch','Entscheidungen','Log & Prüfung','haken',['#ent-karte']]],
- 's-woche':[['woche','Woche','Reflexion','kal',['#s-woche']],['muster','Muster','Diese Woche','puls',['#mu-b','#fdd-karte','#s-muster > .grid:not(:has(#mu-b))']],['kg','Körper-Geist','Zusammenhang','kreise',['#kgm-karte']],['verlauf','Verlauf','120 Tage','chart',['#hm-card','#ins-karte']],['kontext','Kontext','Wochentag','kal',['#s-kontext']]],
- 's-reset':[['reset','Reset','Atmung & Nerve Reset','welle',['#s-reset']],['meditation','Meditation','Praxis & Einträge','lotus',['#s-meditation']],['binaural','Binaural','Beats','welle',['#s-binaural']]],
+ 's-woche':[['woche','Woche','Analyse & Verlauf','kal',['#s-woche']],['muster','Muster','Diese Woche','puls',['#mu-b','#fdd-karte','#s-muster > .grid:not(:has(#mu-b))']],['kg','Körper-Geist','Zusammenhang','kreise',['#kgm-karte']],['verlauf','Verlauf','120 Tage','chart',['#hm-card','#ins-karte']],['kontext','Kontext','Wochentag','kal',['#s-kontext']]],
+ 's-reset':[['reset','Reset','Atmung & Nerve Reset','welle',['#s-reset']],['binaural','Binaural','Beats','welle',['#s-binaural']]],
  's-journal':[['journal','Journal','Schreiben','stift',['#s-journal']],['denken','Denken','Frameworks','kreise',['#s-denken']]],
  's-training':[['heute','Heute','Plan & Session','hantel',['#trs-karte']],['mobility','Mobility','Routinen','stretch',['#s-mobility']],['workouts','Workouts','Pläne & Vorlagen','liste',['#trs-plaene-karte','#s-workouts']],['statistik','Verlauf','Fortschritt & Sessions','balken',['#trs-trend-karte','H:Training','#tr-zeit-auf']]],
  's-recovery':[['verlauf','Verlauf','Plan & Kalibrierung','chart',['#rec-gate','#rec-karte-ready','#rec-karte-verlauf','#uz-ins-karte','#rec-karte-kalib']],['schlaf','Schlaf','Phasen & HRV','mond',['#s-schlaf']]],
  's-ernaehrung':[['mahlzeiten','Mahlzeiten','Loggen & Makros','teller',['#kf-b','#ern-karte','#food-gate','H:Kalorien nach','H:Letzte Mahlzeiten']],['bauch','Bauch','Healthy Gut','blatt',['#s-gut']],['supps','Supplemente','Verwalten','pille',['H:Supplemente verwalten']]],
  's-koerper':[['score','Score','Longevity','herz',['#lg-hero-karte','H:Longevity Score','H:Score im Verlauf']],['inputs','Inputs','Messwerte','liste',['H:Longevity-Inputs']]],
  's-karriere':[['ueberblick','Überblick','Stationen','koffer',['#kar-b','#kx-hero']],['pfad','Karrierepfad','Szenarien','pfad',['#kos']],['gehalt','Gehalt','Verlauf','chart',['H:Gehaltsverlauf']]],
- 's-ziele':[['dash','Jahresplan','2027 & heute','kal',['#jp-dash']],['ausr','Wochenfokus','Ausrichtung','haken',['#s-ausrichtung']],['real','Realität','Notizbuch','balken',['#rc-umsch','#rc-real','#rc-ist']],['fuenf','5 Minuten','Timer & Schritte','flamme',['#jp-fuenf']],['bingo','Bingo','5 × 5','haken',['#jp-bingo']],['roadmap','Roadmap','4 Quartale','pfad',['#jp-road']],['notion','Notion','Ziele & Vision','liste',['#zg-b','#zg-karte']]],
 's-finanzen':[['ueberblick','Überblick','Vermögen & FIRE','torte',['#vx-b','#vx-hero','H:Asset Allocation','H:Vermögensentwicklung','H:FIRE-Ziel']],['budget','Budget','Ausgaben','euro',['#s-finanzen .vx-fuenf','H:Budget-Ampel','H:Ausgaben nach','H:Prüfpunkte','H:Gehaltsplan']],['erfassen','Erfassen','Stand','plus',['H:Stand erfassen']]]
 };
 var UNTER={'s-ausrichtung':['s-ziele','ausr'],'s-aufgaben':['s-kalender','aufgaben'],'s-zeit':['s-kalender','zeit'],'s-kontext':['s-woche','kontext'],'s-muster':['s-woche','muster'],'s-analysen':['s-woche','woche'],'s-meditation':['s-reset','meditation'],'s-denken':['s-journal','denken'],'s-gut':['s-ernaehrung','bauch'],'s-mobility':['s-training','mobility'],'s-workouts':['s-training','workouts'],'s-schlaf':['s-recovery','schlaf'],'s-binaural':['s-reset','binaural']};
@@ -49077,108 +49726,108 @@ button.trb-rpe{appearance:none;border:0;cursor:pointer;margin-top:10px;width:aut
 @media (max-width:40rem){ #s-lese .lh-zahlen{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 12px; } }
 </style><style id="jp-css">/* Teil 279 (Alex, 06.12.2026): "Bau meinen Jahresplan" - Jahresplan 2027 als eigene Seite im Life OS.
    Farben = Alex’ Palette B "Samt und Gold", als Akzente auf dem Liquid-Glass-Dark-Grund. */
-#s-ziele{--jp-bord:#6D1A2A;--jp-rubin:#9E2B3E;--jp-anth:#3A3D42;--jp-gold:#C9A96E;--jp-rubin-hell:#C4475C;--jp-ink:#F2EEE8;--jp-ink2:rgba(242,238,232,.66);--jp-rand:rgba(255,255,255,.1)}
-#s-ziele .jp-k{color:var(--jp-ink);padding:18px;min-width:0}
-#s-ziele .jp-k *{box-sizing:border-box}
-#s-ziele #jp-dash{background:radial-gradient(120% 70% at 0% 0%,rgba(109,26,42,.55),transparent 60%),radial-gradient(90% 60% at 100% 0%,rgba(201,169,110,.12),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(24,22,26,.5)}
-#s-ziele .jp-kopf{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-#s-ziele .jp-jahr{font:800 clamp(56px,16vw,104px)/.9 Archivo,Inter,sans-serif;letter-spacing:-.03em;font-stretch:115%;background:linear-gradient(180deg,#fff 10%,var(--jp-gold));-webkit-background-clip:text;background-clip:text;color:transparent;margin:0}
-#s-ziele .jp-wort{font:600 13px/1.2 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--jp-gold);margin-top:8px}
-#s-ziele .jp-wort b{display:block;font:700 clamp(26px,7vw,36px)/1.1 Archivo,Inter,sans-serif;letter-spacing:.02em;text-transform:none;color:var(--jp-ink);margin-top:4px}
-#s-ziele .jp-gefuehl{color:var(--jp-ink2);font-size:13.5px;line-height:1.45;margin:6px 0 0;max-width:46ch}
-#s-ziele .jp-ring{position:relative;width:132px;height:132px;flex:0 0 auto;margin-left:auto}
-#s-ziele .jp-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-#s-ziele .jp-ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1}
-#s-ziele .jp-ring-txt b{font:800 30px/1 Archivo,Inter,sans-serif;color:var(--jp-gold)}
-#s-ziele .jp-ring-txt small{font-size:11px;color:var(--jp-ink2);margin-top:3px;max-width:96px}
-#s-ziele .jp-zahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
-#s-ziele .jp-zahl{background:rgba(255,255,255,.045);border:1px solid var(--jp-rand);border-radius:16px;padding:12px}
-#s-ziele .jp-zahl b{display:block;font:800 26px/1 Archivo,Inter,sans-serif;color:var(--jp-ink)}
-#s-ziele .jp-zahl span{display:block;font-size:11.5px;color:var(--jp-ink2);margin-top:5px;line-height:1.25}
-#s-ziele .jp-zahl small{color:var(--jp-gold);font-size:11px}
-#s-ziele .jp-h{font:700 12px/1.2 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--jp-gold);margin:22px 0 10px}
-#s-ziele .jp-heute{border:1px solid rgba(201,169,110,.35);border-radius:20px;padding:16px;background:linear-gradient(135deg,rgba(158,43,62,.28),rgba(58,61,66,.25))}
-#s-ziele .jp-schritt{font:600 18px/1.35 Inter,sans-serif;margin:6px 0 2px;overflow-wrap:anywhere}
-#s-ziele .jp-ziel-tag{font-size:12px;color:var(--jp-ink2)}
-#s-ziele .jp-zeit{font:700 44px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--jp-ink);letter-spacing:.02em;background:none;border:0;padding:0;cursor:pointer;font-variant-numeric:tabular-nums}
-#s-ziele .jp-zeit.jp-um{color:var(--jp-gold)}
-#s-ziele .jp-zeile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
-#s-ziele .jp-btn{appearance:none;border:1px solid var(--jp-rand);background:rgba(255,255,255,.06);color:var(--jp-ink);font:600 14px/1 Inter,sans-serif;border-radius:999px;padding:12px 18px;min-height:44px;cursor:pointer}
-#s-ziele .jp-btn:hover{background:rgba(255,255,255,.1)}
-#s-ziele .jp-btn.jp-haupt{background:linear-gradient(180deg,var(--jp-rubin-hell),var(--jp-rubin));border-color:rgba(255,255,255,.18);color:#fff}
-#s-ziele .jp-btn.jp-gold{background:var(--jp-gold);color:#1a1612;border-color:transparent}
-#s-ziele .jp-btn:focus-visible,#s-ziele .jp-feld:focus-visible,#s-ziele .jp-bingo button:focus-visible{outline:2px solid var(--jp-gold);outline-offset:2px}
-#s-ziele .jp-leise{color:var(--jp-ink2);font-size:13px;line-height:1.45}
-#s-ziele .jp-bereiche{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
-#s-ziele .jp-bereich{background:rgba(255,255,255,.04);border:1px solid var(--jp-rand);border-radius:18px;padding:14px;min-width:0}
-#s-ziele .jp-bereich h4{margin:0 0 8px;font:700 14px/1.2 Inter,sans-serif;color:var(--jp-ink)}
-#s-ziele .jp-bereich.jp-leer h4{color:var(--jp-ink2)}
-#s-ziele .jp-ziel{margin-top:10px}
-#s-ziele .jp-ziel p{margin:0 0 6px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
-#s-ziele .jp-ziel.jp-los p{text-decoration:line-through;color:var(--jp-ink2)}
-#s-ziele .jp-balken{height:7px;border-radius:99px;background:var(--jp-anth);overflow:hidden}
-#s-ziele .jp-balken i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--jp-bord),var(--jp-rubin-hell));transition:width .5s}
-#s-ziele .jp-ziel small{display:block;margin-top:4px;font-size:11px;color:var(--jp-ink2)}
-#s-ziele .jp-punkte{display:grid;grid-template-columns:repeat(auto-fill,minmax(9px,1fr));gap:4px}
-#s-ziele .jp-punkte i{display:block;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.09)}
-#s-ziele .jp-punkte i.jp-an{background:var(--jp-rubin-hell);box-shadow:0 0 6px rgba(196,71,92,.6)}
-#s-ziele .jp-punkte i.jp-heute-p{outline:1.5px solid var(--jp-gold);outline-offset:1px}
-#s-ziele .jp-review{border:1px solid var(--jp-gold);border-radius:18px;padding:14px;margin-bottom:16px;background:rgba(201,169,110,.08)}
-#s-ziele .jp-review h4{margin:0 0 4px;color:var(--jp-gold);font:700 15px/1.3 Inter,sans-serif}
-#s-ziele .jp-rv-ziel{border-top:1px solid var(--jp-rand);padding-top:10px;margin-top:10px}
-#s-ziele .jp-rv-ziel p{margin:0 0 8px;font-size:13px}
-#s-ziele .jp-rv-ziel .jp-btn{padding:9px 13px;min-height:40px;font-size:13px}
-#s-ziele .jp-feld{width:100%;min-width:0;background:rgba(0,0,0,.25);border:1px solid var(--jp-rand);color:var(--jp-ink);border-radius:12px;padding:11px 12px;font:15px/1.3 Inter,sans-serif}
-#s-ziele select.jp-feld{appearance:auto}
+:is(#s-ziele,.zs-karte){--jp-bord:#6D1A2A;--jp-rubin:#9E2B3E;--jp-anth:#3A3D42;--jp-gold:#C9A96E;--jp-rubin-hell:#C4475C;--jp-ink:#F2EEE8;--jp-ink2:rgba(242,238,232,.66);--jp-rand:rgba(255,255,255,.1)}
+:is(#s-ziele,.zs-karte) .jp-k{color:var(--jp-ink);padding:18px;min-width:0}
+:is(#s-ziele,.zs-karte) .jp-k *{box-sizing:border-box}
+:is(#s-ziele,.zs-karte) #jp-dash{background:radial-gradient(120% 70% at 0% 0%,rgba(109,26,42,.55),transparent 60%),radial-gradient(90% 60% at 100% 0%,rgba(201,169,110,.12),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(24,22,26,.5)}
+:is(#s-ziele,.zs-karte) .jp-kopf{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+:is(#s-ziele,.zs-karte) .jp-jahr{font:800 clamp(56px,16vw,104px)/.9 Archivo,Inter,sans-serif;letter-spacing:-.03em;font-stretch:115%;background:linear-gradient(180deg,#fff 10%,var(--jp-gold));-webkit-background-clip:text;background-clip:text;color:transparent;margin:0}
+:is(#s-ziele,.zs-karte) .jp-wort{font:600 13px/1.2 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--jp-gold);margin-top:8px}
+:is(#s-ziele,.zs-karte) .jp-wort b{display:block;font:700 clamp(26px,7vw,36px)/1.1 Archivo,Inter,sans-serif;letter-spacing:.02em;text-transform:none;color:var(--jp-ink);margin-top:4px}
+:is(#s-ziele,.zs-karte) .jp-gefuehl{color:var(--jp-ink2);font-size:13.5px;line-height:1.45;margin:6px 0 0;max-width:46ch}
+:is(#s-ziele,.zs-karte) .jp-ring{position:relative;width:132px;height:132px;flex:0 0 auto;margin-left:auto}
+:is(#s-ziele,.zs-karte) .jp-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+:is(#s-ziele,.zs-karte) .jp-ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1}
+:is(#s-ziele,.zs-karte) .jp-ring-txt b{font:800 30px/1 Archivo,Inter,sans-serif;color:var(--jp-gold)}
+:is(#s-ziele,.zs-karte) .jp-ring-txt small{font-size:11px;color:var(--jp-ink2);margin-top:3px;max-width:96px}
+:is(#s-ziele,.zs-karte) .jp-zahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+:is(#s-ziele,.zs-karte) .jp-zahl{background:rgba(255,255,255,.045);border:1px solid var(--jp-rand);border-radius:16px;padding:12px}
+:is(#s-ziele,.zs-karte) .jp-zahl b{display:block;font:800 26px/1 Archivo,Inter,sans-serif;color:var(--jp-ink)}
+:is(#s-ziele,.zs-karte) .jp-zahl span{display:block;font-size:11.5px;color:var(--jp-ink2);margin-top:5px;line-height:1.25}
+:is(#s-ziele,.zs-karte) .jp-zahl small{color:var(--jp-gold);font-size:11px}
+:is(#s-ziele,.zs-karte) .jp-h{font:700 12px/1.2 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--jp-gold);margin:22px 0 10px}
+:is(#s-ziele,.zs-karte) .jp-heute{border:1px solid rgba(201,169,110,.35);border-radius:20px;padding:16px;background:linear-gradient(135deg,rgba(158,43,62,.28),rgba(58,61,66,.25))}
+:is(#s-ziele,.zs-karte) .jp-schritt{font:600 18px/1.35 Inter,sans-serif;margin:6px 0 2px;overflow-wrap:anywhere}
+:is(#s-ziele,.zs-karte) .jp-ziel-tag{font-size:12px;color:var(--jp-ink2)}
+:is(#s-ziele,.zs-karte) .jp-zeit{font:700 44px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--jp-ink);letter-spacing:.02em;background:none;border:0;padding:0;cursor:pointer;font-variant-numeric:tabular-nums}
+:is(#s-ziele,.zs-karte) .jp-zeit.jp-um{color:var(--jp-gold)}
+:is(#s-ziele,.zs-karte) .jp-zeile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+:is(#s-ziele,.zs-karte) .jp-btn{appearance:none;border:1px solid var(--jp-rand);background:rgba(255,255,255,.06);color:var(--jp-ink);font:600 14px/1 Inter,sans-serif;border-radius:999px;padding:12px 18px;min-height:44px;cursor:pointer}
+:is(#s-ziele,.zs-karte) .jp-btn:hover{background:rgba(255,255,255,.1)}
+:is(#s-ziele,.zs-karte) .jp-btn.jp-haupt{background:linear-gradient(180deg,var(--jp-rubin-hell),var(--jp-rubin));border-color:rgba(255,255,255,.18);color:#fff}
+:is(#s-ziele,.zs-karte) .jp-btn.jp-gold{background:var(--jp-gold);color:#1a1612;border-color:transparent}
+:is(#s-ziele,.zs-karte) .jp-btn:focus-visible,:is(#s-ziele,.zs-karte) .jp-feld:focus-visible,:is(#s-ziele,.zs-karte) .jp-bingo button:focus-visible{outline:2px solid var(--jp-gold);outline-offset:2px}
+:is(#s-ziele,.zs-karte) .jp-leise{color:var(--jp-ink2);font-size:13px;line-height:1.45}
+:is(#s-ziele,.zs-karte) .jp-bereiche{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+:is(#s-ziele,.zs-karte) .jp-bereich{background:rgba(255,255,255,.04);border:1px solid var(--jp-rand);border-radius:18px;padding:14px;min-width:0}
+:is(#s-ziele,.zs-karte) .jp-bereich h4{margin:0 0 8px;font:700 14px/1.2 Inter,sans-serif;color:var(--jp-ink)}
+:is(#s-ziele,.zs-karte) .jp-bereich.jp-leer h4{color:var(--jp-ink2)}
+:is(#s-ziele,.zs-karte) .jp-ziel{margin-top:10px}
+:is(#s-ziele,.zs-karte) .jp-ziel p{margin:0 0 6px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+:is(#s-ziele,.zs-karte) .jp-ziel.jp-los p{text-decoration:line-through;color:var(--jp-ink2)}
+:is(#s-ziele,.zs-karte) .jp-balken{height:7px;border-radius:99px;background:var(--jp-anth);overflow:hidden}
+:is(#s-ziele,.zs-karte) .jp-balken i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--jp-bord),var(--jp-rubin-hell));transition:width .5s}
+:is(#s-ziele,.zs-karte) .jp-ziel small{display:block;margin-top:4px;font-size:11px;color:var(--jp-ink2)}
+:is(#s-ziele,.zs-karte) .jp-punkte{display:grid;grid-template-columns:repeat(auto-fill,minmax(9px,1fr));gap:4px}
+:is(#s-ziele,.zs-karte) .jp-punkte i{display:block;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.09)}
+:is(#s-ziele,.zs-karte) .jp-punkte i.jp-an{background:var(--jp-rubin-hell);box-shadow:0 0 6px rgba(196,71,92,.6)}
+:is(#s-ziele,.zs-karte) .jp-punkte i.jp-heute-p{outline:1.5px solid var(--jp-gold);outline-offset:1px}
+:is(#s-ziele,.zs-karte) .jp-review{border:1px solid var(--jp-gold);border-radius:18px;padding:14px;margin-bottom:16px;background:rgba(201,169,110,.08)}
+:is(#s-ziele,.zs-karte) .jp-review h4{margin:0 0 4px;color:var(--jp-gold);font:700 15px/1.3 Inter,sans-serif}
+:is(#s-ziele,.zs-karte) .jp-rv-ziel{border-top:1px solid var(--jp-rand);padding-top:10px;margin-top:10px}
+:is(#s-ziele,.zs-karte) .jp-rv-ziel p{margin:0 0 8px;font-size:13px}
+:is(#s-ziele,.zs-karte) .jp-rv-ziel .jp-btn{padding:9px 13px;min-height:40px;font-size:13px}
+:is(#s-ziele,.zs-karte) .jp-feld{width:100%;min-width:0;background:rgba(0,0,0,.25);border:1px solid var(--jp-rand);color:var(--jp-ink);border-radius:12px;padding:11px 12px;font:15px/1.3 Inter,sans-serif}
+:is(#s-ziele,.zs-karte) select.jp-feld{appearance:auto}
 /* 5-Minuten-Modus */
-#s-ziele .jp-fuenf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
-#s-ziele .jp-uhr{text-align:center;padding:18px;border-radius:22px;background:radial-gradient(80% 80% at 50% 0%,rgba(158,43,62,.35),transparent 70%),rgba(255,255,255,.03);border:1px solid var(--jp-rand)}
-#s-ziele .jp-uhr .jp-zeit{font-size:clamp(64px,18vw,96px)}
-#s-ziele .jp-uhr .jp-zeile{justify-content:center}
-#s-ziele .jp-liste{list-style:none;margin:0;padding:0}
-#s-ziele .jp-liste li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--jp-rand)}
-#s-ziele .jp-liste li.jp-akt{background:rgba(201,169,110,.08);border-radius:10px;padding-left:6px}
-#s-ziele .jp-haken{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--jp-gold);background:none;cursor:pointer;margin-top:1px;color:#1a1612;font:700 14px/1 Inter,sans-serif}
-#s-ziele .jp-haken[aria-pressed="true"]{background:var(--jp-gold)}
-#s-ziele .jp-liste .jp-txt{flex:1;min-width:0;background:none;border:0;color:var(--jp-ink);text-align:left;font:14px/1.4 Inter,sans-serif;padding:2px 0;cursor:pointer;overflow-wrap:anywhere}
-#s-ziele .jp-liste .jp-txt small{display:block;color:var(--jp-ink2);font-size:11.5px}
-#s-ziele .jp-liste .jp-weg{background:none;border:0;color:var(--jp-ink2);font-size:18px;cursor:pointer;padding:0 4px;min-width:32px;min-height:32px}
-#s-ziele .jp-liste.jp-erledigt .jp-txt{color:var(--jp-ink2);text-decoration:line-through}
-#s-ziele .jp-neu{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}
+:is(#s-ziele,.zs-karte) .jp-fuenf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+:is(#s-ziele,.zs-karte) .jp-uhr{text-align:center;padding:18px;border-radius:22px;background:radial-gradient(80% 80% at 50% 0%,rgba(158,43,62,.35),transparent 70%),rgba(255,255,255,.03);border:1px solid var(--jp-rand)}
+:is(#s-ziele,.zs-karte) .jp-uhr .jp-zeit{font-size:clamp(64px,18vw,96px)}
+:is(#s-ziele,.zs-karte) .jp-uhr .jp-zeile{justify-content:center}
+:is(#s-ziele,.zs-karte) .jp-liste{list-style:none;margin:0;padding:0}
+:is(#s-ziele,.zs-karte) .jp-liste li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--jp-rand)}
+:is(#s-ziele,.zs-karte) .jp-liste li.jp-akt{background:rgba(201,169,110,.08);border-radius:10px;padding-left:6px}
+:is(#s-ziele,.zs-karte) .jp-haken{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--jp-gold);background:none;cursor:pointer;margin-top:1px;color:#1a1612;font:700 14px/1 Inter,sans-serif}
+:is(#s-ziele,.zs-karte) .jp-haken[aria-pressed="true"]{background:var(--jp-gold)}
+:is(#s-ziele,.zs-karte) .jp-liste .jp-txt{flex:1;min-width:0;background:none;border:0;color:var(--jp-ink);text-align:left;font:14px/1.4 Inter,sans-serif;padding:2px 0;cursor:pointer;overflow-wrap:anywhere}
+:is(#s-ziele,.zs-karte) .jp-liste .jp-txt small{display:block;color:var(--jp-ink2);font-size:11.5px}
+:is(#s-ziele,.zs-karte) .jp-liste .jp-weg{background:none;border:0;color:var(--jp-ink2);font-size:18px;cursor:pointer;padding:0 4px;min-width:32px;min-height:32px}
+:is(#s-ziele,.zs-karte) .jp-liste.jp-erledigt .jp-txt{color:var(--jp-ink2);text-decoration:line-through}
+:is(#s-ziele,.zs-karte) .jp-neu{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}
 /* Bingo */
-#s-ziele .jp-bingo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:620px;margin:0 auto}
-#s-ziele .jp-bingo button{aspect-ratio:1;min-width:0;border-radius:14px;border:1px solid var(--jp-rand);background:rgba(255,255,255,.045);color:var(--jp-ink);font:600 clamp(9px,2.5vw,13px)/1.2 Inter,sans-serif;padding:4px;cursor:pointer;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;overflow:hidden;transition:transform .15s,background .2s}
-#s-ziele .jp-bingo button[aria-pressed="true"]{background:linear-gradient(160deg,var(--jp-rubin),var(--jp-bord));border-color:rgba(255,255,255,.2)}
-#s-ziele .jp-bingo button.jp-frei{background:linear-gradient(160deg,var(--jp-gold),#a8874f);color:#1a1612;cursor:default}
-#s-ziele .jp-bingo button.jp-reihe{box-shadow:0 0 0 2px var(--jp-gold) inset}
-#s-ziele .jp-bingo button:active{transform:scale(.96)}
-#s-ziele .jp-bingo-ruf{text-align:center;font:800 clamp(30px,9vw,44px)/1 Archivo,Inter,sans-serif;color:var(--jp-gold);margin:4px 0 14px;min-height:1em}
-#s-ziele .jp-bingo-ruf.jp-neu-ruf{animation:jpPop .6s ease}
+:is(#s-ziele,.zs-karte) .jp-bingo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:620px;margin:0 auto}
+:is(#s-ziele,.zs-karte) .jp-bingo button{aspect-ratio:1;min-width:0;border-radius:14px;border:1px solid var(--jp-rand);background:rgba(255,255,255,.045);color:var(--jp-ink);font:600 clamp(9px,2.5vw,13px)/1.2 Inter,sans-serif;padding:4px;cursor:pointer;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;overflow:hidden;transition:transform .15s,background .2s}
+:is(#s-ziele,.zs-karte) .jp-bingo button[aria-pressed="true"]{background:linear-gradient(160deg,var(--jp-rubin),var(--jp-bord));border-color:rgba(255,255,255,.2)}
+:is(#s-ziele,.zs-karte) .jp-bingo button.jp-frei{background:linear-gradient(160deg,var(--jp-gold),#a8874f);color:#1a1612;cursor:default}
+:is(#s-ziele,.zs-karte) .jp-bingo button.jp-reihe{box-shadow:0 0 0 2px var(--jp-gold) inset}
+:is(#s-ziele,.zs-karte) .jp-bingo button:active{transform:scale(.96)}
+:is(#s-ziele,.zs-karte) .jp-bingo-ruf{text-align:center;font:800 clamp(30px,9vw,44px)/1 Archivo,Inter,sans-serif;color:var(--jp-gold);margin:4px 0 14px;min-height:1em}
+:is(#s-ziele,.zs-karte) .jp-bingo-ruf.jp-neu-ruf{animation:jpPop .6s ease}
 @keyframes jpPop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 /* Roadmap */
-#s-ziele .jp-quartale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-#s-ziele .jp-q{border:1px solid var(--jp-rand);border-radius:18px;padding:14px;background:rgba(255,255,255,.035);min-width:0}
-#s-ziele .jp-q.jp-jetzt{border-color:var(--jp-gold);background:linear-gradient(180deg,rgba(158,43,62,.35),rgba(58,61,66,.2));box-shadow:0 0 0 1px var(--jp-gold),0 10px 30px -12px rgba(158,43,62,.7)}
-#s-ziele .jp-q h4{margin:0;font:800 22px/1 Archivo,Inter,sans-serif}
-#s-ziele .jp-q .jp-mon{font-size:12px;color:var(--jp-ink2)}
-#s-ziele .jp-q .jp-badge{display:inline-block;margin-left:6px;font:700 10.5px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--jp-gold);color:#1a1612;border-radius:99px;padding:4px 8px;vertical-align:middle}
-#s-ziele .jp-q .jp-fokus{font-size:13px;line-height:1.45;margin:10px 0;color:var(--jp-ink)}
-#s-ziele .jp-q ul{margin:0;padding:0;list-style:none}
-#s-ziele .jp-q li{font-size:12.5px;line-height:1.4;padding:7px 0;border-top:1px solid var(--jp-rand);overflow-wrap:anywhere}
-#s-ziele .jp-q li small{display:block;color:var(--jp-gold);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+:is(#s-ziele,.zs-karte) .jp-quartale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+:is(#s-ziele,.zs-karte) .jp-q{border:1px solid var(--jp-rand);border-radius:18px;padding:14px;background:rgba(255,255,255,.035);min-width:0}
+:is(#s-ziele,.zs-karte) .jp-q.jp-jetzt{border-color:var(--jp-gold);background:linear-gradient(180deg,rgba(158,43,62,.35),rgba(58,61,66,.2));box-shadow:0 0 0 1px var(--jp-gold),0 10px 30px -12px rgba(158,43,62,.7)}
+:is(#s-ziele,.zs-karte) .jp-q h4{margin:0;font:800 22px/1 Archivo,Inter,sans-serif}
+:is(#s-ziele,.zs-karte) .jp-q .jp-mon{font-size:12px;color:var(--jp-ink2)}
+:is(#s-ziele,.zs-karte) .jp-q .jp-badge{display:inline-block;margin-left:6px;font:700 10.5px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--jp-gold);color:#1a1612;border-radius:99px;padding:4px 8px;vertical-align:middle}
+:is(#s-ziele,.zs-karte) .jp-q .jp-fokus{font-size:13px;line-height:1.45;margin:10px 0;color:var(--jp-ink)}
+:is(#s-ziele,.zs-karte) .jp-q ul{margin:0;padding:0;list-style:none}
+:is(#s-ziele,.zs-karte) .jp-q li{font-size:12.5px;line-height:1.4;padding:7px 0;border-top:1px solid var(--jp-rand);overflow-wrap:anywhere}
+:is(#s-ziele,.zs-karte) .jp-q li small{display:block;color:var(--jp-gold);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
 @media (max-width:46rem){
-  #s-ziele .jp-k{padding:14px}
-  #s-ziele .jp-zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #s-ziele .jp-fuenf{grid-template-columns:minmax(0,1fr)}
-  #s-ziele .jp-quartale{grid-template-columns:minmax(0,1fr)}
-  #s-ziele .jp-ring{width:112px;height:112px}
+  :is(#s-ziele,.zs-karte) .jp-k{padding:14px}
+  :is(#s-ziele,.zs-karte) .jp-zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :is(#s-ziele,.zs-karte) .jp-fuenf{grid-template-columns:minmax(0,1fr)}
+  :is(#s-ziele,.zs-karte) .jp-quartale{grid-template-columns:minmax(0,1fr)}
+  :is(#s-ziele,.zs-karte) .jp-ring{width:112px;height:112px}
 }
-@media (prefers-reduced-motion:reduce){#s-ziele *{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){:is(#s-ziele,.zs-karte) *{animation:none!important;transition:none!important}}
 /* Teil 282: Notion-Sync-Hinweis */
-#s-ziele .jp-sync{margin:10px 0 0;font-size:12px;color:var(--jp-ink2);min-height:1em}
-#s-ziele .jp-sync-ok::before{content:"● ";color:#7fbf7f}
-#s-ziele .jp-sync-lokal{color:var(--jp-gold)}</style>
-<script type="application/json" id="jp-plan">{"jahr":2027,"wort":"Ruhig","gefuehl":"Ausgeglichen, fit und mit Zeit für die Menschen, die zählen.","bereiche":[{"id":"arbeit","name":"Arbeit und Business"},{"id":"gesundheit","name":"Gesundheit und Körper"},{"id":"freunde","name":"Freundschaft und Spaß"},{"id":"zuhause","name":"Zuhause und Me-Time"},{"id":"wachstum","name":"Persönliches Wachstum"},{"id":"familie","name":"Familie und Liebe"},{"id":"geld","name":"Geld"},{"id":"seele","name":"Kopf und Seele"}],"quartale":[{"q":1,"fokus":"Grundlagen: Routinen festigen und den Überblick über die Finanzen gewinnen."},{"q":2,"fokus":"Draußen sein: mehr Bewegung und Zeit mit Freunden."},{"q":3,"fokus":"Lernen: eine neue Fähigkeit aufbauen und regelmäßig lesen."},{"q":4,"fokus":"Abschließen: das Jahr ruhig ausklingen lassen und Bilanz ziehen."}],"ziele":[{"id":"fokus","bereich":"arbeit","q":1,"satz":"Ich habe an 3 Tagen pro Woche einen Fokusblock ohne Mails gemacht.","schritte":["Fokusblock für morgen in den Kalender eintragen","Mail-Benachrichtigungen für eine Stunde ausschalten","Die wichtigste Aufgabe von morgen notieren"]},{"id":"sparen","bereich":"geld","q":1,"satz":"Ich habe jeden Monat einen festen Betrag gespart.","schritte":[{"t":"Dauerauftrag zum Sparen prüfen","einmal":true},"Kontostand im Tab Vermögen eintragen","Eine Ausgabe der Woche notieren, die nicht nötig war"]},{"id":"bewegung","bereich":"gesundheit","q":1,"satz":"Ich habe in 40 von 52 Wochen zweimal trainiert.","schritte":["Sportsachen für morgen bereitlegen","Training dieser Woche in den Kalender eintragen","Eine Übung für die nächste Einheit auswählen"]},{"id":"freunde","bereich":"freunde","q":2,"satz":"Ich habe jeden Monat ein Treffen mit Freunden organisiert.","schritte":["Einer Freundin oder einem Freund schreiben","Einen Termin vorschlagen","Einen Ort für das Treffen auswählen"]},{"id":"wandern","bereich":"gesundheit","q":2,"satz":"Ich war 6-mal wandern.","schritte":["Eine Tour für das Wochenende heraussuchen","Wetter für Samstag prüfen","Rucksack packen"]},{"id":"sprache","bereich":"wachstum","q":3,"satz":"Ich habe 100 Lektionen in einer neuen Sprache gemacht.","schritte":["Eine Lektion in der Sprach-App machen","Fünf neue Wörter wiederholen","Einen Satz in der neuen Sprache aufschreiben"]},{"id":"lesen","bereich":"zuhause","q":3,"satz":"Ich habe 10 Bücher gelesen.","schritte":["Buch auf den Nachttisch legen","Zwei Seiten lesen","Das nächste Buch auf der Leseliste markieren"]},{"id":"dankbar","bereich":"seele","q":4,"satz":"An 100 Abenden habe ich drei Dinge notiert, für die ich dankbar bin.","schritte":["Eine Sache notieren, für die du heute dankbar bist","Einen schönen Moment des Tages aufschreiben","Notizbuch auf den Nachttisch legen"]}],"bingo":["Erster Fokusblock","Erster Sparmonat","3 Sparmonate","Zweimal trainiert","4 Wochen Training","Erste Wanderung","3 Wanderungen","Freunde getroffen","Treffen organisiert","Erstes Buch fertig","5 Bücher gelesen","10 Sprachlektionen","50 Sprachlektionen","Ein Abend ohne Handy","Ein Tag offline","Dankbarkeit notiert","30 Dankbarkeits-Abende","Neues Rezept gekocht","Etwas repariert","Früh ins Bett","Einen Sonnenaufgang gesehen","Ein Wochenende ohne Termine","Etwas Neues ausprobiert","7 Tage in Folge ein 5-Min-Schritt"]}</script>
+:is(#s-ziele,.zs-karte) .jp-sync{margin:10px 0 0;font-size:12px;color:var(--jp-ink2);min-height:1em}
+:is(#s-ziele,.zs-karte) .jp-sync-ok::before{content:"● ";color:#7fbf7f}
+:is(#s-ziele,.zs-karte) .jp-sync-lokal{color:var(--jp-gold)}</style>
+<script type="application/json" id="jp-plan">{"jahr":2027,"wort":"Ruhig","gefuehl":"Ausgeglichen, fit und mit Zeit für die Menschen, die zählen.","bereiche":[{"id":"arbeit","name":"Arbeit und Business"},{"id":"gesundheit","name":"Gesundheit und Körper"},{"id":"freunde","name":"Freundschaft und Spaß"},{"id":"zuhause","name":"Zuhause und Me-Time"},{"id":"wachstum","name":"Persönliches Wachstum"},{"id":"familie","name":"Familie und Liebe"},{"id":"geld","name":"Geld"},{"id":"seele","name":"Kopf und Seele"}],"quartale":[{"q":1,"fokus":"Grundlagen: Routinen festigen und den Überblick über die Finanzen gewinnen."},{"q":2,"fokus":"Draußen sein: mehr Bewegung und Zeit mit Freunden."},{"q":3,"fokus":"Lernen: eine neue Fähigkeit aufbauen und regelmäßig lesen."},{"q":4,"fokus":"Abschließen: das Jahr ruhig ausklingen lassen und Bilanz ziehen."}],"ziele":[{"id":"fokus","bereich":"arbeit","q":1,"satz":"Ich habe an 3 Tagen pro Woche einen Fokusblock ohne Mails gemacht.","schritte":["Fokusblock für morgen in den Kalender eintragen","Mail-Benachrichtigungen für eine Stunde ausschalten","Die wichtigste Aufgabe von morgen notieren"]},{"id":"sparen","bereich":"geld","q":1,"satz":"Ich habe jeden Monat einen festen Betrag gespart.","schritte":[{"t":"Dauerauftrag zum Sparen prüfen","einmal":true},"Kontostand im Tab Vermögen eintragen","Eine Ausgabe der Woche notieren, die nicht nötig war"]},{"id":"bewegung","bereich":"gesundheit","q":1,"satz":"Ich habe in 40 von 52 Wochen zweimal trainiert.","schritte":["Sportsachen für morgen bereitlegen","Training dieser Woche in den Kalender eintragen","Eine Übung für die nächste Einheit auswählen"]},{"id":"freunde","bereich":"freunde","q":2,"satz":"Ich habe jeden Monat ein Treffen mit Freunden organisiert.","schritte":["Einer Freundin oder einem Freund schreiben","Einen Termin vorschlagen","Einen Ort für das Treffen auswählen"]},{"id":"wandern","bereich":"gesundheit","q":2,"satz":"Ich war 6-mal wandern.","schritte":["Eine Tour für das Wochenende heraussuchen","Wetter für Samstag prüfen","Rucksack packen"]},{"id":"sprache","bereich":"wachstum","q":3,"satz":"Ich habe 100 Lektionen in einer neuen Sprache gemacht.","schritte":["Eine Lektion in der Sprach-App machen","Fünf neue Wörter wiederholen","Einen Satz in der neuen Sprache aufschreiben"]},{"id":"lesen","bereich":"zuhause","q":3,"satz":"Ich habe 10 Bücher gelesen.","schritte":["Buch auf den Nachttisch legen","Zwei Seiten lesen","Das nächste Buch auf der Leseliste markieren"]},{"id":"dankbar","bereich":"seele","q":4,"satz":"An 100 Abenden habe ich drei Dinge notiert, für die ich dankbar bin.","schritte":["Eine Sache notieren, für die du heute dankbar bist","Einen schönen Moment des Tages aufschreiben","Notizbuch auf den Nachttisch legen"]}],"bingo":["Erster Fokusblock","Erster Sparmonat","3 Sparmonate","Zweimal trainiert","4 Wochen Training","Erste Wanderung","3 Wanderungen","Freunde getroffen","Treffen organisiert","Erstes Buch fertig","5 Bücher gelesen","10 Sprachlektionen","50 Sprachlektionen","Ein Abend ohne Handy","Ein Tag offline","Dankbarkeit notiert","30 Dankbarkeits-Abende","Neues Rezept gekocht","Etwas repariert","Früh ins Bett","Einen Sonnenaufgang gesehen","Ein Wochenende ohne Termine","Etwas Neues ausprobiert","7 Tage in Folge ein 5-Min-Schritt"],"brief":{"text":["Hallo Alex,","es ist Dezember 2027. Dein Wort für dieses Jahr war „Ruhig“, und genau so fühlt es sich an.","Du hast deine Ziele nicht in einem großen Sprung erreicht, sondern mit vielen kleinen Schritten, fast jeden Tag.","Training, Geld und Lernen sind zur Routine geworden. Und du bist stolz auf das, was du geschafft hast."],"gruss":"Dein Alex, Dezember 2027"}}</script>
 <script id="jp-js">/* Teil 279 (Alex, 06.12.2026): "Bau meinen Jahresplan" - Jahresplan 2027 im Life OS.
    Plan (Ziele, Schritte, Bingo, Quartale) steht im JSON-Block #jp-plan, Alex’ Stand nur im Browser
    (localStorage "gz.jp2027", in try/catch - ohne Speicher laeuft die Seite trotzdem, vergisst aber beim Neuladen).
@@ -49199,7 +49848,7 @@ button.trb-rpe{appearance:none;border:0;cursor:pointer;margin-top:10px;width:aut
   var S = laden();
   var gewaehlt = null;           // im 5-Minuten-Modus angetippter Schritt
   var bingoVorher = -1;
-  function leer() { return { log: {}, eigene: [], bingo: [], review: {}, status: {}, kleiner: {}, skip: {}, zt: {}, ts: 0, dirty: false }; }
+  function leer() { return { log: {}, eigene: [], bingo: [], review: {}, status: {}, kleiner: {}, skip: {}, zt: {}, woche: {}, pm: {}, ts: 0, dirty: false }; }   // Teil 328: woche = 7 Schritte aus "Woche abschliessen"
   function normal(r) {
     var d = leer();
     if (r && typeof r === "object") for (var k in d) if (r[k] != null && typeof r[k] === typeof d[k] && Array.isArray(r[k]) === Array.isArray(d[k])) d[k] = r[k];
@@ -49251,12 +49900,12 @@ button.trb-rpe{appearance:none;border:0;cursor:pointer;margin-top:10px;width:aut
       var o = {}; Object.keys(keys).forEach(function (x) { var q = wer(f + ":" + x); if (x in q[f]) o[x] = q[f][x]; else if (!t(q, f + ":" + x)) o[x] = (a[f][x] != null ? a : b)[f][x]; });
       r[f] = o;
     });
-    r.skip = a.skip; r.ts = Math.max(a.ts, b.ts);
+    r.skip = a.skip; r.woche = wer("woche").woche || r.woche; r.pm = wer("pm").pm || r.pm; r.ts = Math.max(a.ts, b.ts);
     return r;
   }
   function syncZeigen() {
     var t = { aus: "", warte: "Notion wird verbunden …", lade: "Abgleich mit Notion …", ok: "In Notion gesichert" + (SY.zeit ? " · " + SY.zeit : ""), lokal: "Nur auf diesem Gerät gespeichert, Notion nicht erreichbar. Neuer Versuch bei der nächsten Änderung." }[SY.status] || "";
-    document.querySelectorAll("#s-ziele [data-jp-sync]").forEach(function (el) { el.textContent = t; el.className = "jp-sync jp-sync-" + SY.status; });
+    document.querySelectorAll("[data-jp-sync]").forEach(function (el) { el.textContent = t; el.className = "jp-sync jp-sync-" + SY.status; });
   }
   function uhr() { var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
   function syncPlanen() { if (!SEITE) return; clearTimeout(SY.timer); SY.timer = setTimeout(syncSenden, 1500); }
@@ -49350,6 +49999,12 @@ button.trb-rpe{appearance:none;border:0;cursor:pointer;margin-top:10px;width:aut
     var sk = S.skip[heute()] || [];
     var rest = o.filter(function (s) { return sk.indexOf(s.id) < 0; });
     if (!rest.length) { S.skip = {}; lokal(); rest = o; }
+    /* Teil 328: die beim Wochenabschluss gewaehlten 7 Schritte gehen in dieser Woche vor */
+    var w = S.woche || {}, t = heute();
+    if (w.mo && w.ids && w.ids.length && t >= w.mo && t <= kalPlus(w.mo, 6)) {
+      var vor = rest.filter(function (s) { return w.ids.indexOf(s.id) >= 0; }).sort(function (a, b) { return w.ids.indexOf(a.id) - w.ids.indexOf(b.id); });
+      if (vor.length) return vor[0];
+    }
     return rest[0];
   }
   /* ---------- Kennzahlen ---------- */
@@ -49394,8 +50049,8 @@ button.trb-rpe{appearance:none;border:0;cursor:pointer;margin-top:10px;width:aut
   var T = { rest: 300, ende: 0, iv: 0 };
   function zeitText() { var s = Math.max(0, Math.ceil(T.rest)); return Math.floor(s / 60) + ":" + pad(s % 60); }
   function zeitZeigen() {
-    document.querySelectorAll("#s-ziele [data-jp-zeit]").forEach(function (el) { el.textContent = zeitText(); el.classList.toggle("jp-um", T.rest <= 0); });
-    document.querySelectorAll("#s-ziele [data-jp='start']").forEach(function (el) { el.textContent = T.iv ? "Pause" : (T.rest < 300 && T.rest > 0 ? "Weiter" : "Start"); });
+    document.querySelectorAll("[data-jp-zeit]").forEach(function (el) { el.textContent = zeitText(); el.classList.toggle("jp-um", T.rest <= 0); });
+    document.querySelectorAll("[data-jp='start']").forEach(function (el) { el.textContent = T.iv ? "Pause" : (T.rest < 300 && T.rest > 0 ? "Weiter" : "Start"); });
   }
   function tick() {
     T.rest = (T.ende - Date.now()) / 1000;
@@ -49454,49 +50109,317 @@ button.trb-rpe{appearance:none;border:0;cursor:pointer;margin-top:10px;width:aut
           '<div class="jp-zeile"><button type="button" class="jp-btn jp-haupt" data-jp="rv-klein-ok">Speichern</button></div></div></div>';
       }).join("") + "</div>";
   }
+  /* Teil 328 Stufe C (Alex, 20.12.2026): "Frage zum design für Ziele startseite wo wir auch gewohnheiten integrieren können"
+     - Start Ziele mit echten Daten: Kopf mit Wort, 4 Kennzahlen, Heute zaehlt (5-Minuten-Schritt + Gewohnheiten von heute),
+     Ziele-Kacheln, Gewohnheiten-Kalender Woche/Monat/Jahr (habitTag), Woche abschliessen. Gewohnheiten werden ueber die
+     echte Gewohnheiten-Karte im Ueberfenster abgehakt (auch nachtraeglich fuer einen Tag). 365 Punkte entfernt (Alex). */
+  var ZS = { m: "woche", f: "alle", wo: 0, mo: null };
+  var WT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], MONL = ["Jänner", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+  function hTag(d) {
+    try { return typeof habitTag === "function" && habitDefs().length ? habitTag(d, letzteTage, letzteTrain) : null; } catch (e) { return null; }
+  }
+  function zeileVon(T, name) { if (!T) return null; for (var i = 0; i < T.zeilen.length; i++) if (T.zeilen[i].def.name === name) return T.zeilen[i]; return null; }
+  function hWert(T) {   // Anteil erledigt (0..1) fuer Filter "alle" oder eine Gewohnheit, null = nichts faellig/bekannt
+    if (!T) return null;
+    if (ZS.f === "alle") return T.moeglich ? T.punkte / T.moeglich : null;
+    var z = zeileVon(T, ZS.f); if (!z || !z.bekannt) return null;
+    return z.status === "done" ? 1 : z.faellig ? 0 : null;
+  }
+  function hFarbe(v) { return v == null ? "transparent" : v === 0 ? "color-mix(in srgb,var(--ink) 6%,transparent)" : v >= 1 ? "var(--good)" : "color-mix(in srgb,var(--good) " + Math.round(14 + v * 40) + "%,transparent)"; }
+  function kz3(a, b, c) { return '<div class="zs-mz">' + [a, b, c].map(function (x) { return '<div class="rsb-tile hub-k"><span class="rsb-mini">' + h(x[1]) + '</span><b class="hub-wert">' + h(x[0]) + "</b></div>"; }).join("") + "</div>"; }
+  function navZ(attr, titel, weiterAus) { return '<div class="kd-nav"><button type="button" class="lx-tap" data-jp="' + attr + '" data-v="-1" aria-label="zurück">‹</button><b>' + h(titel) + '</b><button type="button" class="lx-tap" data-jp="' + attr + '" data-v="1" aria-label="weiter"' + (weiterAus ? " disabled" : "") + ">›</button></div>"; }
+  function defsHeute() { var T = hTag(heute()); return T ? T.zeilen.map(function (z) { return z.def; }) : []; }
+  function filterChips(defs) {
+    return '<div class="zs-f">' + [{ name: "alle", t: "Alle" }].concat(defs.map(function (d) { return { name: d.name, t: d.name }; })).map(function (d) {
+      return '<button type="button" class="chip' + (ZS.f === d.name ? " on" : "") + '" data-jp="hf" data-v="' + h(d.name) + '" aria-pressed="' + (ZS.f === d.name) + '">' + h(d.t) + "</button>"; }).join("") + "</div>";
+  }
+  function gwWoche() {
+    var t = heute(), mo = kalPlus(montagVon(t), ZS.wo * 7), tage = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return kalPlus(mo, i); });
+    var T = tage.map(function (d) { return d <= t ? hTag(d) : null; }), defs = defsHeute();
+    if (!defs.length) return '<p class="kb-mini-s">Gewohnheiten werden geladen.</p>';
+    var a = datum(tage[0]), b = datum(tage[6]);
+    var x = navZ("wo", a.getDate() + ". – " + b.getDate() + ". " + MONL[b.getMonth()], ZS.wo >= 0) + '<div class="zs-wt"><span></span>' +
+      tage.map(function (d, i) { return '<span class="kp' + (d === t ? " h" : "") + '">' + WT[i] + "<br>" + datum(d).getDate() + "</span>"; }).join("");
+    var haken = 0, moegl = 0;
+    defs.forEach(function (df) {
+      x += '<div class="hn">' + h(df.name) + (df.manuell ? "" : "<small>auto</small>") + "</div>";
+      tage.forEach(function (d, j) {
+        var z = zeileVon(T[j], df.name), zuk = d > t, da = !zuk && z && z.status === "done", frei = !zuk && z && z.status === "frei";
+        if (z && (z.faellig || z.fertig) && z.bekannt) { moegl++; if (da) haken++; }
+        x += '<button type="button" class="zs-z' + (da ? " d" : "") + (zuk ? " zuk" : "") + (frei ? " r" : "") + (df.manuell ? "" : " au") + (d === t ? " zs-hz" : "") +
+          '" data-zsk="gewohnheiten" data-zsarg="' + d + '"' + (zuk ? " disabled" : "") + ' aria-label="' + h(df.name + " " + kosDatum(d) + (da ? " erledigt" : "")) + '">' + (da ? "✓" : "") + "</button>";
+      });
+    });
+    var vg = T.filter(Boolean), voll = vg.filter(function (q) { return q.moeglich && q.punkte >= q.moeglich; }).length;
+    return x + '</div><div class="zs-leg"><span><i style="background:var(--good)"></i>erledigt</span><span><i style="border:1px dashed var(--ink-faint)"></i>nicht fällig</span><span>Kästchen antippen = abhaken oder nachtragen</span></div>' +
+      kz3([voll + " / " + vg.length, "volle Tage"], [String(haken), "Haken"], [(moegl ? Math.round(haken / moegl * 100) : 0) + " %", "Quote"]);
+  }
+  function gwMonat() {
+    var t = heute(), dt = datum(t), y = dt.getFullYear(), m = ZS.mo == null ? dt.getMonth() : ZS.mo, defs = defsHeute();
+    if (!defs.length) return '<p class="kb-mini-s">Gewohnheiten werden geladen.</p>';
+    var off = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+    var x = filterChips(defs) + navZ("mo", MONL[m] + " " + y, m >= dt.getMonth()) + '<div class="zs-mg">' + WT.map(function (w) { return '<span class="wd">' + w + "</span>"; }).join("") + new Array(off + 1).join('<span class="zs-t leer"></span>');
+    var voll = 0, tage = 0, best = 0, cur = 0;
+    for (var k = 1; k <= n; k++) {
+      var d = iso(new Date(y, m, k)), zuk = d > t, T = zuk ? null : hTag(d), v = hWert(T);
+      if (!zuk) { tage++; if (v != null && v >= 1) { voll++; cur++; if (cur > best) best = cur; } else if (d !== t) cur = 0; }
+      var dots = ZS.f === "alle" && T ? '<span class="dots">' + T.zeilen.map(function (z) { return '<i class="' + (z.status === "done" ? "d" : "") + '"></i>'; }).join("") + "</span>" : "";
+      x += '<button type="button" class="zs-t' + (v != null && v >= 1 ? " voll" : "") + (zuk ? " zuk" : "") + (d === t ? " heute" : "") + '" data-zsk="gewohnheiten" data-zsarg="' + d + '" style="background:' + hFarbe(v) + '"' + (zuk ? " disabled" : "") + ' aria-label="' + h(kosDatum(d)) + '">' + k + dots + "</button>";
+    }
+    return x + '</div><div class="zs-leg"><span><i style="background:color-mix(in srgb,var(--ink) 6%,transparent)"></i>nichts</span><span><i style="background:color-mix(in srgb,var(--good) 34%,transparent)"></i>teilweise</span><span><i style="background:var(--good)"></i>alles</span></div>' +
+      kz3([voll + " / " + tage, "volle Tage"], [best + " T", "beste Serie"], [(tage ? Math.round(voll / tage * 100) : 0) + " %", "Quote"]);
+  }
+  function gwJahr() {
+    var t = heute(), y = datum(t).getFullYear(), defs = defsHeute();
+    if (!defs.length) return '<p class="kb-mini-s">Gewohnheiten werden geladen.</p>';
+    var x = filterChips(defs) + '<div class="kd-nav"><span></span><b>' + y + '</b><span></span></div><div class="zs-jr">';
+    for (var m = 0; m < 12; m++) {
+      var off = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(), g = new Array(off + 1).join('<i style="visibility:hidden"></i>');
+      for (var k = 1; k <= n; k++) { var d = iso(new Date(y, m, k)); g += '<i style="background:' + (d > t ? "color-mix(in srgb,var(--ink) 4%,transparent)" : hFarbe(hWert(hTag(d)))) + '"></i>'; }
+      x += '<button type="button" class="m" data-jp="jm" data-v="' + m + '"><small>' + MONL[m].slice(0, 3) + '</small><span class="g">' + g + "</span></button>";
+    }
+    return x + '</div><p class="kb-mini-s">Monat antippen öffnet ihn</p>';
+  }
+  function heuteZaehlt() {
+    var t = heute(), T = hTag(t), zl = T ? T.zeilen.filter(function (z) { return z.faellig || z.fertig; }) : [];
+    var s = schrittHeute(), erl = heuteErledigt(), z = s && s.ziel ? zielVon(s.ziel) : null;
+    var n = zl.filter(function (q) { return q.status === "done"; }).length + (erl.length ? 1 : 0), ges = zl.length + 1, p = Math.round(n / ges * 100), C = 2 * Math.PI * 34;
+    return '<div class="rsb-tile kb-score"><div class="zs-ring"><svg width="84" height="84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--rule-soft)" stroke-width="8"/><circle cx="42" cy="42" r="34" fill="none" stroke="var(--good)" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - p / 100)).toFixed(1) + '"/></svg>' +
+      '<div><span class="rsb-mini">Heute zählt</span><div class="kb-zahl"><b>' + n + "</b><span>/ " + ges + ' erledigt</span></div><i class="kb-chip ' + (p >= 80 ? "kb-go" : "kb-grau") + '">' + p + " %</i></div></div>" +
+      '<div class="zs-schritt"><span class="rsb-mini">' + h(s ? (z ? bereichName(z.bereich) : "Eigener Schritt") + " · 5-Minuten-Schritt" : "5-Minuten-Schritt") + "</span>" +
+      (s ? "<p>" + h(s.text) + '</p><div class="zs-akt"><button type="button" class="kb-cta" data-jp="start">Start</button><span class="jp-zeit zs-zeit" data-jp-zeit>' + zeitText() + "</span>" +
+        '<button type="button" class="lx-tap" data-jp="erledigt" data-id="' + h(s.id) + '">✓ Erledigt</button><button type="button" class="lx-tap" data-jp="skip" data-id="' + h(s.id) + '">Später</button></div>'
+        : "<p>Für heute ist alles erledigt" + (erl.length ? " (" + erl.length + ")" : "") + ".</p>") +
+      '<button type="button" class="hub-go" data-zsk="fuenf">Alle Schritte & eigener Schritt ›</button></div>' +
+      '<div class="kb-check"><span class="rsb-mini">Gewohnheiten heute</span><span class="kb-check-c">' + (zl.length ? zl.map(function (q) {
+        var da = q.status === "done";
+        return '<button type="button" class="chip' + (da ? " on" : "") + '" data-zsk="gewohnheiten" aria-pressed="' + da + '">' + (da ? "✓ " : "") + h(q.def.name) + (q.def.manuell ? "" : " · auto") + "</button>"; }).join("") : '<span class="kb-mini-s">werden geladen</span>') +
+      "</span></div></div>";
+  }
+  function wocheKarte() {
+    if (typeof wrStandardWoche !== "function") return "";
+    var mo = wrStandardWoche(), rec = state.wrefl ? wrRecord(mo) : null, c = rec ? rec.cellValuesByFieldId || {} : {}, note = rec ? num(c[WR.bewertung]) : null;
+    var fertig = rec && (note != null || String(c[WR.satz] || "").trim());
+    return '<div class="rsb-tile zs-reset"><div><span class="rsb-mini">Sonntag-Reset · KW ' + wrKw(mo) + (fertig ? " · erledigt" : "") + '</span><h3 class="kb-h">' +
+      (fertig ? "Woche abgeschlossen <em>" + (note != null ? "Note " + note : "") + "</em>" : "Woche abschließen <em>3 Schritte, etwa 2 Minuten</em>") + '</h3><span class="kb-mini-s">' +
+      h(fertig ? (c[WR.fokus] ? "Fokus: " + c[WR.fokus] : "Fokus noch offen") : "Note, was dazwischen kam, Fokus und 7 Schritte für nächste Woche") + "</span></div>" +
+      '<button type="button" class="' + (fertig ? "lx-tap" : "kb-cta") + '" data-jp="woche">' + (fertig ? "Ändern" : "Starten") + "</button></div>";
+  }
   function dashboard() {
     var el = document.getElementById("jp-dash"); if (!el) return;
-    var t = heute(), vor = t < START, ringH;
-    if (vor) { var x = tageZw(t, START); ringH = ring(0, String(x), x === 1 ? "Start in 1 Tag" : "Start in " + x + " Tagen"); }
-    else { var tag = Math.min(TAGE_JAHR, tageZw(START, t) + 1), p = Math.round(tag / TAGE_JAHR * 100); ringH = ring(p, p + " %", "vom Jahr vorbei"); }
-    var rk = reviewFaellig(), s = schrittHeute(), erl = heuteErledigt(), ser = serie(), best = besteSerie();
-    var z = s && s.ziel ? zielVon(s.ziel) : null;
-    var html = (rk ? reviewHtml(rk) : "") +
-      '<div class="jp-kopf"><div><p class="jp-jahr">' + JAHR + '</p><div class="jp-wort">Mein Wort für ' + JAHR + "<b>" + h(P.wort) + "</b></div>" +
-      (P.gefuehl ? '<p class="jp-gefuehl">' + h(P.gefuehl) + "</p>" : "") + "</div>" + ringH + "</div>" +
+    var t = heute(), vor = t < START, rk = reviewFaellig(), ser = serie(), best = besteSerie();
+    var kopfMini = vor ? "Mein Wort für " + JAHR + " · Start in " + tageZw(t, START) + (tageZw(t, START) === 1 ? " Tag" : " Tagen") : "Mein Wort für " + JAHR + " · Tag " + Math.min(TAGE_JAHR, tageZw(START, t) + 1) + " von " + TAGE_JAHR;
+    var ziele = P.ziele.filter(function (z) { return !zielLos(z); }).slice().sort(function (a, b) { return a.q - b.q; });
+    var gw = ZS.m === "woche" ? gwWoche() : ZS.m === "monat" ? gwMonat() : gwJahr();
+    el.innerHTML = '<div id="zs-b">' + (rk ? reviewHtml(rk) : "") +
+      '<div class="kb-kopf"><div><span class="rsb-mini">' + h(kopfMini) + '</span><h3 class="kb-h">' + h(P.wort) + (P.gefuehl ? " <em>" + h(P.gefuehl) + "</em>" : "") + "</h3></div>" +
+      (P.brief ? '<button type="button" class="kb-erkl-k" data-jp="brief">✉ Brief vom Dezember-Ich</button>' : "") + "</div>" +
       (SEITE ? '<p class="jp-sync" data-jp-sync aria-live="polite"></p>' : "") +
-      '<div class="jp-zahlen">' +
-      '<div class="jp-zahl"><b>' + gesamt() + ' %</b><span>Fortschritt gesamt</span></div>' +
-      '<div class="jp-zahl"><b>' + ser + '</b><span>Serie in Tagen' + (best > ser ? ' <small>· beste ' + best + "</small>" : "") + "</span></div>" +
-      '<div class="jp-zahl"><b>' + anzahlErledigt() + '</b><span>erledigte 5-Minuten-Schritte</span></div>' +
-      '<div class="jp-zahl"><b>' + bingoFelder() + '</b><span>Bingo-Felder</span></div></div>' +
-      '<p class="jp-h">Dein 5-Minuten-Schritt heute</p><div class="jp-heute">' +
-      (s ? '<p class="jp-schritt">' + h(s.text) + '</p><div class="jp-ziel-tag">' + h(z ? bereichName(z.bereich) : "Eigener Schritt") + "</div>" +
-        '<div class="jp-zeile"><button type="button" class="jp-zeit" data-jp="start-zeit" data-jp-zeit aria-label="Timer starten oder pausieren">' + zeitText() + "</button>" +
-        '<button type="button" class="jp-btn" data-jp="start">Start</button></div>' +
-        '<div class="jp-zeile"><button type="button" class="jp-btn jp-haupt" data-jp="erledigt" data-id="' + h(s.id) + '">Erledigt</button>' +
-        '<button type="button" class="jp-btn" data-jp="skip" data-id="' + h(s.id) + '">Überspringen</button></div>'
-        : '<p class="jp-schritt">Für heute ist alles erledigt.</p><p class="jp-leise">Neue Schritte legst du im 5-Minuten-Modus an. Erledigte Plan-Schritte kommen nach 7 Tagen wieder.</p>') +
-      (erl.length ? '<p class="jp-leise" style="margin:12px 0 0">Heute erledigt: ' + erl.length + "</p>" : "") +
-      "</div>" +
-      '<p class="jp-h">Meine Bereiche</p><div class="jp-bereiche">' +
-      P.bereiche.map(function (b) {
-        var zs = P.ziele.filter(function (q) { return q.bereich === b.id; });
-        if (!zs.length) return '<div class="jp-bereich jp-leer"><h4>' + h(b.name) + '</h4><p class="jp-leise" style="margin:0">Noch kein Ziel</p></div>';
-        return '<div class="jp-bereich"><h4>' + h(b.name) + "</h4>" + zs.map(function (q) {
-          var f = zielFortschritt(q), los = zielLos(q);
-          var info = los ? "losgelassen" : f ? f.w + " von " + f.von + (f.von === 1 ? " Woche" : " Wochen") + " mit Schritt" : "startet in Q" + q.q;
-          return '<div class="jp-ziel' + (los ? " jp-los" : "") + '"><p>' + h(zielSatz(q)) + '</p><div class="jp-balken" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + (f && !los ? f.pct : 0) + '"><i style="width:' + (f && !los ? f.pct : 0) + '%"></i></div><small>' + (f && !los ? f.pct + " % · " : "") + h(info) + "</small></div>";
-        }).join("") + "</div>";
-      }).join("") + "</div>" +
-      '<p class="jp-h">Dein Jahr in ' + TAGE_JAHR + ' Punkten</p><div class="jp-punkte" role="img" aria-label="' + Object.keys(S.log).filter(function (d) { return d >= START && d <= ENDE && tagHat(d); }).length + " von " + TAGE_JAHR + ' Tagen mit erledigtem Schritt">' +
-      punkte() + '</div><p class="jp-leise" style="margin-top:10px">Jeder Tag mit einem erledigten Schritt wird ausgefüllt. Ein verpasster Tag löscht nichts, es geht am nächsten Tag einfach weiter.</p>';
-    el.innerHTML = html;
+      '<div class="hub-grid zs-kz4"><div class="rsb-tile hub-k"><span class="rsb-mini">Fortschritt</span><b class="hub-wert">' + gesamt() + ' %</b><em class="hub-sub">alle Ziele</em></div>' +
+      '<div class="rsb-tile hub-k"><span class="rsb-mini">Serie</span><b class="hub-wert">' + ser + ' T</b><em class="hub-sub">5-Minuten-Schritt' + (best > ser ? " · beste " + best : "") + "</em></div>" +
+      '<div class="rsb-tile hub-k"><span class="rsb-mini">Schritte</span><b class="hub-wert">' + anzahlErledigt() + '</b><em class="hub-sub">erledigt</em></div>' +
+      '<button type="button" class="rsb-tile hub-k zs-kz-b" data-zsk="bingo"><span class="rsb-mini">Bingo</span><b class="hub-wert">' + bingoFelder() + ' / 24</b><em class="hub-sub">Felder ›</em></button></div>' +
+      '<div class="zs-reihe"><div class="zs-sp">' + heuteZaehlt() +
+      '<div class="rsb-tile"><div class="zs-kopf"><div><span class="rsb-mini">Meine Ziele ' + JAHR + '</span><h3 class="kb-h" style="font-size:1.15rem">Was zählt <em>dieses Jahr</em></h3></div><span style="display:flex;gap:6px;align-items:center"><span class="kb-chip kb-grau">Q' + quartal() + ' aktiv</span><button type="button" class="hub-go" data-zsk="road">Roadmap ›</button></span></div><div class="zs-ziele">' +
+      ziele.map(function (z) {
+        var f = zielFortschritt(z), pc = f ? f.pct : 0;
+        return '<button type="button" class="rsb-tile hub-k zs-ziel" data-jp="ziel" data-id="' + h(z.id) + '"><span class="rsb-mini">' + h(bereichName(z.bereich)) + " · Q" + z.q + '</span><b class="hub-wert">' + (f ? pc + " %" : "ab Q" + z.q) + '</b><em class="hub-sub">' + h(zielSatz(z)) + '</em><span class="zs-bar"><i style="width:' + pc + '%"></i></span></button>';
+      }).join("") + '</div><button type="button" class="hub-go" data-zsk="ziele">Alle Ziele, Visionboard & neues Ziel ›</button></div></div>' +
+      '<div class="zs-sp"><div class="rsb-tile"><div class="zs-kopf"><div><span class="rsb-mini">Gewohnheiten</span><h3 class="kb-h" style="font-size:1.15rem">Was <em>auf die Ziele einzahlt</em></h3></div></div>' +
+      '<div class="lx-seg kd-ans" role="tablist" style="margin-bottom:10px">' + [["woche", "Woche"], ["monat", "Monat"], ["jahr", "Jahr"]].map(function (q) { return '<button type="button" class="lx-tap' + (ZS.m === q[0] ? " on" : "") + '" data-jp="zm" data-v="' + q[0] + '" aria-pressed="' + (ZS.m === q[0]) + '">' + q[1] + "</button>"; }).join("") + "</div>" +
+      '<div id="zs-kal">' + gw + "</div></div>" + wocheKarte() + pmKarte() + "</div></div></div>";   // Teil 329: Pre-Mortem
   }
-  function punkte() {
-    var d = datum(START), t = heute(), out = "";
-    for (var i = 0; i < TAGE_JAHR; i++) { var s = iso(d); out += "<i" + (tagHat(s) || s === t ? ' class="' + (tagHat(s) ? "jp-an" : "") + (s === t ? " jp-heute-p" : "") + '"' : "") + "></i>"; d.setDate(d.getDate() + 1); }
-    return out;
+  window.jpZeichnen = function () { if (abschnittAn("s-ziele")) { dashboard(); zeitZeigen(); syncZeigen(); } };
+  function zielBlatt(id) {
+    var z = zielVon(id); if (!z) return;
+    var f = zielFortschritt(z), last = zuletzt(), so = schritte().filter(function (s) { return s.ziel === id; });
+    var info = f ? f.w + " von " + f.von + (f.von === 1 ? " Woche" : " Wochen") + " mit Schritt" : "startet in Q" + z.q;
+    ueberAuf({ titel: bereichName(z.bereich) + " · Q" + z.q, art: "ziel", html: '<h3>' + h(zielSatz(z)) + "</h3>" +
+      '<div style="display:flex;justify-content:space-between"><span class="rsb-mini">Fortschritt · ' + h(info) + "</span><b>" + (f ? f.pct : 0) + ' %</b></div><div class="zs-bar"><i style="width:' + (f ? f.pct : 0) + '%"></i></div>' +
+      '<span class="rsb-mini">5-Minuten-Schritte · antippen = jetzt starten</span><ul class="zs-zl">' + so.map(function (s) {
+        var l = last[s.id], kurz = l ? l.slice(8, 10) + "." + l.slice(5, 7) + "." : "";
+        return '<li data-jp="waehle" data-id="' + h(s.id) + '" class="' + (l === heute() ? "da" : "") + '"><i>' + (l === heute() ? "✓" : "") + "</i>" + h(s.text) + (kurz ? '<span class="kb-chip kb-grau">zuletzt ' + kurz + "</span>" : "") + "</li>";
+      }).join("") + "</ul>" +
+      '<div class="zs-akt"><button type="button" class="lx-tap" data-zsk="road">Roadmap ›</button><button type="button" class="lx-tap" data-zsk="ziele">Alle Ziele ›</button></div>' });
+  }
+  function briefBlatt() {
+    var b = P.brief || {}, txt = b.text || [];
+    ueberAuf({ titel: "Brief vom Dezember-Ich", art: "brief", html: '<h3 class="zs-fr" style="font-style:italic;font-weight:400">Ein Brief an dich, von dir</h3>' +
+      txt.map(function (t, i) { return '<p class="zs-brief"' + (i ? "" : ' style="margin-top:8px"') + ">" + h(t) + "</p>"; }).join("") +
+      (b.gruss ? '<p class="zs-brief-g">' + h(b.gruss) + "</p>" : "") +
+      '<div class="zs-akt"><button type="button" class="lx-tap" data-zsk="ziele">Visionboard & Ziele ›</button></div>' });
+  }
+  /* Teil 328 Stufe B (Alex, 20.12.2026): "die wochenrefelxion ist auch zu aufgeblasen kürze diese bzw. integriere sie in
+     Woche abschließen" - 3 Schritte statt 7: Note + Satz, Was kam dazwischen (Chips -> Feld "gekostet") + Energie gegeben,
+     Fokus + 7 Schritte fuer die naechste Woche. Gespeichert ueber den bestehenden Pfad wrSpeichern() in Notion
+     "Wochenreflexion" (Fokus legt wie bisher Prio 1 im Wochenfokus an). Muster/Ausweichen/Haltung/Freiraum/Trend
+     werden nicht mehr abgefragt. */
+  var WA_TAGS = ["Termine / Arbeit", "Wenig Energie", "Vergessen", "Festgefahren", "Leben passiert", "Nichts"];
+  var WA = null;
+  function waTagsLesen(s) {
+    var m = /^Dazwischen:\s*([^·]*)(?:·\s*)?([\s\S]*)$/.exec(String(s || "")), tags = [];
+    if (!m) return { tags: tags, rest: String(s || "") };
+    m[1].split(",").forEach(function (t) { t = t.trim(); if (t) tags.push(t); });
+    return { tags: tags, rest: m[2].trim() };
+  }
+  function wocheAuf() {
+    if (typeof wrStandardWoche !== "function") return;
+    if (state.wrefl == null || state.journal == null) { ueberAuf({ titel: "Woche abschließen", html: '<p class="kb-mini-s">Wochenreflexion wird noch geladen. Gleich nochmal öffnen.</p>' }); return; }
+    var mo = wrStandardWoche(), w = wrLaden(mo), g = waTagsLesen(w.gekostet);
+    WA = { mo: mo, schritt: 0, werte: w, bew: w.bewertung ? +w.bewertung : null, satz: w.satz, geg: w.gegeben, tags: g.tags, rest: g.rest, fokus: w.fokus,
+      plan: offen().slice(0, 7), ids: null, busy: false, msg: "" };
+    WA.ids = WA.plan.map(function (s) { return s.id; });
+    ueberAuf({ titel: "Woche abschließen", eyebrow: false, klasse: "zs-wa", art: "woche", html: waHtml(), bind: waBind });
+  }
+  function waHtml() {
+    var s = WA.schritt, mo = WA.mo, bis = kalPlus(mo, 6), t = heute();
+    var kopf = '<span class="zs-ci-eye">Woche abschließen · KW ' + wrKw(mo) + " · Schritt " + (s + 1) + ' von 3</span><div class="zs-schr">' + [0, 1, 2].map(function (i) { return '<i class="' + (i <= s ? "on" : "") + '"></i>'; }).join("") + "</div>";
+    var x = "";
+    if (s === 0) {
+      var tage5 = 0, haken = 0;
+      for (var i = 0; i < 7; i++) { var d = kalPlus(mo, i); if (d > t) break; if (tagHat(d)) tage5++; var T = hTag(d); if (T) haken += T.zeilen.filter(function (z) { return z.status === "done"; }).length; }
+      x = '<h3 class="zs-fr">Wie war die Woche?</h3><p class="kb-mini-s">' + h(mo.slice(8, 10) + "." + mo.slice(5, 7) + ". – " + bis.slice(8, 10) + "." + bis.slice(5, 7) + ".") + " · Die Zahlen sind schon gezählt. Eine Note reicht, der Satz ist optional.</p>" +
+        '<div class="hub-grid"><div class="rsb-tile hub-k"><span class="rsb-mini">5-Minuten-Schritt</span><b class="hub-wert">' + tage5 + ' / 7</b><em class="hub-sub">Tage</em></div><div class="rsb-tile hub-k"><span class="rsb-mini">Gewohnheiten</span><b class="hub-wert">' + haken + '</b><em class="hub-sub">Haken</em></div></div>' +
+        '<div class="zs-skala">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<button type="button" class="chip' + (WA.bew === n ? " on" : "") + '" data-wa="bew" data-v="' + n + '" aria-pressed="' + (WA.bew === n) + '">' + n + "</button>"; }).join("") + "</div>" +
+        '<textarea class="zs-txt" data-waf="satz" rows="2" placeholder="Die Woche in einem Satz (optional)">' + h(WA.satz) + "</textarea>";
+      var pmL = pmSignale();   // Teil 329: Fruehwarnsignale im Wochenabschluss
+      if (pmL) { var pmAn = pmL.filter(function (q) { return q.an; }); x += '<span class="rsb-mini" style="display:block;margin-top:14px">Frühwarnsystem · ' + (pmAn.length ? pmAn.length + " schlägt an" : "alles ruhig") + "</span>" + (pmAn.length ? pmListe(pmAn) : ""); }
+    } else if (s === 1) {
+      x = '<h3 class="zs-fr">Was kam dazwischen?</h3><p class="kb-mini-s">Antippen reicht.</p><div class="zs-tags">' + WA_TAGS.map(function (q) { var an = WA.tags.indexOf(q) >= 0; return '<button type="button" class="chip' + (an ? " on" : "") + '" data-wa="tag" data-v="' + h(q) + '" aria-pressed="' + an + '">' + h(q) + "</button>"; }).join("") + "</div>" +
+        '<textarea class="zs-txt" data-waf="geg" rows="2" placeholder="Was hat Energie gegeben? (optional)">' + h(WA.geg) + "</textarea>";
+    } else {
+      x = '<h3 class="zs-fr">Was zählt nächste Woche?</h3><input class="zs-txt" data-waf="fokus" maxlength="200" value="' + h(WA.fokus) + '" placeholder="Ein Fokus, z. B. Einarbeitung: Prozesse kennenlernen">' +
+        '<p class="kb-mini-s" style="margin-top:12px">' + (WA.plan.length ? "Bis zu 7 Schritte vorausgewählt, einer pro Tag. Abwählen, was nicht passt." : "Keine offenen 5-Minuten-Schritte.") + '</p><ul class="zs-zl">' +
+        WA.plan.map(function (q, i) { var an = WA.ids.indexOf(q.id) >= 0, z = q.ziel ? zielVon(q.ziel) : null; return '<li class="' + (an ? "da" : "") + '" data-wa="plan" data-v="' + h(q.id) + '"><i>' + (an ? "✓" : "") + "</i>" + WT[i] + " · " + h(q.text) + '<span class="kb-chip kb-grau">' + h(z ? bereichName(z.bereich) : "Eigener") + "</span></li>"; }).join("") + "</ul>" +
+        '<button type="button" class="hub-go" data-wa="wenn" style="margin-top:8px">Speichern & Wenn-Dann-Plan dazu ›</button>';
+    }
+    x += (WA.msg ? '<p class="hab-msg bad">' + WA.msg + "</p>" : "") +
+      '<div class="zs-akt zs-akt-r">' + (s ? '<button type="button" class="lx-tap" data-wa="zur">Zurück</button>' : "") +
+      '<button type="button" class="kb-cta" data-wa="weiter"' + (WA.busy ? " disabled" : "") + ">" + (WA.busy ? "speichert …" : s === 2 ? "Woche abschließen" : "Weiter") + "</button></div>";
+    return kopf + x;
+  }
+  function waBind(box) {
+    box.addEventListener("input", function (e) { var f = e.target.closest("[data-waf]"); if (f) WA[f.getAttribute("data-waf")] = f.value; });
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-wa]"); if (!b || WA.busy) return;
+      var a = b.getAttribute("data-wa"), v = b.getAttribute("data-v");
+      if (a === "bew") { WA.bew = WA.bew === +v ? null : +v; }
+      else if (a === "tag") { var i = WA.tags.indexOf(v); if (i >= 0) WA.tags.splice(i, 1); else WA.tags.push(v); }
+      else if (a === "plan") { var j = WA.ids.indexOf(v); if (j >= 0) WA.ids.splice(j, 1); else WA.ids.push(v); }
+      else if (a === "zur") { WA.schritt = Math.max(0, WA.schritt - 1); }
+      else if (a === "weiter") { if (WA.schritt < 2) WA.schritt++; else { waSpeichern(null); return; } }
+      else if (a === "wenn") { waSpeichern(function () { ueberKarte("fokus"); }); return; }
+      ueberNeu(waHtml(), waBind);
+    });
+  }
+  async function waSpeichern(dann) {
+    if (typeof mcp === "undefined" || !mcp) { WA.msg = "Notion ist nicht verbunden. Nichts gespeichert."; ueberNeu(waHtml(), waBind); return; }
+    var w = wrLaden(WA.mo), kost = WA.tags.length ? "Dazwischen: " + WA.tags.join(", ") + (WA.rest ? " · " + WA.rest : "") : WA.rest;
+    w.bewertung = WA.bew ? String(WA.bew) : ""; w.satz = WA.satz || ""; w.gegeben = WA.geg || ""; w.gekostet = kost || ""; w.fokus = WA.fokus || "";
+    wrState.mo = WA.mo; wrState.werte = w;
+    // Felder der alten Reflexions-Karte gleichziehen, sonst liest wrSichern() dort einen aelteren Stand
+    WR_TEXTE.forEach(function (k) { var inp = document.getElementById("wr-f-" + k); if (inp) inp.value = w[k] || ""; });
+    WA.busy = true; WA.msg = ""; wrState.msgArt = null; wrState.msg = null; ueberNeu(waHtml(), waBind);
+    await wrSpeichern();
+    WA.busy = false;
+    if (wrState.msgArt === "bad") { WA.msg = wrState.msg || "Nicht gespeichert."; ueberNeu(waHtml(), waBind); return; }
+    var naechste = kalPlus(WA.mo, 7), ids = WA.plan.map(function (q) { return q.id; }).filter(function (id) { return WA.ids.indexOf(id) >= 0; });
+    S.woche = { mo: naechste, ids: ids }; zt("woche"); sichern();
+    ueberZu(); alles();
+    if (dann) dann();
+  }
+  /* Teil 329 (Alex, 20.12.2026): "Baue beide ist gut" - Pre-Mortem 2027 mit Fruehwarnsystem. Einmal vor dem Start:
+     "Es ist Dezember, das Jahr ist gescheitert - warum?" Bis zu 5 Gruende, jeder mit einem messbaren Warnsignal aus
+     Daten, die das Dashboard schon hat. Start Ziele und Woche abschliessen zeigen, ob ein Signal anschlaegt.
+     Gespeichert im Jahresplan-Stand (S.pm, Notion-Sync wie Bingo und Log). */
+  var PM_SIG = {
+    training: { t: "Unter 2 Trainings pro Woche, 2 Wochen in Folge", f: function () {
+      var tr = trainByDay(), t = heute(), w = [0, 0];
+      tr.forEach(function (x) { var a = tageZw(x.d, t); if (a >= 1 && a <= 7) w[0]++; else if (a >= 8 && a <= 14) w[1]++; });
+      return { an: w[0] < 2 && w[1] < 2, txt: "letzte 2 Wochen: " + w[1] + " und " + w[0] }; } },
+    abend: { t: "5 von 7 Abenden ohne Abend-Check-in", f: function () {
+      if (state.journal == null) return null;
+      var n = 0; for (var i = 1; i <= 7; i++) if (!ciAusgefuellt(kalPlus(heute(), -i), "Abend")) n++;
+      return { an: n >= 5, txt: n + " von 7 Abenden ohne" }; } },
+    schritt: { t: "7 Tage ohne 5-Minuten-Schritt", f: function () {
+      if (heute() < START) return { an: false, txt: "startet am 1.1." };
+      var n = 0; for (var i = 0; i < 7; i++) if (!tagHat(kalPlus(heute(), -i))) n++;
+      return { an: n >= 7, txt: (7 - n) + " von 7 Tagen mit Schritt" }; } },
+    schlaf: { t: "Ø Schlaf unter 7 h in 7 Nächten", f: function () {
+      var g = byDay().filter(function (o) { var a = tageZw(o.d, heute()); return a >= 0 && a < 7 && o.dauer != null && isFinite(o.dauer); });
+      if (g.length < 4) return null;
+      var m = g.reduce(function (s, o) { return s + o.dauer; }, 0) / g.length;
+      var mm = Math.round(m);   /* dauer in Minuten */ return { an: mm < 420, txt: "Ø " + Math.floor(mm / 60) + ":" + String(mm % 60).padStart(2, "0") + " h" }; } },
+    journal: { t: "10 Tage ohne Journal-Eintrag", f: function () {
+      if (state.jfrei == null) return null;
+      var r = jfRecs(), letzt = r.reduce(function (m, x) { return x.d > m ? x.d : m; }, "");
+      var a = letzt ? tageZw(letzt, heute()) : 99;
+      return { an: a >= 10, txt: letzt ? "zuletzt vor " + a + (a === 1 ? " Tag" : " Tagen") : "noch kein Eintrag" }; } },
+    gewohn: { t: "Gewohnheiten unter 50 % in 7 Tagen", f: function () {
+      var p = 0, m = 0; for (var i = 1; i <= 7; i++) { var T = hTag(kalPlus(heute(), -i)); if (T) { p += T.punkte; m += T.moeglich; } }
+      if (!m) return null;
+      return { an: p / m < 0.5, txt: Math.round(p / m * 100) + " %" }; } }
+  };
+  var PM_VORSCHLAG = [["Der neue Job frisst die Abende", "abend"], ["Training bricht nach Krankheit oder Stress weg", "training"],
+    ["Zu viel auf einmal vorgenommen, dann alles liegen gelassen", "schritt"], ["Handy statt Ruhe, der Schlaf leidet", "schlaf"],
+    ["Gefühle wieder weggeschoben statt aufgeschrieben", "journal"], ["Den Plan nicht mehr angeschaut", "gewohn"]];
+  function pmSignale() {
+    var pm = S.pm || {}; if (!pm.gruende || !pm.gruende.length) return null;
+    return pm.gruende.map(function (g) {
+      var sig = PM_SIG[g.sig], e = null;
+      try { e = sig ? sig.f() : null; } catch (x) { e = null; }
+      return { t: g.t, sig: sig ? sig.t : "", an: !!(e && e.an), txt: e ? e.txt : "keine Daten" };
+    });
+  }
+  function pmListe(L) {
+    return '<ul class="zs-pm-l">' + L.map(function (x) {
+      return '<li class="' + (x.an ? "an" : "") + '"><i aria-hidden="true">' + (x.an ? "!" : "✓") + "</i><span><b>" + h(x.t) + "</b><small>" + h(x.sig) + " · " + h(x.txt) + "</small></span></li>"; }).join("") + "</ul>";
+  }
+  function pmKarte() {
+    var L = pmSignale();
+    if (!L) return '<div class="rsb-tile zs-reset zs-pm"><div><span class="rsb-mini">Pre-Mortem ' + JAHR + (heute() < START ? " · vor dem Start" : "") + '</span><h3 class="kb-h">Warum könnte ' + JAHR + ' scheitern? <em>10 Minuten</em></h3><span class="kb-mini-s">Gründe benennen, je ein Warnsignal. Das Dashboard meldet sich, wenn eins anschlägt.</span></div><button type="button" class="kb-cta" data-jp="pm">Starten</button></div>';
+    var an = L.filter(function (x) { return x.an; }).length;
+    return '<div class="rsb-tile zs-pm"><div class="zs-kopf"><div><span class="rsb-mini">Frühwarnsystem · Pre-Mortem</span><h3 class="kb-h" style="font-size:1.1rem">' + (an ? an + (an === 1 ? " Signal schlägt" : " Signale schlagen") + " an" : "Alles ruhig") + ' <em>' + L.length + ' Gründe im Blick</em></h3></div><button type="button" class="lx-tap" data-jp="pm">Ändern</button></div>' + pmListe(L) + "</div>";
+  }
+  var PMW = null;
+  function pmAuf() {
+    var alt = (S.pm && S.pm.gruende) || [];
+    PMW = { schritt: 0, gruende: alt.map(function (g) { return { t: g.t, sig: g.sig }; }), neu: "" };
+    ueberAuf({ titel: "Pre-Mortem " + JAHR, eyebrow: false, klasse: "zs-wa", art: "pm", html: pmHtml(), bind: pmBind });
+  }
+  function pmHtml() {
+    var s = PMW.schritt, kopf = '<span class="zs-ci-eye">Pre-Mortem ' + JAHR + " · Schritt " + (s + 1) + ' von 2</span><div class="zs-schr"><i class="on"></i><i class="' + (s ? "on" : "") + '"></i></div>', x;
+    if (s === 0) {
+      var hat = function (t) { return PMW.gruende.some(function (g) { return g.t === t; }); };
+      x = '<h3 class="zs-fr">Es ist Dezember ' + JAHR + '. Das Jahr ist gescheitert. Warum?</h3><p class="kb-mini-s">Bis zu 5 Gründe. Antippen oder eigene schreiben. Ehrlich, nicht höflich.</p><div class="zs-tags">' +
+        PM_VORSCHLAG.map(function (v) { return '<button type="button" class="chip' + (hat(v[0]) ? " on" : "") + '" data-pm="v" data-v="' + h(v[0]) + '" data-sig="' + v[1] + '" aria-pressed="' + hat(v[0]) + '">' + h(v[0]) + "</button>"; }).join("") +
+        PMW.gruende.filter(function (g) { return !PM_VORSCHLAG.some(function (v) { return v[0] === g.t; }); }).map(function (g) { return '<button type="button" class="chip on" data-pm="v" data-v="' + h(g.t) + '" aria-pressed="true">' + h(g.t) + " ×</button>"; }).join("") +
+        '</div><div class="zs-pm-neu"><input class="zs-txt" data-pmf="neu" maxlength="120" placeholder="Eigener Grund" value="' + h(PMW.neu) + '"><button type="button" class="lx-tap" data-pm="neu">＋</button></div>' +
+        '<p class="kb-mini-s">' + PMW.gruende.length + " von 5 gewählt</p>";
+    } else {
+      x = '<h3 class="zs-fr">Woran merkst du es früh?</h3><p class="kb-mini-s">Zu jedem Grund ein Signal aus deinen Daten. Es wird jede Woche geprüft.</p>' +
+        PMW.gruende.map(function (g, i) { return '<label class="zs-pm-z"><b>' + h(g.t) + '</b><select class="zs-txt" data-pmsig="' + i + '">' +
+          Object.keys(PM_SIG).map(function (k) { return '<option value="' + k + '"' + (g.sig === k ? " selected" : "") + ">" + h(PM_SIG[k].t) + "</option>"; }).join("") + "</select></label>"; }).join("");
+    }
+    return kopf + x + '<div class="zs-akt zs-akt-r">' + (s ? '<button type="button" class="lx-tap" data-pm="zur">Zurück</button>' : "") +
+      '<button type="button" class="kb-cta" data-pm="weiter"' + (PMW.gruende.length ? "" : " disabled") + ">" + (s ? "Speichern" : "Weiter") + "</button></div>";
+  }
+  function pmBind(box) {
+    box.addEventListener("input", function (e) { var f = e.target.closest("[data-pmf]"); if (f) PMW.neu = f.value; });
+    box.addEventListener("change", function (e) { var f = e.target.closest("[data-pmsig]"); if (f) PMW.gruende[+f.getAttribute("data-pmsig")].sig = f.value; });
+    box.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.closest("[data-pmf]")) { e.preventDefault(); var b = box.querySelector('[data-pm="neu"]'); if (b) b.click(); } });
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-pm]"); if (!b) return;
+      var a = b.getAttribute("data-pm"), v = b.getAttribute("data-v");
+      if (a === "v") { var i = -1; PMW.gruende.forEach(function (g, j) { if (g.t === v) i = j; }); if (i >= 0) PMW.gruende.splice(i, 1); else if (PMW.gruende.length < 5) PMW.gruende.push({ t: v, sig: b.getAttribute("data-sig") || "gewohn" }); }
+      else if (a === "neu") { var t = PMW.neu.trim(); if (t && PMW.gruende.length < 5) { PMW.gruende.push({ t: t.slice(0, 120), sig: "gewohn" }); PMW.neu = ""; } }
+      else if (a === "zur") PMW.schritt = 0;
+      else if (a === "weiter") {
+        if (!PMW.schritt) PMW.schritt = 1;
+        else { S.pm = { gruende: PMW.gruende, datum: heute() }; zt("pm"); sichern(); ueberZu(); dashboard(); return; }
+      }
+      ueberNeu(pmHtml(), pmBind);
+    });
   }
   function fuenf() {
     var el = document.getElementById("jp-fuenf"); if (!el) return;
@@ -49556,9 +50479,21 @@ button.trb-rpe{appearance:none;border:0;cursor:pointer;margin-top:10px;width:aut
     }).join("") + '</div><p class="jp-leise" style="margin-top:12px">Höchstens 3 neue Ziele pro Quartal. Ziele aus früheren Quartalen laufen weiter. Alle 13 Wochen fragt das Dashboard, ob du ein Ziel behältst, kleiner machst oder loslässt.</p>';
   }
   function alles() { dashboard(); fuenf(); bingo(); roadmap(); zeitZeigen(); syncZeigen(); }
-  document.getElementById("s-ziele").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-jp]"); if (!b) return;
-    var a = b.getAttribute("data-jp"), id = b.getAttribute("data-id");
+  /* Teil 328: am Dokument statt an #s-ziele - Bingo, Roadmap und 5-Minuten-Modus stehen im Ueberfenster */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-jp]"); if (!b) return;
+    var a = b.getAttribute("data-jp"), id = b.getAttribute("data-id"), v = b.getAttribute("data-v");
+    if (a !== "woche" && !b.closest("#s-ziele, .zs-sheet")) return;
+    if (a === "woche") { wocheAuf(); return; }
+    if (a === "pm") { pmAuf(); return; }   // Teil 329
+    if (a === "brief") { briefBlatt(); return; }
+    if (a === "ziel") { zielBlatt(id); return; }
+    if (a === "zm") { ZS.m = v; dashboard(); return; }
+    if (a === "wo") { ZS.wo = Math.min(0, ZS.wo + +v); dashboard(); return; }
+    if (a === "mo") { var mj = datum(heute()).getMonth(); ZS.mo = Math.max(0, Math.min(mj, (ZS.mo == null ? mj : ZS.mo) + +v)); dashboard(); return; }
+    if (a === "jm") { ZS.mo = +v; ZS.m = "monat"; dashboard(); return; }
+    if (a === "hf") { ZS.f = v; dashboard(); return; }
+    if (a === "waehle" && b.closest(".zs-sheet") && !b.closest("#jp-fuenf")) { gewaehlt = id; zurueck(); fuenf(); ueberKarte("fuenf"); return; }
     if (a === "start" || a === "start-zeit") startPause();
     else if (a === "reset") zurueck();
     else if (a === "erledigt") erledigt(id);
@@ -49582,8 +50517,8 @@ button.trb-rpe{appearance:none;border:0;cursor:pointer;margin-top:10px;width:aut
       S.review[rk + "_" + zid] = 1; zt("review:" + rk + "_" + zid); sichern(); alles();
     }
   });
-  document.getElementById("s-ziele").addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && e.target && e.target.id === "jp-neu-txt") { e.preventDefault(); var b = document.querySelector('#s-ziele [data-jp="neu"]'); if (b) b.click(); }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target && e.target.id === "jp-neu-txt") { e.preventDefault(); var b = document.querySelector('[data-jp="neu"]'); if (b) b.click(); }
   });
   var letzterTag = heute();
   document.addEventListener("visibilitychange", function () {
@@ -49972,7 +50907,7 @@ details.rc-ziel[open]{background:rgba(255,255,255,.06)}
 .rc-pills button{appearance:none;border:0;border-radius:16px;padding:10px 8px;background:transparent;color:rgba(242,238,232,.7);font:700 14px/1.2 Inter,sans-serif;cursor:pointer}
 .rc-pills button small{display:block;font:500 11px/1.2 Inter,sans-serif;margin-top:3px;opacity:.8}
 .rc-pills button[aria-selected="true"]{background:linear-gradient(135deg,rgba(158,43,62,.55),rgba(109,26,42,.55));color:#F2EEE8;box-shadow:inset 0 0 0 1px rgba(201,169,110,.45)}
-#s-ziele .rc-k h3.rc-titel{font-size:clamp(30px,8.5vw,44px)!important;line-height:1.05!important;margin:4px 0 0!important}
+:is(#s-ziele,.zs-karte) .rc-k h3.rc-titel{font-size:clamp(30px,8.5vw,44px)!important;line-height:1.05!important;margin:4px 0 0!important}
 #s-woche .rc-k h3.rc-15-titel{font-size:clamp(24px,7vw,32px)!important;line-height:1.05!important;margin:4px 0 0!important}
 .rc-pills button small.rc-faellig{color:#C9A96E;opacity:1;font-weight:700}</style>
 <script id="rc-js">/* Teil 284 (Alex, 07.12.2026): "Wo könnten wir sowas ins Life OS integrieren? ... Dinge die ich ausblende klar zu sehen"
@@ -50535,5 +51470,271 @@ details.rc-ziel[open]{background:rgba(255,255,255,.06)}
   document.addEventListener("visibilitychange", function () { if (!document.hidden) alles(true); });
   window.rcNotizbuch = { render: function () { alles(true); }, ziele: ziele, istText: istText };
   alles(true);
-})();</script>
+})();</script><style id="teil330">/* Teil 330: Morgen-Prognose (Experiment) */
+.hb-prog{ flex-direction:column !important; align-items:stretch !important; gap:4px !important; }
+.hb-prog-p{ font:800 1.25rem/1.1 Archivo,Inter,sans-serif; color:var(--ink); }
+.hb-prog-g,.hb-prog-b{ font-size:.82rem; color:var(--ink-soft); line-height:1.35; }
+.hb-prog-ist{ font-size:.85rem; font-weight:600; color:var(--ink); }
+.hb-prog-h{ font-size:.72rem; color:var(--ink-faint); line-height:1.35; }
+</style>
+<style id="teil329">
+/* Teil 329: Pre-Mortem */
+#zs-b .zs-pm{display:flex;flex-direction:column;gap:6px}
+#zs-b .zs-pm.zs-reset{flex-direction:row!important}
+.zs-pm-l{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.zs-pm-l li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;border:1px solid var(--rule-soft);cursor:default!important;border-top:1px solid var(--rule-soft)!important}
+.zs-pm-l li i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 .75rem Inter,sans-serif;font-style:normal;background:color-mix(in srgb,var(--good) 25%,transparent);color:var(--good);border:0!important}
+.zs-pm-l li.an{border-color:color-mix(in srgb,var(--stop) 55%,transparent);background:color-mix(in srgb,var(--stop) 8%,transparent)}
+.zs-pm-l li.an i{background:var(--stop);color:#0B0A0A}
+.zs-pm-l b{display:block;font:600 .85rem/1.3 Inter,system-ui,sans-serif}
+.zs-pm-l small{display:block;font-size:.72rem;color:var(--ink-faint);margin-top:2px}
+.zs-sheet .zs-pm-neu{display:flex;gap:8px;align-items:center;margin:4px 0}
+.zs-sheet .zs-pm-z{display:block;margin:12px 0 0}
+.zs-sheet .zs-pm-z b{display:block;font:600 .9rem/1.3 Inter,system-ui,sans-serif;margin-bottom:6px}
+.zs-sheet select.zs-txt{padding:10px 12px}
+</style><style id="teil328">/* Teil 328 (Alex, 20.12.2026): Home-Umbau - Start Ziele, Ueberfenster, Check-in-Schritte, Planer Woche/Monat, Koerper & Geist */
+#zs-b{display:flex;flex-direction:column;gap:14px}
+#zs-b .zs-schritt{margin:10px 0 4px;padding:12px 14px;border-radius:16px;border:1px solid var(--rule);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+#zs-b .zs-schritt .rsb-mini{color:var(--accent)}
+#zs-b .zs-schritt p{margin:4px 0 10px;font:600 1.05rem/1.3 Inter,system-ui,sans-serif}
+#zs-b .zs-akt{display:flex;gap:8px;flex-wrap:wrap}
+#zs-b .zs-akt .lx-tap{padding:.3rem .9rem}
+#zs-b .zs-ring{display:flex;gap:14px;align-items:center}
+#zs-b .zs-ring svg{flex:none;transform:rotate(-90deg)}
+#zs-b .zs-ring circle{transition:stroke-dashoffset .5s}
+#zs-b .zs-reset{display:flex!important;gap:12px;align-items:center;flex-direction:row!important}
+#zs-b .zs-reset>div{flex:1}
+#zs-b .zs-reset .kb-h{font-size:1.1rem;margin:2px 0}
+#zs-b .zs-bar{height:6px;border-radius:6px;background:var(--rule-soft);overflow:hidden;margin:8px 0 2px}
+#zs-b .zs-bar i{display:block;height:100%;border-radius:6px;background:var(--accent)}
+#zs-b .zs-ziele{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#zs-b .zs-ziel{cursor:pointer;text-align:left}
+#zs-b .zs-ziel .hub-sub{min-height:2.6em}
+#zs-b .zs-kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#zs-b .zs-wt{display:grid;grid-template-columns:minmax(0,2.3fr) repeat(7,minmax(0,1fr));gap:4px;align-items:center}
+#zs-b .zs-wt .kp{font-size:.68rem;color:var(--ink-faint);text-align:center;line-height:1.2}
+#zs-b .zs-wt .kp.h{color:var(--accent);font-weight:700}
+#zs-b .zs-wt .hn{font:600 .8rem/1.15 Inter,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#zs-b .zs-wt .hn small{display:block;font-size:.65rem;color:var(--ink-faint);font-weight:500}
+#zs-b .zs-z{aspect-ratio:1;border-radius:9px!important;min-height:0!important;min-width:0!important;width:100%;border:1px solid var(--rule);background:transparent;display:grid;place-items:center;font:800 .75rem Inter,sans-serif;color:#0B0A0A;cursor:pointer;padding:0}
+#zs-b .zs-z.d{background:var(--good);border-color:var(--good)}
+#zs-b .zs-z.zuk{opacity:.25;cursor:default}
+#zs-b .zs-z.r{border-style:dashed;border-color:var(--ink-faint)}
+#zs-b .zs-z.au{cursor:default}
+#zs-b .zs-z.zs-hz{outline:2px solid var(--accent);outline-offset:1px}
+#zs-b .zs-f{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px}
+#zs-b .zs-f .chip{flex:none}
+#zs-b .zs-mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#zs-b .zs-mg .wd{font-size:.65rem;color:var(--ink-faint);text-align:center}
+#zs-b .zs-t{aspect-ratio:1;border-radius:10px;border:1px solid var(--rule-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 .75rem Inter,sans-serif;color:var(--ink);cursor:pointer;position:relative;padding:0}
+#zs-b .zs-t.leer{visibility:hidden}
+#zs-b .zs-t.zuk{opacity:.3;cursor:default}
+#zs-b .zs-t.heute{outline:2px solid var(--accent);outline-offset:1px}
+#zs-b .zs-t.voll{color:#0B0A0A;font-weight:700}
+#zs-b .zs-t .dots{display:flex;gap:2px}
+#zs-b .zs-t .dots i{width:4px;height:4px;border-radius:50%;background:color-mix(in srgb,var(--ink) 22%,transparent)}
+#zs-b .zs-t .dots i.d{background:var(--ink)}
+#zs-b .zs-t.voll .dots i.d{background:#0B0A0A}
+#zs-b .zs-t.ruht::after{content:"";position:absolute;inset:3px;border-radius:8px;border:1px dashed var(--ink-faint)}
+#zs-b .zs-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:.7rem;color:var(--ink-faint);margin-top:8px;align-items:center}
+#zs-b .zs-leg i{display:inline-block;width:11px;height:11px;border-radius:4px;vertical-align:-1px;margin-right:4px}
+#zs-b .zs-jr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#zs-b .zs-jr .m{cursor:pointer}
+#zs-b .zs-jr small{display:block;font-size:.7rem;color:var(--ink-faint);margin-bottom:3px}
+#zs-b .zs-jr .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+#zs-b .zs-jr .g i{aspect-ratio:1;border-radius:2px}
+#zs-b .zs-mz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#zs-b .kd-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+#zs-b .kd-nav b{font-size:.95rem}
+@media(min-width:1024px){#zs-b .zs-reihe{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}#zs-b .zs-ziele{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Überfenster */
+.zs-dim{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:900}
+.zs-sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;z-index:901;border-radius:26px 26px 0 0;padding:10px 18px 30px;
+ background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 30%),color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:saturate(170%) blur(22px);-webkit-backdrop-filter:saturate(170%) blur(22px);
+ border:1px solid var(--rule);border-bottom:0;box-shadow:0 -20px 60px -20px rgba(0,0,0,.8);color:var(--ink);animation:zsUp .26s ease-out}
+@keyframes zsUp{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.zs-sheet{animation:none}#zs-b .zs-ring circle{transition:none}}
+@media(min-width:1024px){.zs-sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:540px;border-radius:26px;border-bottom:1px solid var(--rule);animation:none}}
+.zs-sheet .grip{width:44px;height:5px;border-radius:9px;background:var(--rule-strong,var(--rule));margin:0 auto 12px}
+.zs-sheet .zu{position:absolute;right:14px;top:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:transparent;color:var(--ink);font-size:17px;cursor:pointer}
+.zs-sheet h3{font:700 1.35rem/1.2 Inter,system-ui,sans-serif;margin:4px 50px 6px 0}
+.zs-sheet ul{list-style:none;margin:8px 0;padding:0}
+.zs-sheet li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--rule-soft);font-size:.92rem;cursor:pointer}
+.zs-sheet li i{width:24px;height:24px;border-radius:8px;border:1.5px solid var(--rule);flex:none;display:grid;place-items:center;font-style:normal;font-size:.75rem;font-weight:800;color:#0B0A0A}
+.zs-sheet li.da i{background:var(--good);border-color:var(--good)}
+.zs-sheet li .kb-chip{margin-left:auto}
+.zs-sheet li.au{cursor:default;opacity:.65}
+.zs-sheet .zs-bar{height:6px;border-radius:6px;background:var(--rule-soft);overflow:hidden;margin:6px 0 12px}
+.zs-sheet .zs-bar i{display:block;height:100%;background:var(--accent)}
+.zs-sheet .zs-akt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.zs-sheet .zs-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.zs-sheet .zs-schr{display:flex;gap:5px;margin:4px 0 12px}.zs-sheet .zs-schr i{flex:1;height:4px;border-radius:4px;background:var(--rule)}.zs-sheet .zs-schr i.on{background:var(--accent)}
+.zs-sheet .hub-grid{margin-top:6px}
+@media(min-width:1024px){#zs-b .zs-wt{max-width:520px}}
+.zs-sheet.zs-ci{padding:10px 12px 24px}
+.zs-sheet.zs-ci > .card{margin:0;box-shadow:none;border:0;background:transparent}
+@media(min-width:1024px){.zs-sheet.zs-ci{width:720px;max-height:88vh}}
+.zs-sheet .zu{z-index:5}
+.zs-sheet.zs-ci{padding-top:62px}
+.zs-sheet.zs-ci .grip{position:absolute;left:50%;top:10px;margin:0;transform:translateX(-50%)}
+#zs-b .zs-kz4{grid-template-columns:repeat(4,minmax(0,1fr))}
+#zs-b .zs-kz4 .hub-wert{font-size:1.25rem}
+@media(max-width:420px){#zs-b .zs-kz4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.zs-sheet .zs-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--ink-faint);margin-top:6px}
+.zs-sheet .zs-leg i{display:inline-block;width:11px;height:11px;border-radius:4px;vertical-align:-1px;margin-right:4px}
+/* Planer Woche/Monat neu (Test) */
+.kn-woche{margin-top:6px}
+.kn-rahmen{overflow-x:auto;border:1px solid var(--rule-soft);border-radius:18px;background:color-mix(in srgb,var(--ink) 2%,transparent);scroll-snap-type:x proximity}
+.kn-grid{display:grid;grid-template-columns:52px repeat(7,minmax(104px,1fr));min-width:100%}
+@media(min-width:1024px){.kn-grid{grid-template-columns:56px repeat(7,minmax(0,1fr))}}
+.kn-kopf{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--surface) 94%,transparent);border-bottom:1px solid var(--rule-soft)}
+.kn-ecke{position:sticky;left:0;z-index:2;background:color-mix(in srgb,var(--surface) 96%,transparent)}
+.kn-tk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;border:0;background:none;color:var(--ink-soft);cursor:pointer;scroll-snap-align:start;font:inherit}
+.kn-tk span{font-size:.7rem;letter-spacing:.04em}
+.kn-tk b{font:600 1.05rem/1 Inter,system-ui,sans-serif;color:var(--ink);width:2rem;height:2rem;display:grid;place-items:center;border-radius:50%}
+.kn-tk.heute b{background:var(--accent);color:#0B0A0A}
+.kn-tk.heute span{color:var(--accent)}
+.kn-tk i{width:22px;height:3px;border-radius:3px}
+.kn-tk.we span,.kn-tk.we b{opacity:.75}
+.kn-gtz{border-bottom:1px solid var(--rule-soft)}
+.kn-gt-l{font-size:.62rem;color:var(--ink-faint);display:flex;align-items:center;justify-content:flex-end;padding-right:8px}
+.kn-gt{display:flex;flex-direction:column;gap:3px;padding:5px 3px;min-height:30px;border-left:1px solid var(--rule-soft)}
+.kn-pill{display:block;font-size:.68rem;font-weight:600;padding:3px 7px;border-radius:7px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kn-pill.kn-tr{background:color-mix(in srgb,var(--good) 20%,transparent)}
+.kn-scroll{max-height:520px;overflow-y:auto}
+@media(min-width:1024px){.kn-scroll{max-height:620px}.kn-rahmen{overflow-x:visible}}
+.kn-koerper{position:relative;background-image:repeating-linear-gradient(to bottom,var(--rule-soft) 0 1px,transparent 1px 46px)}
+.kn-zeit{position:sticky;left:0;z-index:2;background:color-mix(in srgb,var(--surface) 96%,transparent)}
+.kn-zeit span{position:absolute;right:8px;font-size:.62rem;color:var(--ink-faint);transform:translateY(-50%)}
+.kn-zeit span:first-child{transform:none}
+.kn-sp{position:relative;border-left:1px solid var(--rule-soft)}
+.kn-sp.heute{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.kn-sp.we{background:color-mix(in srgb,var(--ink) 2%,transparent)}
+.kn-band{position:absolute;left:0;top:0;bottom:0;width:3px}
+.kn-band i{position:absolute;left:0;width:3px;opacity:.75}
+.kn-bl{position:absolute;left:7px;right:4px;border-radius:10px;padding:5px 7px;overflow:hidden;background:color-mix(in srgb,var(--accent) 22%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:0 6px 14px -10px rgba(0,0,0,.8);display:flex;flex-direction:column;gap:1px}
+.kn-bl b{font:600 .72rem/1.2 Inter,system-ui,sans-serif;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kn-bl span{font-size:.62rem;color:var(--ink-soft)}
+.kn-bl.kurz{flex-direction:row;align-items:center;gap:6px;padding:2px 7px}
+.kn-bl.ext{background:color-mix(in srgb,#5B8DEF 22%,var(--surface));border-color:color-mix(in srgb,#5B8DEF 50%,transparent)}
+.kn-jetzt{position:absolute;left:0;right:0;height:2px;background:var(--accent);z-index:2}
+.kn-jetzt::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.kn-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:.7rem;color:var(--ink-faint);margin-top:8px}
+.kn-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:middle}
+.kn-leg .kn-l-bl{background:color-mix(in srgb,var(--accent) 35%,transparent);border:1px solid var(--accent)}
+.kn-mon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--rule-soft);border:1px solid var(--rule-soft);border-radius:18px;overflow:hidden;margin-top:6px}
+.kn-wt{background:color-mix(in srgb,var(--surface) 96%,transparent);font-size:.68rem;color:var(--ink-faint);text-align:center;padding:8px 0 6px;letter-spacing:.04em}
+.kn-z{position:relative;background:color-mix(in srgb,var(--surface) 92%,transparent);border:0;min-height:68px;padding:6px 5px 8px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;cursor:pointer;color:var(--ink);font:inherit;text-align:left;min-width:0}
+@media(min-width:1024px){.kn-z{min-height:112px;padding:8px 8px 10px}}
+.kn-z:hover{background:color-mix(in srgb,var(--surface) 80%,var(--ink) 4%)}
+.kn-z.leer{cursor:default}
+.kn-z.we{background:color-mix(in srgb,var(--surface) 86%,transparent)}
+.kn-z.zuk .kn-nr{color:var(--ink-faint)}
+.kn-nr{font:600 .8rem/1 Inter,system-ui,sans-serif;width:1.6rem;height:1.6rem;display:grid;place-items:center;border-radius:50%;margin:-2px 0 0 -2px}
+.kn-z.heute .kn-nr{background:var(--accent);color:#0B0A0A}
+.kn-wert{position:absolute;right:6px;top:7px;font-size:.6rem;color:var(--ink-faint);display:none}
+@media(min-width:1024px){.kn-wert{display:block}}
+.kn-its{display:flex;flex-direction:column;gap:2px;width:100%;min-width:0}
+.kn-it{display:block;height:5px;border-radius:4px;background:color-mix(in srgb,var(--accent) 60%,transparent);width:100%}
+.kn-it.kn-tr{background:color-mix(in srgb,var(--good) 70%,transparent)}
+.kn-it em{display:none}
+@media(min-width:1024px){.kn-it{height:auto;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--accent) 16%,transparent);border-left:3px solid var(--accent)}.kn-it.kn-tr{background:color-mix(in srgb,var(--good) 16%,transparent);border-left-color:var(--good)}
+ .kn-it em{display:block;font:500 .68rem/1.3 Inter,system-ui,sans-serif;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}}
+.kn-mehr{font-size:.6rem;color:var(--ink-faint)}
+.kn-mbar{position:absolute;left:6px;right:6px;bottom:4px;height:3px;border-radius:3px;opacity:.85}
+.kn-blatt .kd-ag-kopf{font-size:1.2rem;margin:2px 50px 8px 0}
+.zs-in{min-height:0}
+.zs-sheet{max-height:min(88vh,88dvh);touch-action:pan-y}
+/* Check-in im Schritt-Layout */
+.zs-ci{padding:22px 22px 26px}
+.zs-ci .p-head{display:none}
+.zs-ci #ci-body > .ci-tabs{margin:0 56px 14px 0}
+.zs-ci .ckb-kopf{display:none}
+.zs-ci .ckb-karte{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.zs-ci .ckb-karte > .rsb-mini{display:none}
+.zs-ci-kopf{margin-bottom:14px}
+.zs-ci-eye{display:block;font:800 .72rem/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.zs-ci-bar{display:flex;gap:6px}
+.zs-ci-bar i{flex:1;height:5px;border-radius:5px;background:var(--rule)}
+.zs-ci-bar i.on{background:var(--accent)}
+.zs-ci .ckb-karte > b{display:block;font:800 1.75rem/1.15 "Iowan Old Style","Palatino Linotype",Georgia,serif!important;letter-spacing:-.01em;margin:4px 0 6px;color:var(--ink)}
+.zs-ci-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.zs-ci-chips span{font:600 .78rem/1 Inter,system-ui,sans-serif;padding:8px 11px;border-radius:10px;border:1px solid var(--rule);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.zs-ci-chips span.acc{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.zs-ci .ckb-frei{min-height:110px;border-radius:14px!important;border:1.5px solid color-mix(in srgb,var(--accent) 70%,transparent)!important;background:color-mix(in srgb,var(--ink) 4%,var(--surface))!important;padding:14px!important;font-size:16px!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 10%,transparent)}
+.zs-ci .ckb-frei:focus{outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.zs-ci .ckb-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.zs-ci .ckb-weiter{background:var(--accent)!important;color:#0B0A0A!important;border:0!important;border-radius:999px!important;padding:12px 24px!important;font:700 .95rem Inter,system-ui,sans-serif!important;box-shadow:0 8px 24px -8px color-mix(in srgb,var(--accent) 70%,transparent)}
+.zs-ci .ckb-zur{background:none!important;border:0!important;color:var(--ink-soft)!important}
+.zs-ci .ckb-zur:disabled{visibility:hidden}
+.zs-ci .lxm-save{border-radius:999px}
+@media(min-width:1024px){.zs-sheet.zs-ci{width:640px;padding:28px 30px 30px}}
+html body .zs-sheet.zs-ci > .card,html body .zs-sheet.zs-ci .ckb-karte{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .zs-sheet.zs-ci > .card::before,html body .zs-sheet.zs-ci > .card::after,html body .zs-sheet.zs-ci .ckb-karte::before,html body .zs-sheet.zs-ci .ckb-karte::after{display:none!important}
+.kn-rahmen{max-height:600px;overflow:auto}
+.kn-scroll{max-height:none!important;overflow:visible!important}
+@media(min-width:1024px){.kn-rahmen{max-height:680px;overflow-x:hidden}}
+html[data-rd]:root[data-lx] body .zs-sheet.zs-ci .ckb-karte,html:root body .zs-sheet.zs-ci .ckb.laeuft .ckb-karte{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.kn-grid{width:max-content;min-width:100%}
+@media(min-width:1024px){.kn-grid{width:auto}}
+#kal:has(.kn-woche) .kd-leg,#kal:has(.kn-mon) .kd-leg-alt{display:none}
+#kal .kn-bl b{display:block!important;visibility:visible!important;font:600 .74rem/1.2 Inter,system-ui,sans-serif!important;color:var(--ink)!important;height:auto!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kn-kopf .kn-ecke{background:var(--surface)}
+.zs-sheet.zs-karte .card{margin:8px 0 0!important;width:auto!important}
+.zs-sheet.zs-karte .zs-ci-eye{display:block;margin:0 52px 6px 0}
+.zs-sheet .zs-wf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.zs-sheet .zs-wf b{display:block;margin:2px 0}
+#s-woche .card:has(> #wr-body){display:none}
+.zs-sheet.zs-karte .daypick{margin:6px 0 4px}
+.zs-sheet .zs-fr{font:800 1.6rem/1.15 Georgia,serif;margin:2px 0 6px}
+.zs-sheet .zs-skala{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:12px 0 10px}
+.zs-sheet .zs-skala .chip{justify-content:center;padding:.45rem 0;min-width:0}
+.zs-sheet .zs-txt{width:100%;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,transparent);color:var(--ink);font:500 1rem/1.4 Inter,system-ui,sans-serif;padding:12px 14px;resize:vertical}
+.zs-sheet .zs-txt:focus{outline:none;border-color:var(--accent)}
+.zs-sheet .zs-akt-r{justify-content:flex-end}
+.zs-sheet .zs-akt-r .kb-cta{border-radius:999px;padding:.6rem 1.4rem}
+.zs-sheet .zs-schr{margin-right:52px}
+/* Check-in-Chips wie Woche abschließen (dunkel, eckig-rund, Akzent nur wenn gewählt) */
+html:root body .zs-sheet :is(.mrel-k .lx-tap,.ckb-skala button,.cka-skala .lx-tap,.ckb-region button,.ckb-opt .lx-tap,.lxm-chips .lx-tap,.zs-tags .chip,.zs-skala .chip){background:#141417!important;background-image:none!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:10px!important;color:var(--ink)!important;font:500 .92rem/1.2 Inter,system-ui,sans-serif!important;box-shadow:none!important;min-height:42px;padding:.55rem .9rem!important;backdrop-filter:none!important}
+html:root body .zs-sheet :is(.ckb-skala button,.cka-skala .lx-tap,.zs-skala .chip){padding:.55rem 0!important;justify-content:center;text-align:center}
+html:root body .zs-sheet :is(.mrel-k .lx-tap,.ckb-skala button,.cka-skala .lx-tap,.ckb-region button,.ckb-opt .lx-tap,.lxm-chips .lx-tap,.zs-tags .chip,.zs-skala .chip):is(.on,[aria-pressed="true"]){background:color-mix(in srgb,var(--accent) 16%,#141417)!important;border-color:var(--accent)!important;color:var(--accent)!important;font-weight:700!important}
+html:root body .zs-sheet :is(.mrel-k .lx-tap,.ckb-skala button,.cka-skala .lx-tap,.ckb-region button,.ckb-opt .lx-tap,.lxm-chips .lx-tap,.zs-tags .chip,.zs-skala .chip):hover{border-color:rgba(255,255,255,.25)!important}
+html:root body .zs-sheet .ckb-opt{display:flex!important;flex-wrap:wrap;gap:8px!important}html:root body .zs-sheet .ckb-opt .lx-tap{width:auto!important;flex:0 0 auto}
+#s-kstart #gs-eingabe{display:none}
+#s-kstart .zs-gl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important}
+#s-kstart .zs-gl-k{display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;min-height:96px}
+#s-kstart .zs-gl-k b{font:800 1.15rem/1.2 Inter,system-ui,sans-serif}
+#s-kstart .zs-gl-rf{margin-top:auto;color:var(--accent);font:700 .82rem Inter,system-ui,sans-serif}
+.zs-sheet.zs-karte .gs-jf textarea{min-height:min(42vh,360px)}
+.zs-sheet.zs-karte .rsb-tile.hub-ein{margin-top:6px}
+.zs-sheet.zs-karte > .zs-ci-eye{margin-bottom:18px!important}
+#kstart-b .kb-rechts{align-content:start;gap:12px}
+#kstart-b .kb-rechts .zs-gl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+#kstart-b .kb-rechts .zs-gl-k{display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;min-height:96px}
+#kstart-b .kb-rechts .zs-gl-k b{font:800 1.15rem/1.2 Inter,system-ui,sans-serif}
+#kstart-b .kb-rechts .zs-gl-rf{margin-top:auto;color:var(--accent);font:700 .82rem Inter,system-ui,sans-serif}
+#kstart-b .kb-rechts #gs-oben .hub-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#kstart-b .kb-rechts #gs-oben .hub-rel{grid-column:1/-1}
+#kal .kn-bl.kann{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-x pan-y}
+#kal .kn-bl.zieht{cursor:grabbing;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 2px var(--accent) inset;opacity:.95;transition:none}
+#kal .kn-koerper .kn-sp{overflow:visible}
+.zs-toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;max-width:min(92vw,520px);padding:10px 14px;border-radius:14px;background:#1c1c22;border:1px solid var(--rule);box-shadow:0 10px 30px rgba(0,0,0,.5);color:var(--ink);font:500 .9rem Inter,system-ui,sans-serif}
+.zs-toast[hidden]{display:none}
+#kal .kn-bl b,#kal .kn-bl span{flex-shrink:0}#kal .kn-bl b{min-height:1.2em}
+#s-ziele > .grid > :is(#jp-fuenf,#jp-bingo,#jp-road,#zg-b,#zg-karte){display:none}
+#zs-b .zs-sp{display:flex;flex-direction:column;gap:14px;min-width:0}
+#zs-b .zs-jr .m{background:none;border:0;padding:0;color:inherit;text-align:left;font:inherit}
+#zs-b .zs-kz-b{cursor:pointer;text-align:left;font:inherit;color:inherit}
+#zs-b .zs-zeit{align-self:center;font:700 .95rem/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink-soft);min-width:3em}
+#zs-b .jp-review{margin-bottom:4px}
+.zs-sheet .zs-brief{margin:10px 0 0;font:400 1.02rem/1.55 Georgia,'Iowan Old Style',serif}
+.zs-sheet .zs-brief-g{margin:14px 0 0;font:italic 400 1rem Georgia,serif;color:var(--accent)}
+.zs-sheet.zs-karte #jp-fuenf,.zs-sheet.zs-karte #jp-bingo,.zs-sheet.zs-karte #jp-road{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#s-kstart .hub-karte:has(> #gstart-b):not(:has(#gs-oben)){display:none}
+#s-woche .zs-wf{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#s-woche .zs-wf b{display:block;margin:2px 0}
+/* Rueckblick-Gruppe entfaellt (Teil 328) */
+html body nav.grp button[data-grp="lx-insights"]{display:none!important}
+.zs-sheet > .zs-in > .zs-ci-eye:first-child{margin-right:52px;line-height:1.3}
+</style>
 </body></html>
