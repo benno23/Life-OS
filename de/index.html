@@ -32573,6 +32573,158 @@ function renderHomeB(allDays) {
   ciState.werte = null;
   ciState.msg = null;
  }));
+ try {
+  dshHomeBau();
+ } catch (e) {
+  console.error("Teil 333", e);
+ }
+}
+
+const DSH_WT = [ "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag" ];
+
+const DSH_MO = [ "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember" ];
+
+function dshPlan() {
+ try {
+  return JSON.parse(document.getElementById("jp-plan").textContent) || {};
+ } catch (e) {
+  return {};
+ }
+}
+
+function dshHm(min) {
+ return min == null ? "–" : Math.floor(min / 60) + ":" + String(Math.round(min % 60)).padStart(2, "0");
+}
+
+function dshWoche(all) {
+ const mo = montagVon(heuteIso()), r = [];
+ for (let i = 0; i < 7; i++) {
+  const d = kalDat(mo);
+  d.setDate(d.getDate() + i);
+  const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const o = all.find(x => x.d === iso);
+  let sc = null;
+  if (o) {
+   try {
+    sc = g1Rec(all.filter(x => x.d <= iso)).sc;
+   } catch (e) {}
+  }
+  const ci = o ? (o.entries || []).map(e => e.typ) : [];
+  r.push({
+   iso: iso,
+   wt: DSH_WT[d.getDay()].slice(0, 2),
+   tag: d.getDate(),
+   sc: typeof sc === "number" ? Math.round(sc) : null,
+   dauer: o ? o.dauer : null,
+   abend: ci.indexOf("Abend") >= 0,
+   morgen: ci.indexOf("Morgen") >= 0,
+   zuk: iso > heuteIso(),
+   heute: iso === heuteIso()
+  });
+ }
+ return r;
+}
+
+function dshBogen(all) {
+ const heute = heuteIso(), n = new Date, jetztMin = n.getHours() * 60 + n.getMinutes();
+ const pos = m => {
+  const s = Math.max(0, Math.min(1, (m - 360) / 960));
+  return {
+   x: 2 + s * 96,
+   y: 88 - 4 * s * (1 - s) * 70
+  };
+ };
+ const marken = [];
+ const o = all.find(x => x.d === heute);
+ (o ? o.entries || [] : []).forEach(e => {
+  const u = String((e.raw || {}).uhr || "");
+  const p = u.split(":").map(Number);
+  if (p.length === 2 && !isNaN(p[0])) marken.push({
+   m: p[0] * 60 + p[1],
+   t: u + " " + e.typ + "-Check-in ✓"
+  });
+ });
+ ((state.cal || {})[heute] || []).filter(e => e.zeit && e.zeit !== "ganztägig").forEach(e => {
+  const p = e.zeit.split(":").map(Number);
+  marken.push({
+   m: p[0] * 60 + p[1],
+   t: e.zeit + " " + String(e.titel || "").slice(0, 22)
+  });
+ });
+ marken.sort((a, b) => a.m - b.m);
+ const j = pos(jetztMin);
+ let h = '<svg class="dsh-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + '<path class="dsh-grat2" d="M0 100V78l6-5 5 4 7-9 5 6 6-8 7 7 5-3 6 6 8-10 5 7 6-5 5 5 7-8 6 8 7-4 4 3V100Z"/>' + '<path class="dsh-grat" d="M0 100V86l8-6 6 5 9-11 5 7 8-9 6 8 7-4 8 8 6-6 7 5 9-10 6 7 5-4V100Z"/>' + '<path class="dsh-arc" d="M2 88 Q50 -52 98 88"/></svg>';
+ marken.slice(-6).forEach((mk, i) => {
+  const p = pos(mk.m), vg = mk.m <= jetztMin;
+  h += '<span class="dsh-mk' + (vg ? " vg" : "") + (i % 2 ? " unten" : "") + '" style="left:' + p.x.toFixed(1) + "%;top:" + p.y.toFixed(1) + '%"><i></i><em>' + esc(mk.t) + "</em></span>";
+ });
+ h += '<span class="dsh-sonne" style="left:' + j.x.toFixed(1) + "%;top:" + j.y.toFixed(1) + '%"><i></i><em>jetzt</em></span>';
+ return h;
+}
+
+function dshHomeBau() {
+ const el = document.getElementById("home-b");
+ if (!el) return;
+ const hb = el.querySelector(".hb");
+ if (!hb) return;
+ const d = dsAkt();
+ hb.querySelectorAll(":scope > .dsh").forEach(x => x.remove());
+ hb.classList.toggle("dsh-an", d !== "glas");
+ if (d === "glas" || homeTag) {
+  hb.classList.remove("dsh-an");
+  return;
+ }
+ const q = s => hb.querySelector(s), all = g1AllDays || [], n = new Date, heute = heuteIso();
+ const gruss = ((q(".hb-gruss") || {}).textContent || "").trim();
+ const P = dshPlan(), bisStart = Math.max(0, Math.ceil((new Date((P.jahr || n.getFullYear() + 1) + "-01-01T00:00:00") - n) / 864e5));
+ const zeit = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0");
+ const datum = DSH_WT[n.getDay()] + " · " + n.getDate() + ". " + DSH_MO[n.getMonth()];
+ const w = dshWoche(all), box = document.createElement("div");
+ box.className = "dsh dsh-" + d;
+ const zielKarte = '<a class="rsb-tile dsh-ziel" href="#s-ziele" data-jump="s-ziele"><span class="rsb-mini">Ziel ' + esc(P.jahr || "") + " · Wort</span><b>" + esc(P.wort || "–") + "</b><em>" + (bisStart > 0 ? "Start in " + bisStart + " Tagen" : "läuft") + "</em></a>";
+ if (d === "alpen") {
+  box.innerHTML = '<div class="dsh-kopf"><div><span class="dsh-eye">' + esc(datum) + " · " + zeit + '</span><h1 class="dsh-h">' + esc(gruss) + '</h1></div><div class="dsh-ci"></div></div>' + '<div class="dsh-bogen">' + dshBogen(all) + "</div>" + '<div class="dsh-cols"><div class="dsh-c1"></div><div class="dsh-c2"></div><div class="dsh-c3"></div></div>' + '<div class="rsb-tile dsh-woche"><div class="dsh-wk"><span class="rsb-mini">Woche · Recovery als Gipfel · Schlaf · Check-ins</span><a href="#s-woche" data-jump="s-woche" class="dsh-link">Woche abschließen ›</a></div><div class="dsh-wg">' + w.map(t => '<div class="dsh-wt' + (t.heute ? " heute" : "") + (t.zuk ? " zuk" : "") + '"><small>' + t.wt + " " + t.tag + ".</small>" + '<i style="--h:' + (t.sc == null ? 0 : .35 + t.sc / 100 * .65).toFixed(2) + ";--o:" + (t.sc == null ? .15 : .35 + t.sc / 150).toFixed(2) + '"></i><b>' + (t.sc == null ? "–" : t.sc) + "</b><em>" + (t.dauer ? dshHm(t.dauer) + " h" : "–") + (t.zuk ? "" : t.abend ? " · ✓" : " · –") + "</em></div>").join("") + "</div></div>" + '<div class="dsh-rest"></div>';
+  const s = (z, sel) => {
+   const x = q(sel);
+   if (x) box.querySelector(z).appendChild(x);
+  };
+  s(".dsh-ci", ".hb-ci");
+  s(".dsh-c1", ".hb-hero");
+  s(".dsh-c1", ".hb-prog");
+  s(".dsh-c2", ".hb-mini3");
+  s(".dsh-c2", ".hb-gew");
+  s(".dsh-c3", ".hb-termine");
+  box.querySelector(".dsh-c3").insertAdjacentHTML("beforeend", zielKarte);
+  s(".dsh-c3", ".hb-ins-tile");
+  s(".dsh-rest", ".uz-hrv");
+  s(".dsh-rest", ".hb-monat");
+  s(".dsh-rest", ".hb-essen");
+ } else {
+  const o = all.find(x => x.d === heute) || all[all.length - 1] || {};
+  let rec = null;
+  try {
+   rec = Math.round(g1Rec(all).sc);
+  } catch (e) {}
+  const jz = [ "Winter", "Winter", "Frühling", "Frühling", "Frühling", "Sommer", "Sommer", "Sommer", "Herbst", "Herbst", "Herbst", "Winter" ][n.getMonth()];
+  const nr = Math.round((n - new Date(n.getFullYear(), 0, 0)) / 864e5);
+  const zahl = (i, t, v, sub, ziel) => '<a class="dsh-zl" href="#' + ziel + '" data-jump="' + ziel + '"><small>No. 0' + i + "</small><span>" + esc(t) + "</span><b>" + v + "</b><em>" + esc(sub) + "</em></a>";
+  box.innerHTML = '<div class="dsh-mast"><span>Life OS</span><span>Nr. ' + nr + " · " + jz + " " + n.getFullYear() + "</span></div>" + '<div class="dsh-titel"><div><span class="dsh-eye">Rubrik I · Heute · ' + zeit + '</span><h1 class="dsh-h">' + esc(DSH_WT[n.getDay()] + ", " + n.getDate() + ". " + DSH_MO[n.getMonth()]) + '.</h1><em class="dsh-gr">' + esc(gruss) + '</em></div><div class="dsh-ci"></div></div>' + '<div class="dsh-sp"><div class="dsh-s1"><span class="dsh-eye">Aufmacher</span></div>' + '<div class="dsh-s2"><span class="dsh-eye">Die Zahlen</span>' + zahl(1, "Recovery", rec == null ? "–" : rec + " %", o.hrv ? "HRV " + o.hrv + " · Puls " + (o.rhr || "–") : "", "s-kstart") + zahl(2, "Schlaf", o.dauer ? dshHm(o.dauer) + " h" : "–", o.score ? "Score " + o.score : "", "s-schlaf") + zahl(3, "Schritte", o.schritte ? Number(o.schritte).toLocaleString("de-DE") : "–", "heute", "s-kstart") + '</div><div class="dsh-s3"><span class="dsh-eye">Randspalte</span><blockquote class="dsh-wort"><span>' + esc(P.jahr || "") + " — " + esc(P.wort || "") + ".</span><small>" + (bisStart > 0 ? "Start in " + bisStart + " Tagen" : "läuft") + "</small></blockquote></div></div>" + '<div class="dsh-kal"><span class="dsh-eye">Kalendarium · diese Woche</span><div class="dsh-kg">' + w.map(t => '<div class="dsh-kt' + (t.heute ? " heute" : "") + (t.zuk ? " zuk" : "") + '"><small>' + t.wt + "</small><b>" + (t.sc == null ? "—" : t.sc) + "</b><em>" + (t.dauer ? dshHm(t.dauer) : "") + '</em><i class="' + (t.abend ? "da" : "") + '"></i></div>').join("") + "</div></div>" + '<div class="dsh-rest"></div>';
+  const s = (z, sel) => {
+   const x = q(sel);
+   if (x) box.querySelector(z).appendChild(x);
+  };
+  s(".dsh-ci", ".hb-ci");
+  s(".dsh-s1", ".hb-hero");
+  s(".dsh-s1", ".hb-prog");
+  s(".dsh-s2", ".hb-gew");
+  s(".dsh-s3", ".hb-termine");
+  s(".dsh-s3", ".hb-ins-tile");
+  s(".dsh-rest", ".uz-hrv");
+  s(".dsh-rest", ".hb-monat");
+  s(".dsh-rest", ".hb-essen");
+  s(".dsh-rest", ".hb-mini3");
+ }
+ hb.prepend(box);
 }
 
 let homeTag = null;
@@ -48185,6 +48337,9 @@ function dsAnwenden() {
  }
  document.querySelectorAll("[data-design-choice]").forEach(o => o.setAttribute("aria-checked", String(o.dataset.designChoice === d)));
  dsIcons();
+ if (typeof renderHomeB === "function" && typeof g1AllDays !== "undefined" && g1AllDays) try {
+  renderHomeB(g1AllDays);
+ } catch (e) {}
 }
 
 function dsSetz(d) {
@@ -51856,6 +52011,136 @@ html[data-design="samt"] #s-home .rsb-grid > .rsb-tile > .rsb-mini::before{ cont
 html[data-design="samt"] .rsb-tile > .rsb-mini, html[data-design="samt"] .hub-k .rsb-mini, html[data-design="samt"] .rsb-mini{ letter-spacing:.2em !important; text-transform:uppercase; font-size:.66rem !important; color:#C9A96E !important; }
 html[data-design="samt"] .hh-ci-ic a{ border-radius:50% !important; box-shadow:inset 0 0 0 1px rgba(201,169,110,.35) !important; background:transparent !important; }
 html[data-design="samt"] .hh-ci-ic a.da{ box-shadow:inset 0 0 0 1px #C9A96E !important; color:#E8D5AE !important; }
+</style>
+<style id="teil333">/* Teil 333 (Alex, 20.12.2026): "So wie du es mir oben erstellt hast" - eigener Aufbau der Heute-Seite je Design (Gerüst .dsh) */
+.hb.dsh-an > :not(.dsh){ display:none !important; }
+.hb.dsh-an{ display:block !important; }
+.dsh{ display:flex; flex-direction:column; gap:14px; min-width:0; }
+.dsh .rsb-tile, .dsh .rsb-hero{ margin:0 !important; min-width:0; width:auto !important; max-width:none !important; }
+.dsh-eye{ display:block; font:600 .68rem/1.2 Inter,system-ui,sans-serif; letter-spacing:.2em; text-transform:uppercase; }
+.dsh-h{ margin:4px 0 0; }
+.dsh-kopf, .dsh-titel{ display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; }
+.dsh-ci .hb-ci{ margin:0 !important; }
+.dsh-rest{ display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+@media (min-width:1024px){ .dsh-rest{ grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; } .dsh-rest > .hb-mini3{ grid-column:1 / -1; } }
+/* ================= Alpenglühen ================= */
+.dsh-alpen .dsh-eye{ color:var(--accent-hi); }
+.dsh-alpen .dsh-h{ font:600 1.65rem/1.15 Sora,Inter,sans-serif; letter-spacing:-.02em; color:#fff; }
+.dsh-bogen{ position:relative; height:150px; margin:0 -4px; }
+.dsh-bg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.dsh-bg .dsh-grat2{ fill:rgba(0,0,0,.22); } .dsh-bg .dsh-grat{ fill:rgba(0,0,0,.32); stroke:color-mix(in srgb,var(--fels-licht) 60%,transparent); stroke-width:.35; vector-effect:non-scaling-stroke; }
+.dsh-bg .dsh-arc{ fill:none; stroke:var(--accent-2); stroke-opacity:.55; stroke-width:1.2; stroke-dasharray:3 5; vector-effect:non-scaling-stroke; }
+.dsh-mk, .dsh-sonne{ position:absolute; transform:translate(-50%,-50%); pointer-events:none; }
+.dsh-mk i{ display:block; width:8px; height:8px; border-radius:50%; background:#fff; opacity:.55; }
+.dsh-mk.vg i{ opacity:1; box-shadow:0 0 8px #fff; }
+.dsh-mk em, .dsh-sonne em{ position:absolute; left:50%; bottom:12px; transform:translateX(-50%); white-space:nowrap; font:500 .66rem/1 Inter,sans-serif; font-style:normal; color:rgba(255,255,255,.78); }
+.dsh-mk.unten em{ bottom:auto; top:12px; }
+.dsh-sonne i{ display:block; width:20px; height:20px; border-radius:50%; background:radial-gradient(circle,#fff 0 25%,var(--accent-2) 45%,var(--accent-hi) 72%); box-shadow:0 0 24px 8px var(--accent-glow); }
+.dsh-sonne em{ font-weight:700; color:var(--accent-2); bottom:16px; }
+html[data-tz="nacht"] .dsh-sonne i{ background:radial-gradient(circle at 38% 40%,#E2E6FF 0 55%,transparent 56%); }
+@media (max-width:640px){ .dsh-mk em{ display:none; } .dsh-bogen{ height:110px; } }
+.dsh-cols{ display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+.dsh-cols > div{ display:flex; flex-direction:column; gap:14px; min-width:0; }
+.dsh-alpen .hb-hero{ border-radius:26px !important; }
+.dsh-alpen .hb-mini3{ display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:10px !important; }
+.dsh-alpen .hb-mini3 > .rsb-tile{ border-radius:22px !important; }
+.dsh-alpen .hb-gew .hb-chips{ display:flex !important; flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; gap:8px !important; }
+.dsh-alpen .hb-gew .hb-chips > *{ flex:none; }
+.dsh-ziel{ display:flex !important; flex-direction:column; gap:2px; text-decoration:none; color:inherit; }
+.dsh-ziel b{ font:600 1.4rem/1.15 Sora,Inter,sans-serif; color:var(--ink); }
+.dsh-ziel em{ font-style:normal; font-size:.78rem; color:var(--ink-soft); }
+.dsh-woche{ display:block !important; }
+.dsh-wk{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+.dsh-link{ font-size:.75rem; color:var(--accent-hi); text-decoration:none; white-space:nowrap; }
+.dsh-wg{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
+.dsh-wt{ display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; }
+.dsh-wt small{ font-size:.66rem; color:var(--ink-faint); }
+.dsh-wt i{ display:block; width:26px; height:30px; transform-origin:bottom; transform:scaleY(var(--h)); opacity:var(--o); background:linear-gradient(180deg,var(--accent-2),var(--accent-hi)); clip-path:polygon(50% 0,100% 100%,0 100%); }
+.dsh-wt b{ font:700 .9rem/1 Sora,Inter,sans-serif; } .dsh-wt em{ font-style:normal; font-size:.6rem; color:var(--ink-faint); white-space:nowrap; }
+.dsh-wt.heute small{ color:var(--accent-hi); font-weight:700; } .dsh-wt.zuk{ opacity:.4; }
+@media (min-width:1024px){
+  .dsh-alpen .dsh-h{ font-size:2rem; }
+  .dsh-alpen .dsh-bogen{ height:170px; margin-top:-30px; }
+  .dsh-alpen .dsh-cols{ grid-template-columns:minmax(0,1.15fr) minmax(0,1.1fr) minmax(0,1fr); align-items:start; }
+  .dsh-alpen .hb-hero{ flex-direction:column !important; align-items:stretch !important; }
+}
+/* ================= Samt & Gold ================= */
+.dsh-samt{ gap:0; }
+.dsh-samt .dsh-eye{ color:#C9A96E; font-size:.62rem; letter-spacing:.3em; margin-bottom:8px; }
+.dsh-mast{ display:flex; justify-content:space-between; gap:10px; padding:0 0 8px; border-bottom:3px double rgba(201,169,110,.55);
+  font:600 .66rem/1 Inter,sans-serif; letter-spacing:.3em; text-transform:uppercase; color:#C9A96E; }
+.dsh-mast span:first-child{ font:italic 600 1.25rem/1 "Cormorant Garamond",Georgia,serif; letter-spacing:0; text-transform:none; color:#E8D5AE; }
+.dsh-titel{ padding:16px 0 14px; border-bottom:1px solid rgba(201,169,110,.3); }
+.dsh-samt .dsh-h{ font:500 2.3rem/1.05 "Cormorant Garamond",Georgia,serif; color:#F2EEE8; }
+.dsh-gr{ display:block; margin-top:4px; font:italic 500 1.05rem/1.2 "Cormorant Garamond",Georgia,serif; color:#B9AEA6; }
+.dsh-sp{ display:grid; grid-template-columns:minmax(0,1fr); }
+.dsh-sp > div{ padding:16px 0; border-bottom:1px solid rgba(201,169,110,.22); min-width:0; display:flex; flex-direction:column; gap:12px; }
+html[data-design] #home-b .dsh-samt .rsb-tile, html[data-design] #home-b .dsh-samt .rsb-hero{ background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; padding:0 !important; }
+.dsh-samt .rsb-tile::after, .dsh-samt .hb-hero::before, .dsh-samt .hb-hero::after, .dsh-samt .rsb-orb{ display:none !important; }
+.dsh-samt .hb-hero{ flex-direction:column !important; align-items:flex-start !important; gap:10px !important; }
+.dsh-samt .hb-hero .rsb-hero-t{ font-size:2rem !important; line-height:1.05 !important; }
+.dsh-samt .hb-hero .hb-txt{ font-family:"Cormorant Garamond",Georgia,serif; font-size:1.15rem; line-height:1.4; color:#D8CCC0; }
+.dsh-samt .hb-prog{ border:1px solid rgba(142,34,54,.7) !important; background:rgba(109,26,42,.18) !important; padding:12px 14px !important; }
+.dsh-samt .hb-prog .rsb-mini{ color:#D46A7E !important; }
+.dsh-zl{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:10px; align-items:baseline; padding:10px 0; border-bottom:1px solid rgba(201,169,110,.16); text-decoration:none; color:inherit; }
+.dsh-zl small{ font:500 .72rem/1 "Cormorant Garamond",Georgia,serif; color:#C9A96E; }
+.dsh-zl span{ font:500 1.15rem/1.2 "Cormorant Garamond",Georgia,serif; color:#F2EEE8; }
+.dsh-zl b{ font:500 1.35rem/1 "Cormorant Garamond",Georgia,serif; color:#E8D5AE; }
+.dsh-zl em{ grid-column:2 / -1; font-style:normal; font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; color:#857A74; }
+.dsh-samt .hb-gew .hb-chips{ display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:0 !important; }
+html[data-design] #home-b .dsh-samt .hb-gew .hb-chips > *{ border:0 !important; border-bottom:1px dotted rgba(201,169,110,.3) !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important;
+  justify-content:flex-start !important; padding:7px 0 !important; font:500 1.02rem/1.2 "Cormorant Garamond",Georgia,serif !important; font-style:normal !important; }
+.dsh-wort{ margin:0; padding:4px 0 0; }
+.dsh-wort span{ display:block; font:italic 500 1.9rem/1.05 "Cormorant Garamond",Georgia,serif; color:#E8D5AE; }
+.dsh-wort small{ display:block; margin-top:6px; font-size:.66rem; letter-spacing:.24em; text-transform:uppercase; color:#857A74; }
+.dsh-samt .hb-ins-tile{ font-style:italic; }
+.dsh-kal{ padding:16px 0; border-bottom:3px double rgba(201,169,110,.45); }
+.dsh-kg{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; }
+.dsh-kt{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 0; }
+.dsh-kt + .dsh-kt{ border-left:1px solid rgba(201,169,110,.16); }
+.dsh-kt small{ font-size:.62rem; letter-spacing:.2em; text-transform:uppercase; color:#857A74; }
+.dsh-kt b{ font:500 1.45rem/1 "Cormorant Garamond",Georgia,serif; color:#F2EEE8; }
+.dsh-kt em{ font-style:normal; font-size:.62rem; color:#857A74; min-height:.8em; }
+.dsh-kt i{ width:7px; height:7px; border-radius:50%; border:1px solid #C9A96E; }
+.dsh-kt i.da{ background:#C9A96E; }
+.dsh-kt.heute small{ color:#C9A96E; } .dsh-kt.heute b{ font-style:italic; color:#E8D5AE; } .dsh-kt.zuk{ opacity:.35; }
+.dsh-samt .dsh-rest{ padding-top:16px; }
+.dsh-samt .dsh-rest > *{ border-top:1px solid rgba(201,169,110,.22) !important; padding-top:14px !important; }
+@media (min-width:1024px){
+  .dsh-samt .dsh-h{ font-size:3.1rem; }
+  .dsh-sp{ grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.9fr); column-gap:0; }
+  .dsh-sp > div{ padding:18px 24px; border-bottom:0; }
+  .dsh-sp > div:first-child{ padding-left:0; }
+  .dsh-sp > div + div{ border-left:1px solid rgba(201,169,110,.22); }
+  .dsh-samt .hb-hero .rsb-hero-t{ font-size:2.6rem !important; }
+  .dsh-sp{ border-bottom:1px solid rgba(201,169,110,.3); }
+}
+/* Samt & Gold PC: Inhaltsverzeichnis statt Symbolleiste */
+@media (min-width:60rem){
+  html[data-design="samt"]:root[data-lx="lifeos"][data-navklein][data-nav="links"] .fnav-voll{ display:block !important; }
+  html[data-design="samt"]:root[data-lx="lifeos"][data-navklein][data-nav="links"] .fnav-rail{ display:none !important; }
+  html[data-design="samt"]:root[data-lx="lifeos"][data-navklein][data-nav="links"] .sidenav{ width:13.5rem !important; left:0 !important; top:0 !important; bottom:0 !important; transform:none !important;
+    max-height:none !important; border-radius:0 !important; border:0 !important; border-right:1px solid rgba(201,169,110,.25) !important; padding:1.4rem 1rem !important; overflow:auto !important;
+    background:linear-gradient(180deg,rgba(109,26,42,.35),transparent 40%),#0E0A0D !important; box-shadow:none !important; }
+  html[data-design="samt"]:root[data-lx="lifeos"][data-navklein][data-nav="links"] body{ padding-left:16.5rem !important; }
+  html[data-design="samt"] .sidenav .fnav-h{ font:600 .6rem/1 Inter,sans-serif !important; letter-spacing:.3em !important; text-transform:uppercase; color:#C9A96E !important; margin:1.2rem 0 .4rem !important; }
+  html[data-design="samt"] .sidenav .fnav-voll a{ font:500 1.02rem/1.2 "Cormorant Garamond",Georgia,serif !important; color:#B9AEA6 !important; border-radius:0 !important; background:transparent !important;
+    border-bottom:1px solid rgba(201,169,110,.1); padding:.45rem .2rem !important; display:flex !important; justify-content:flex-start !important; text-align:left !important; }
+  html[data-design="samt"] .sidenav .fnav-voll a[aria-current="page"], html[data-design="samt"] .sidenav .fnav-voll a.on, html[data-design="samt"] .sidenav .fnav-voll a[aria-selected="true"]{ color:#E8D5AE !important; font-style:italic; box-shadow:inset 2px 0 0 #C9A96E; }
+  html[data-design="samt"] .sidenav .fnav-voll svg{ display:none !important; }
+}
+/* Jetzt-Karte im Gerüst gestapelt (PC-Raster von Liquid Glass aus) */
+html[data-design] #home-b .dsh .hb-hero{ display:flex !important; flex-direction:column !important; align-items:stretch !important; grid-template-columns:none !important; grid-template-areas:none !important; gap:10px !important; }
+html[data-design] #home-b .dsh .hb-hero > *{ grid-column:auto !important; grid-row:auto !important; width:auto !important; max-width:none !important; border:0 !important; }
+html[data-design] #home-b .dsh .hb-hero .hb-sh{ display:flex !important; flex-direction:row !important; flex-wrap:wrap !important; align-items:center !important; justify-content:flex-start !important; gap:8px !important; text-align:left; }
+html[data-design] #home-b .dsh .hb-hero .hb-sh > :not(button){ flex-basis:100%; }
+html[data-design] #home-b .dsh .hb-hero .hb-fuss{ display:flex !important; flex-wrap:wrap; gap:10px; align-items:center; justify-content:flex-start; }
+html[data-design] #home-b .dsh .hb-mini3{ display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:10px !important; width:auto !important; }
+html[data-design] #home-b .dsh .hb-mini3 > *{ grid-column:auto !important; width:auto !important; min-width:0 !important; }
+html[data-design] #home-b .dsh-rest > *{ grid-column:auto !important; }
+html[data-design] #home-b .dsh-rest > .hb-mini3{ grid-column:1 / -1 !important; }
+html[data-design="samt"] .sidenav .fnav-voll .fnav-txt{ display:inline !important; position:static !important; width:auto !important; height:auto !important; clip:auto !important; }
+html[data-design="samt"] .sidenav .fnav-voll .fnav-ic{ display:none !important; }
 </style>
 <style id="teil330">/* Teil 330: Morgen-Prognose (Experiment) */
 .hb-prog{ flex-direction:column !important; align-items:stretch !important; gap:4px !important; }
