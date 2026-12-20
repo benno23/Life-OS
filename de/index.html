@@ -52242,6 +52242,58 @@ html[data-design="alpen"] #rd-seg button{ border-radius:999px !important; }
 html[data-design="alpen"] #rd-seg button[aria-selected="true"]{ background:linear-gradient(135deg,var(--accent-hi),var(--accent-2)) !important; color:#140A08 !important; box-shadow:0 8px 20px -8px var(--accent-glow) !important; }
 html[data-design="alpen"] #s-kalender h2, html[data-design="alpen"] #s-aufgaben h2{ font-family:Sora,Inter,sans-serif !important; letter-spacing:-.02em; }
 </style>
+<style id="teil335">/* Teil 335 (Alex, 20.12.2026): "Die restlichen sichten unter körper geist und mehr auch an die neuen design anpassen und umstellen"
+   Seitenschicht für alle Unterseiten (Körper, Geist, Mehr): Samt = Zeitungsseite, Alpenglühen = Himmelskopf + Grat-Karten. */
+/* ===== Samt & Gold ===== */
+html[data-design="samt"] main section[id]:not(#s-home) > h2{ font:italic 500 2.7rem/1 "Cormorant Garamond",Georgia,serif !important; letter-spacing:0 !important;
+  color:#F2EEE8 !important; padding-bottom:12px !important; border-bottom:3px double rgba(201,169,110,.45); margin-bottom:6px !important; }
+html[data-design="samt"] main section[id]:not(#s-home) > h2 .h-note, html[data-design="samt"] main section[id]:not(#s-home) .h-note{ font:italic 400 1rem/1.3 "Cormorant Garamond",Georgia,serif !important; color:#B9AEA6 !important; letter-spacing:0 !important; text-transform:none !important; }
+html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .card,
+html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .rsb-tile,
+html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .rsb-hero{
+  background:transparent !important; border:0 !important; border-top:1px solid rgba(201,169,110,.24) !important; border-radius:0 !important; box-shadow:none !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important; padding-left:0 !important; padding-right:0 !important; }
+html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .card .card,
+html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .card .rsb-tile{ border-top-color:rgba(201,169,110,.14) !important; }
+html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .rsb-hero::before, html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .rsb-hero::after,
+html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .rsb-orb, html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .card::after{ display:none !important; }
+html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .rsb-hero{ border-top:3px double rgba(201,169,110,.45) !important; }
+html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .rsb-hero-t, html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .rsb-hero-t b{
+  font:italic 500 2.1rem/1.05 "Cormorant Garamond",Georgia,serif !important; background:none !important; -webkit-text-fill-color:#E8D5AE !important; color:#E8D5AE !important; }
+html[data-design="samt"] main section[id]:not(#s-home) .card > h3, html[data-design="samt"] main section[id]:not(#s-home) .p-head h3,
+html[data-design="samt"] main section[id]:not(#s-home) .rsb-mini{ font:600 .64rem/1.2 Inter,sans-serif !important; letter-spacing:.26em !important; text-transform:uppercase !important; color:#C9A96E !important; font-style:normal !important; }
+html[data-design="samt"] main section[id]:not(#s-home) .rsb-zahl, html[data-design="samt"] main section[id]:not(#s-home) .hub-wert,
+html[data-design="samt"] main section[id]:not(#s-home) .rsb-tile > b, html[data-design="samt"] main section[id]:not(#s-home) .kpi b,
+html[data-design="samt"] main section[id]:not(#s-home) .hero-num{ font-family:"Cormorant Garamond",Georgia,serif !important; font-weight:500 !important; letter-spacing:0 !important; }
+html[data-design="samt"] main section[id]:not(#s-home) button.lx-tap, html[data-design="samt"] main section[id]:not(#s-home) .hub-go,
+html[data-design="samt"] main section[id]:not(#s-home) .btn{ border-radius:2px !important; }
+html[data-design="samt"] main section[id]:not(#s-home) .hub-go{ background:transparent !important; border:0 !important; box-shadow:inset 0 -1px 0 #C9A96E !important; border-radius:0 !important;
+  font:italic 500 1rem/1.2 "Cormorant Garamond",Georgia,serif !important; color:#E8D5AE !important; padding:2px 0 !important; }
+html[data-design="samt"] main section[id]:not(#s-home) table{ font-variant-numeric:oldstyle-nums; }
+html[data-design="samt"] main section[id]:not(#s-home) th{ font:600 .62rem/1.2 Inter,sans-serif !important; letter-spacing:.22em; text-transform:uppercase; color:#C9A96E !important; border-bottom:1px solid rgba(201,169,110,.35) !important; }
+html[data-design="samt"] main section[id]:not(#s-home) td{ border-bottom:1px solid rgba(201,169,110,.1) !important; }
+html[data-design="samt"] main section[id]:not(#s-home) input, html[data-design="samt"] main section[id]:not(#s-home) textarea, html[data-design="samt"] main section[id]:not(#s-home) select{
+  border-radius:0 !important; background:transparent !important; border:0 !important; border-bottom:1px solid rgba(201,169,110,.35) !important; box-shadow:none !important; }
+html[data-design="samt"] main section[id]:not(#s-home) textarea{ background-image:repeating-linear-gradient(180deg,transparent 0 27px,rgba(201,169,110,.12) 27px 28px) !important; line-height:28px !important; font-family:"Cormorant Garamond",Georgia,serif !important; font-size:1.1rem !important; }
+@media (min-width:1024px){
+  html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) > .grid{ column-gap:28px !important; }
+}
+/* ===== Alpenglühen ===== */
+html[data-design="alpen"] main section[id]:not(#s-home) > h2{ position:relative; font:600 2rem/1.1 Sora,Inter,sans-serif !important; letter-spacing:-.025em !important; padding-bottom:26px !important; }
+html[data-design="alpen"] main section[id]:not(#s-home) > h2::after{ content:""; position:absolute; left:0; bottom:4px; width:min(320px,70%); height:16px; pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M0 15 18 9 28 12 44 3 56 10 70 5 84 13 100 6 116 11 134 1 150 10 168 6 184 12 200 8' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") left/100% 100% no-repeat; }
+html[data-design="alpen"] main section[id]:not(#s-home) > h2 .h-note, html[data-design="alpen"] main section[id]:not(#s-home) .h-note{ color:var(--accent-2) !important; }
+html[data-design="alpen"] main section[id]:not(#s-home) .card{ border-radius:26px !important; }
+html[data-design="alpen"] main section[id]:not(#s-home):not(#s-ziele) .rsb-hero{ border-radius:30px !important; position:relative; overflow:hidden;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 70' preserveAspectRatio='none'%3E%3Cpath d='M0 70V50l46-18 28 10 46-34 28 20 38-26 44 30 32-12 40 22 52-36 30 24 16-6V70Z' fill='%23000' fill-opacity='.28'/%3E%3Cpath d='M0 50l46-18 28 10 46-34 28 20 38-26 44 30 32-12 40 22 52-36 30 24 16-6' fill='none' stroke='%23fff' stroke-opacity='.35' stroke-width='1.1'/%3E%3C/svg%3E") bottom/100% 70px no-repeat,
+  linear-gradient(165deg,color-mix(in srgb,var(--himmel-a) 75%,transparent),color-mix(in srgb,var(--himmel-b) 60%,transparent) 70%) !important;
+  border-color:color-mix(in srgb,var(--fels-licht) 35%,transparent) !important; }
+html[data-design="alpen"] main section[id]:not(#s-home):not(#s-ziele) .rsb-hero .rsb-orb{ opacity:.35; }
+html[data-design="alpen"] main section[id]:not(#s-home):not(#s-ziele) .rsb-hero-t, html[data-design="alpen"] main section[id]:not(#s-home):not(#s-ziele) .rsb-hero-t b{ font-family:Sora,Inter,sans-serif !important; }
+html[data-design="alpen"] main section[id]:not(#s-home) .rsb-mini, html[data-design="alpen"] main section[id]:not(#s-home) .card > h3{ color:var(--accent-2) !important; }
+html[data-design="alpen"] main section[id]:not(#s-home) .hub-go{ border-radius:999px !important; }
+html[data-design="alpen"] main section[id]:not(#s-home) input, html[data-design="alpen"] main section[id]:not(#s-home) textarea, html[data-design="alpen"] main section[id]:not(#s-home) select{ border-radius:16px !important; }
+</style>
 <style id="teil330">/* Teil 330: Morgen-Prognose (Experiment) */
 .hb-prog{ flex-direction:column !important; align-items:stretch !important; gap:4px !important; }
 .hb-prog-p{ font:800 1.25rem/1.1 Archivo,Inter,sans-serif; color:var(--ink); }
