@@ -52142,6 +52142,106 @@ html[data-design] #home-b .dsh-rest > .hb-mini3{ grid-column:1 / -1 !important; 
 html[data-design="samt"] .sidenav .fnav-voll .fnav-txt{ display:inline !important; position:static !important; width:auto !important; height:auto !important; clip:auto !important; }
 html[data-design="samt"] .sidenav .fnav-voll .fnav-ic{ display:none !important; }
 </style>
+<style id="teil334">/* Teil 334 (Alex, 20.12.2026): "Passen umsetzen" - eigener Aufbau der Startseiten Ziele, Körper & Geist, Planer je Design */
+/* ---------- Ziele: gemeinsames Raster (Liquid Glass unverändert) ---------- */
+html[data-design] #zs-b{ display:grid !important; gap:14px; grid-template-columns:minmax(0,1fr); }
+html[data-design] #zs-b .zs-reihe, html[data-design] #zs-b .zs-sp{ display:contents !important; }
+html[data-design] #zs-b > .kb-kopf{ grid-area:kopf; } html[data-design] #zs-b .zs-kz4{ grid-area:kz; }
+html[data-design] #zs-b .zs-sp > .kb-score{ grid-area:schritt; } html[data-design] #zs-b .zs-sp > .rsb-tile:has(.zs-ziele){ grid-area:ziele; }
+html[data-design] #zs-b .zs-sp > .rsb-tile:has(#zs-kal){ grid-area:gew; } html[data-design] #zs-b .zs-reset:not(.zs-pm){ grid-area:reset; } html[data-design] #zs-b .zs-pm{ grid-area:pm; }
+html[data-design] #zs-b > *, html[data-design] #zs-b .zs-sp > *{ margin:0 !important; min-width:0; }
+/* ===== Samt & Gold: Ziele wie im Entwurf "2027 — Bewusst." ===== */
+html[data-design="samt"] #zs-b{ gap:0; grid-template-areas:"kopf" "schritt" "pm" "ziele" "gew" "reset" "kz"; }
+html[data-design="samt"] #zs-b .rsb-tile{ background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; padding:16px 0 !important; border-top:1px solid rgba(201,169,110,.22) !important; }
+html[data-design="samt"] #zs-b .rsb-tile::after{ display:none !important; }
+html[data-design="samt"] #zs-b > .kb-kopf{ border-bottom:1px solid rgba(201,169,110,.45); padding:4px 0 16px; align-items:flex-end; }
+html[data-design="samt"] #zs-b > .kb-kopf .rsb-mini::before{ content:"Rubrik III · "; }
+html[data-design="samt"] #zs-b > .kb-kopf .kb-h{ font:italic 500 3rem/1 "Cormorant Garamond",Georgia,serif !important; color:#F2EEE8; }
+html[data-design="samt"] #zs-b > .kb-kopf .kb-h::before{ content:"2027 — "; font-style:normal; }
+html[data-design="samt"] #zs-b > .kb-kopf .kb-h::after{ content:"."; }
+html[data-design="samt"] #zs-b > .kb-kopf .kb-h em{ display:block; margin-top:10px; font:italic 400 1.05rem/1.35 "Cormorant Garamond",Georgia,serif; color:#B9AEA6; }
+html[data-design="samt"] #zs-b > .kb-kopf .kb-h em::before{ content:"„"; } html[data-design="samt"] #zs-b > .kb-kopf .kb-h em::after{ content:"“"; }
+html[data-design="samt"] #zs-b .zs-schritt{ background:transparent !important; border:0 !important; padding:0 !important; }
+html[data-design="samt"] #zs-b .zs-schritt p{ font:500 1.45rem/1.2 "Cormorant Garamond",Georgia,serif !important; }
+html[data-design="samt"] #zs-b .zs-ring{ display:none !important; }
+html[data-design="samt"] #zs-b .zs-pm{ border:1px solid rgba(142,34,54,.75) !important; background:rgba(109,26,42,.2) !important; padding:14px 16px !important; margin-top:12px !important; }
+html[data-design="samt"] #zs-b .zs-pm .rsb-mini{ color:#D46A7E !important; } html[data-design="samt"] #zs-b .zs-pm .rsb-mini::before{ content:"Randnotiz · "; }
+html[data-design="samt"] #zs-b .zs-ziele{ display:flex !important; flex-direction:column; gap:0 !important; counter-reset:dsz; }
+html[data-design="samt"] #zs-b .zs-ziel{ counter-increment:dsz; display:grid !important; grid-template-columns:auto minmax(0,1fr); column-gap:10px; align-items:baseline;
+  border:0 !important; border-bottom:1px solid rgba(201,169,110,.16) !important; padding:12px 0 !important; min-height:0 !important; text-align:left; }
+html[data-design="samt"] #zs-b .zs-ziel::before{ content:"No. 0" counter(dsz); grid-row:1 / span 2; font:500 .78rem/1 "Cormorant Garamond",Georgia,serif; color:#C9A96E; }
+html[data-design="samt"] #zs-b .zs-ziel .hub-sub{ grid-column:2; order:-1; font:500 1.1rem/1.25 "Cormorant Garamond",Georgia,serif !important; font-style:normal !important; color:#F2EEE8 !important; min-height:0 !important; }
+html[data-design="samt"] #zs-b .zs-ziel .rsb-mini{ grid-column:2; font-size:.6rem !important; letter-spacing:.24em !important; }
+html[data-design="samt"] #zs-b .zs-ziel .hub-wert{ grid-column:2; font:italic 500 .9rem/1 "Cormorant Garamond",Georgia,serif !important; color:#B9AEA6 !important; }
+html[data-design="samt"] #zs-b .zs-ziel .zs-bar{ grid-column:2; height:1px !important; background:rgba(201,169,110,.18) !important; margin-top:8px !important; }
+html[data-design="samt"] #zs-b .zs-ziel .zs-bar i{ background:#C9A96E !important; height:2px !important; margin-top:-.5px; }
+html[data-design="samt"] #zs-b .zs-kz4{ border-top:3px double rgba(201,169,110,.45); }
+html[data-design="samt"] #zs-b .zs-kz4 .rsb-tile{ border-top:0 !important; text-align:center; }
+html[data-design="samt"] #zs-b .zs-kz4 .rsb-tile + .rsb-tile{ border-left:1px solid rgba(201,169,110,.2) !important; }
+html[data-design="samt"] #zs-b .zs-z{ border-radius:50% !important; }
+html[data-design="samt"] #zs-b .zs-z.d{ background:#C9A96E !important; border-color:#C9A96E !important; }
+html[data-design="samt"] #zs-b .zs-reset .kb-cta{ align-self:center; }
+@media (min-width:1024px){
+  html[data-design="samt"] #zs-b{ column-gap:26px; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);
+    grid-template-areas:"kopf kopf kopf" "schritt gew ziele" "pm gew ziele" "reset gew ziele" "kz kz kz"; align-items:start; }
+  html[data-design="samt"] #zs-b .zs-sp > .rsb-tile:has(#zs-kal), html[data-design="samt"] #zs-b .zs-sp > .rsb-tile:has(.zs-ziele){ border-left:1px solid rgba(201,169,110,.2) !important; padding-left:24px !important; margin-left:-13px !important; }
+  html[data-design="samt"] #zs-b > .kb-kopf{ display:flex !important; justify-content:space-between; }
+}
+/* ===== Alpenglühen: Ziele als Gipfel ===== */
+html[data-design="alpen"] #zs-b{ grid-template-areas:"kopf" "kz" "schritt" "ziele" "gew" "pm" "reset"; }
+html[data-design="alpen"] #zs-b > .kb-kopf{ position:relative; padding:20px 18px 58px; border-radius:26px; overflow:hidden;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60V44l40-14 26 10 44-30 24 18 34-24 40 28 30-12 36 20 48-34 30 22 48-18V60Z' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M0 44l40-14 26 10 44-30 24 18 34-24 40 28 30-12 36 20 48-34 30 22 48-18' fill='none' stroke='%23fff' stroke-opacity='.5' stroke-width='1.2'/%3E%3C/svg%3E") bottom/100% 56px no-repeat,
+  linear-gradient(160deg,color-mix(in srgb,var(--himmel-a) 85%,transparent),color-mix(in srgb,var(--himmel-b) 70%,transparent)); }
+html[data-design="alpen"] #zs-b > .kb-kopf .kb-h{ font:600 2.2rem/1.05 Sora,Inter,sans-serif !important; letter-spacing:-.03em; }
+html[data-design="alpen"] #zs-b > .kb-kopf .kb-h em{ display:block; margin-top:8px; font:400 .95rem/1.35 Inter,sans-serif; color:var(--accent-2); font-style:normal; }
+html[data-design="alpen"] #zs-b .zs-ziele{ gap:12px !important; }
+html[data-design="alpen"] #zs-b .zs-ziel{ position:relative; overflow:hidden; border-radius:22px !important; padding-bottom:40px !important; }
+html[data-design="alpen"] #zs-b .zs-ziel::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:30px; pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30 18 16 30 22 52 4 66 18 80 10 100 26V30Z' fill='%23fff' fill-opacity='.06'/%3E%3C/svg%3E") bottom/100% 100% no-repeat; }
+html[data-design="alpen"] #zs-b .zs-ziel .zs-bar{ position:absolute !important; left:14px; right:14px; bottom:12px; height:4px !important; margin:0 !important; background:rgba(255,255,255,.1) !important; }
+html[data-design="alpen"] #zs-b .zs-ziel .zs-bar i{ background:linear-gradient(90deg,var(--accent-hi),var(--accent-2)) !important; box-shadow:0 0 10px var(--accent-glow); }
+html[data-design="alpen"] #zs-b .zs-ziel .hub-wert{ color:var(--accent-2) !important; }
+html[data-design="alpen"] #zs-b .zs-kz4 .rsb-tile{ border-radius:22px 22px 14px 14px !important; }
+html[data-design="alpen"] #zs-b .zs-z{ border-radius:50% !important; }
+html[data-design="alpen"] #zs-b .zs-z.d{ background:var(--accent-hi) !important; border-color:var(--accent-hi) !important; }
+@media (min-width:1024px){
+  html[data-design="alpen"] #zs-b{ grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); align-items:start;
+    grid-template-areas:"kopf kopf" "kz kz" "schritt ziele" "gew ziele" "gew pm" "gew reset"; }
+}
+/* ---------- Körper & Geist ---------- */
+/* Samt: Score als Aufmacher in großen Serifen, Kacheln als Inhaltsverzeichnis */
+html[data-design="samt"] #kstart-b .rsb-tile{ background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; border-top:1px solid rgba(201,169,110,.22) !important; padding:16px 0 !important; }
+html[data-design="samt"] #kstart-b .rsb-tile::after{ display:none !important; }
+html[data-design="samt"] #kstart-b .kb-zahl{ font-family:"Cormorant Garamond",Georgia,serif !important; }
+html[data-design="samt"] #kstart-b .kb-zahl b, html[data-design="samt"] #kstart-b .kb-zahl{ font-weight:500 !important; }
+html[data-design="samt"] #kstart-b .kb-score{ border-top:3px double rgba(201,169,110,.5) !important; }
+html[data-design="samt"] #kstart-b .kb-minis{ gap:0 !important; }
+html[data-design="samt"] #kstart-b .kb-minis > *{ background:transparent !important; border:0 !important; border-radius:0 !important; border-bottom:1px solid rgba(201,169,110,.16) !important; box-shadow:none !important; }
+html[data-design="samt"] #kstart-b .kb-minis b{ font-family:"Cormorant Garamond",Georgia,serif !important; font-weight:500 !important; font-size:1.5em; }
+html[data-design="samt"] #kb-rest{ counter-reset:dsk2; gap:0 !important; }
+html[data-design="samt"] #kb-rest .hub-k{ counter-increment:dsk2; }
+html[data-design="samt"] #kb-rest .hub-k .rsb-mini::before{ content:counter(dsk2,upper-roman) ".\00a0\00a0"; font-family:"Cormorant Garamond",Georgia,serif; }
+html[data-design="samt"] #kb-rest .hub-k .hub-wert{ font:500 1.4rem/1.1 "Cormorant Garamond",Georgia,serif !important; }
+@media (min-width:1024px){ html[data-design="samt"] #kb-rest .hub-k + .hub-k{ border-left:1px solid rgba(201,169,110,.2) !important; padding-left:18px !important; } }
+/* Alpenglühen: Score als Gipfelkarte mit Himmel, Kacheln mit Grat */
+html[data-design="alpen"] #kstart-b .kb-score{ border-radius:30px !important; position:relative; overflow:hidden;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' preserveAspectRatio='none'%3E%3Cpath d='M0 80V58l50-20 30 12 50-40 30 24 40-30 40 34 34-14 40 24 56-40 30 26V80Z' fill='%23fff' fill-opacity='.05'/%3E%3C/svg%3E") bottom/100% 80px no-repeat,
+  linear-gradient(170deg,color-mix(in srgb,var(--himmel-a) 55%,transparent),rgba(14,17,24,.55) 60%) !important; }
+html[data-design="alpen"] #kstart-b .kb-zahl{ font-family:Sora,Inter,sans-serif !important; letter-spacing:-.04em; }
+html[data-design="alpen"] #kstart-b .kb-minis > *{ border-radius:18px !important; }
+html[data-design="alpen"] #kb-rest .hub-k{ border-radius:22px 22px 14px 14px !important; border-top:2px solid color-mix(in srgb,var(--accent-hi) 60%,transparent) !important; }
+/* ---------- Planer-Rahmen ---------- */
+html[data-design="samt"] #s-kalender .card, html[data-design="samt"] #s-aufgaben .card{ border-radius:0 !important; border-left:0 !important; border-right:0 !important; background:transparent !important; box-shadow:none !important; }
+html[data-design="samt"] #s-kalender h2, html[data-design="samt"] #s-aufgaben h2{ font:italic 500 2.6rem/1 "Cormorant Garamond",Georgia,serif !important; border-bottom:3px double rgba(201,169,110,.45); padding-bottom:10px; }
+html[data-design="samt"] #rd-seg{ border-radius:0 !important; background:transparent !important; border:0 !important; border-bottom:1px solid rgba(201,169,110,.25) !important; box-shadow:none !important; }
+html[data-design="samt"] #rd-seg button{ border-radius:0 !important; background:transparent !important; box-shadow:none !important; font:500 1rem/1 "Cormorant Garamond",Georgia,serif !important; }
+html[data-design="samt"] #rd-seg button[aria-selected="true"]{ box-shadow:inset 0 -2px 0 #C9A96E !important; color:#E8D5AE !important; font-style:italic !important; }
+html[data-design="samt"] #rd-seg button svg{ display:none !important; }
+html[data-design="alpen"] #rd-seg{ border-radius:999px !important; }
+html[data-design="alpen"] #rd-seg button{ border-radius:999px !important; }
+html[data-design="alpen"] #rd-seg button[aria-selected="true"]{ background:linear-gradient(135deg,var(--accent-hi),var(--accent-2)) !important; color:#140A08 !important; box-shadow:0 8px 20px -8px var(--accent-glow) !important; }
+html[data-design="alpen"] #s-kalender h2, html[data-design="alpen"] #s-aufgaben h2{ font-family:Sora,Inter,sans-serif !important; letter-spacing:-.02em; }
+</style>
 <style id="teil330">/* Teil 330: Morgen-Prognose (Experiment) */
 .hb-prog{ flex-direction:column !important; align-items:stretch !important; gap:4px !important; }
 .hb-prog-p{ font:800 1.25rem/1.1 Archivo,Inter,sans-serif; color:var(--ink); }
