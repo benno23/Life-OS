@@ -32573,6 +32573,158 @@ function renderHomeB(allDays) {
   ciState.werte = null;
   ciState.msg = null;
  }));
+ try {
+  dshHomeBau();
+ } catch (e) {
+  console.error("Teil 333", e);
+ }
+}
+
+const DSH_WT = [ "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag" ];
+
+const DSH_MO = [ "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember" ];
+
+function dshPlan() {
+ try {
+  return JSON.parse(document.getElementById("jp-plan").textContent) || {};
+ } catch (e) {
+  return {};
+ }
+}
+
+function dshHm(min) {
+ return min == null ? "–" : Math.floor(min / 60) + ":" + String(Math.round(min % 60)).padStart(2, "0");
+}
+
+function dshWoche(all) {
+ const mo = montagVon(heuteIso()), r = [];
+ for (let i = 0; i < 7; i++) {
+  const d = kalDat(mo);
+  d.setDate(d.getDate() + i);
+  const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const o = all.find(x => x.d === iso);
+  let sc = null;
+  if (o) {
+   try {
+    sc = g1Rec(all.filter(x => x.d <= iso)).sc;
+   } catch (e) {}
+  }
+  const ci = o ? (o.entries || []).map(e => e.typ) : [];
+  r.push({
+   iso: iso,
+   wt: DSH_WT[d.getDay()].slice(0, 2),
+   tag: d.getDate(),
+   sc: typeof sc === "number" ? Math.round(sc) : null,
+   dauer: o ? o.dauer : null,
+   abend: ci.indexOf("Abend") >= 0,
+   morgen: ci.indexOf("Morgen") >= 0,
+   zuk: iso > heuteIso(),
+   heute: iso === heuteIso()
+  });
+ }
+ return r;
+}
+
+function dshBogen(all) {
+ const heute = heuteIso(), n = new Date, jetztMin = n.getHours() * 60 + n.getMinutes();
+ const pos = m => {
+  const s = Math.max(0, Math.min(1, (m - 360) / 960));
+  return {
+   x: 2 + s * 96,
+   y: 88 - 4 * s * (1 - s) * 70
+  };
+ };
+ const marken = [];
+ const o = all.find(x => x.d === heute);
+ (o ? o.entries || [] : []).forEach(e => {
+  const u = String((e.raw || {}).uhr || "");
+  const p = u.split(":").map(Number);
+  if (p.length === 2 && !isNaN(p[0])) marken.push({
+   m: p[0] * 60 + p[1],
+   t: u + " " + e.typ + "-Check-in ✓"
+  });
+ });
+ ((state.cal || {})[heute] || []).filter(e => e.zeit && e.zeit !== "ganztägig").forEach(e => {
+  const p = e.zeit.split(":").map(Number);
+  marken.push({
+   m: p[0] * 60 + p[1],
+   t: e.zeit + " " + String(e.titel || "").slice(0, 22)
+  });
+ });
+ marken.sort((a, b) => a.m - b.m);
+ const j = pos(jetztMin);
+ let h = '<svg class="dsh-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + '<path class="dsh-grat2" d="M0 100V78l6-5 5 4 7-9 5 6 6-8 7 7 5-3 6 6 8-10 5 7 6-5 5 5 7-8 6 8 7-4 4 3V100Z"/>' + '<path class="dsh-grat" d="M0 100V86l8-6 6 5 9-11 5 7 8-9 6 8 7-4 8 8 6-6 7 5 9-10 6 7 5-4V100Z"/>' + '<path class="dsh-arc" d="M2 88 Q50 -52 98 88"/></svg>';
+ marken.slice(-6).forEach((mk, i) => {
+  const p = pos(mk.m), vg = mk.m <= jetztMin;
+  h += '<span class="dsh-mk' + (vg ? " vg" : "") + (i % 2 ? " unten" : "") + '" style="left:' + p.x.toFixed(1) + "%;top:" + p.y.toFixed(1) + '%"><i></i><em>' + esc(mk.t) + "</em></span>";
+ });
+ h += '<span class="dsh-sonne" style="left:' + j.x.toFixed(1) + "%;top:" + j.y.toFixed(1) + '%"><i></i><em>jetzt</em></span>';
+ return h;
+}
+
+function dshHomeBau() {
+ const el = document.getElementById("home-b");
+ if (!el) return;
+ const hb = el.querySelector(".hb");
+ if (!hb) return;
+ const d = dsAkt();
+ hb.querySelectorAll(":scope > .dsh").forEach(x => x.remove());
+ hb.classList.toggle("dsh-an", d !== "glas");
+ if (d === "glas" || homeTag) {
+  hb.classList.remove("dsh-an");
+  return;
+ }
+ const q = s => hb.querySelector(s), all = g1AllDays || [], n = new Date, heute = heuteIso();
+ const gruss = ((q(".hb-gruss") || {}).textContent || "").trim();
+ const P = dshPlan(), bisStart = Math.max(0, Math.ceil((new Date((P.jahr || n.getFullYear() + 1) + "-01-01T00:00:00") - n) / 864e5));
+ const zeit = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0");
+ const datum = DSH_WT[n.getDay()] + " · " + n.getDate() + ". " + DSH_MO[n.getMonth()];
+ const w = dshWoche(all), box = document.createElement("div");
+ box.className = "dsh dsh-" + d;
+ const zielKarte = '<a class="rsb-tile dsh-ziel" href="#s-ziele" data-jump="s-ziele"><span class="rsb-mini">Ziel ' + esc(P.jahr || "") + " · Wort</span><b>" + esc(P.wort || "–") + "</b><em>" + (bisStart > 0 ? "Start in " + bisStart + " Tagen" : "läuft") + "</em></a>";
+ if (d === "alpen") {
+  box.innerHTML = '<div class="dsh-kopf"><div><span class="dsh-eye">' + esc(datum) + " · " + zeit + '</span><h1 class="dsh-h">' + esc(gruss) + '</h1></div><div class="dsh-ci"></div></div>' + '<div class="dsh-bogen">' + dshBogen(all) + "</div>" + '<div class="dsh-cols"><div class="dsh-c1"></div><div class="dsh-c2"></div><div class="dsh-c3"></div></div>' + '<div class="rsb-tile dsh-woche"><div class="dsh-wk"><span class="rsb-mini">Woche · Recovery als Gipfel · Schlaf · Check-ins</span><a href="#s-woche" data-jump="s-woche" class="dsh-link">Woche abschließen ›</a></div><div class="dsh-wg">' + w.map(t => '<div class="dsh-wt' + (t.heute ? " heute" : "") + (t.zuk ? " zuk" : "") + '"><small>' + t.wt + " " + t.tag + ".</small>" + '<i style="--h:' + (t.sc == null ? 0 : .35 + t.sc / 100 * .65).toFixed(2) + ";--o:" + (t.sc == null ? .15 : .35 + t.sc / 150).toFixed(2) + '"></i><b>' + (t.sc == null ? "–" : t.sc) + "</b><em>" + (t.dauer ? dshHm(t.dauer) + " h" : "–") + (t.zuk ? "" : t.abend ? " · ✓" : " · –") + "</em></div>").join("") + "</div></div>" + '<div class="dsh-rest"></div>';
+  const s = (z, sel) => {
+   const x = q(sel);
+   if (x) box.querySelector(z).appendChild(x);
+  };
+  s(".dsh-ci", ".hb-ci");
+  s(".dsh-c1", ".hb-hero");
+  s(".dsh-c1", ".hb-prog");
+  s(".dsh-c2", ".hb-mini3");
+  s(".dsh-c2", ".hb-gew");
+  s(".dsh-c3", ".hb-termine");
+  box.querySelector(".dsh-c3").insertAdjacentHTML("beforeend", zielKarte);
+  s(".dsh-c3", ".hb-ins-tile");
+  s(".dsh-rest", ".uz-hrv");
+  s(".dsh-rest", ".hb-monat");
+  s(".dsh-rest", ".hb-essen");
+ } else {
+  const o = all.find(x => x.d === heute) || all[all.length - 1] || {};
+  let rec = null;
+  try {
+   rec = Math.round(g1Rec(all).sc);
+  } catch (e) {}
+  const jz = [ "Winter", "Winter", "Frühling", "Frühling", "Frühling", "Sommer", "Sommer", "Sommer", "Herbst", "Herbst", "Herbst", "Winter" ][n.getMonth()];
+  const nr = Math.round((n - new Date(n.getFullYear(), 0, 0)) / 864e5);
+  const zahl = (i, t, v, sub, ziel) => '<a class="dsh-zl" href="#' + ziel + '" data-jump="' + ziel + '"><small>No. 0' + i + "</small><span>" + esc(t) + "</span><b>" + v + "</b><em>" + esc(sub) + "</em></a>";
+  box.innerHTML = '<div class="dsh-mast"><span>Life OS</span><span>Nr. ' + nr + " · " + jz + " " + n.getFullYear() + "</span></div>" + '<div class="dsh-titel"><div><span class="dsh-eye">Rubrik I · Heute · ' + zeit + '</span><h1 class="dsh-h">' + esc(DSH_WT[n.getDay()] + ", " + n.getDate() + ". " + DSH_MO[n.getMonth()]) + '.</h1><em class="dsh-gr">' + esc(gruss) + '</em></div><div class="dsh-ci"></div></div>' + '<div class="dsh-sp"><div class="dsh-s1"><span class="dsh-eye">Aufmacher</span></div>' + '<div class="dsh-s2"><span class="dsh-eye">Die Zahlen</span>' + zahl(1, "Recovery", rec == null ? "–" : rec + " %", o.hrv ? "HRV " + o.hrv + " · Puls " + (o.rhr || "–") : "", "s-kstart") + zahl(2, "Schlaf", o.dauer ? dshHm(o.dauer) + " h" : "–", o.score ? "Score " + o.score : "", "s-schlaf") + zahl(3, "Schritte", o.schritte ? Number(o.schritte).toLocaleString("de-DE") : "–", "heute", "s-kstart") + '</div><div class="dsh-s3"><span class="dsh-eye">Randspalte</span><blockquote class="dsh-wort"><span>' + esc(P.jahr || "") + " — " + esc(P.wort || "") + ".</span><small>" + (bisStart > 0 ? "Start in " + bisStart + " Tagen" : "läuft") + "</small></blockquote></div></div>" + '<div class="dsh-kal"><span class="dsh-eye">Kalendarium · diese Woche</span><div class="dsh-kg">' + w.map(t => '<div class="dsh-kt' + (t.heute ? " heute" : "") + (t.zuk ? " zuk" : "") + '"><small>' + t.wt + "</small><b>" + (t.sc == null ? "—" : t.sc) + "</b><em>" + (t.dauer ? dshHm(t.dauer) : "") + '</em><i class="' + (t.abend ? "da" : "") + '"></i></div>').join("") + "</div></div>" + '<div class="dsh-rest"></div>';
+  const s = (z, sel) => {
+   const x = q(sel);
+   if (x) box.querySelector(z).appendChild(x);
+  };
+  s(".dsh-ci", ".hb-ci");
+  s(".dsh-s1", ".hb-hero");
+  s(".dsh-s1", ".hb-prog");
+  s(".dsh-s2", ".hb-gew");
+  s(".dsh-s3", ".hb-termine");
+  s(".dsh-s3", ".hb-ins-tile");
+  s(".dsh-rest", ".uz-hrv");
+  s(".dsh-rest", ".hb-monat");
+  s(".dsh-rest", ".hb-essen");
+  s(".dsh-rest", ".hb-mini3");
+ }
+ hb.prepend(box);
 }
 
 let homeTag = null;
@@ -48129,14 +48281,49 @@ function dsAkt() {
  }
 }
 
+const DS_IKON = {
+ '<path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path>': [ '<path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 7v2M6.3 10.3l1.4 1.4M17.7 10.3l-1.4 1.4"/>', '<path d="M12 3.5 18.5 12 12 20.5 5.5 12Z"/><circle cx="12" cy="12" r="1.4"/>' ],
+ '<path d="M12 20s-7-4.4-7-9.4A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.6c0 5-7 9.4-7 9.4Z"></path>': [ '<path d="M2 13h4l2-5 3 9 3-11 2 7h6"/>', '<path d="M7 4v16M17 4v16M7 12h10"/>' ],
+ '<path d="M12 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"></path><path d="M5 20l4-6h6l4 6M9 14v-3h6v3"></path>': [ '<path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10Z"/><path d="M17 4v3M15.5 5.5h3"/>', '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a4.25 4.25 0 0 1 0 8.5 4.25 4.25 0 0 0 0 8.5"/>' ],
+ '<path d="M4 6h16M4 12h16M4 18h16"></path>': [ '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6Z"/>', '<path d="M5 7h14M5 12h14M5 17h9"/>' ],
+ '<circle cx="11" cy="11" r="7"></circle><path d="M21 21l-5-5"></path>': [ '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/><path d="M7.5 12l2-2.5 1.5 1.5 1.5-2"/>', '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/><path d="M10.5 7.5 12 10.5 10.5 13.5 9 10.5Z"/>' ],
+ '<path d="M5 12h14M13 6l6 6-6 6"></path>': [ '<path d="M4 12h15"/><path d="M14 7l5 5-5 5"/>', '<path d="M3 12h17"/><path d="M16.5 8.5 20 12l-3.5 3.5"/><circle cx="3.5" cy="12" r=".9"/>' ],
+ '<rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M3 9h18M8 2v4M16 2v4"></path>': [ '<rect x="3" y="4.5" width="18" height="16" rx="4"/><path d="M8 2.5v4M16 2.5v4"/><path d="M6 17l4-5 2.5 2.5 2-2.5 3.5 5"/>', '<path d="M6 3h12v18H6Z"/><path d="M9 3v6l2-1.5L13 9V3"/><path d="M9 13h6M9 16h4"/>' ],
+ '<path d="M8 5v14l11-7z" fill="currentColor"></path>': [ '<path d="M8.5 5.8v12.4a1 1 0 0 0 1.5.9l9.3-6.2a1 1 0 0 0 0-1.7L10 5a1 1 0 0 0-1.5.8Z" fill="currentColor"/>', '<path d="M9 6.5v11l8.5-5.5Z" fill="currentColor"/>' ],
+ '<path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path>': [ '<path d="M3 20 9 10l4 6 3-4 5 8"/><path d="M3 20h18"/>', '<path d="M4 19h16"/><path d="M7 19V9M12 19V5M17 19v-7"/>' ],
+ '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"></path>': [ '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>', '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 4.8 5.7 6 4.5 7.2 3.3 6ZM4.5 10.8 5.7 12 4.5 13.2 3.3 12ZM4.5 16.8 5.7 18 4.5 19.2 3.3 18Z"/>' ],
+ '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>': [ '<path d="M3 17h18"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 17l3-5"/>', '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2"/><path d="M12 8v4l2.5 1.5"/>' ],
+ '<circle cx="8" cy="12" r="5"></circle><circle cx="16" cy="12" r="5"></circle>': [ '<path d="M2 18 8 9l4 5 3-3 7 7"/><circle cx="17" cy="6" r="2"/>', '<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/><path d="M12 8v8"/>' ],
+ '<path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"></path><path d="M2 17c2-4 4-4 6 0s4 4 6 0 4-4 6 0" opacity=".5"></path>': [ '<path d="M2 15c3-3 5-3 8 0s5 3 8 0 3-2 4-2"/><path d="M4 9l3-3 3 3 3-4 4 4 3-2" opacity=".55"/>', '<path d="M3 12c3-5 6-5 9 0s6 5 9 0"/>' ],
+ '<path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4"></path><circle cx="12" cy="12" r="3.5"></circle>': [ '<path d="M3 17h18"/><path d="M7 17a5 5 0 0 1 10 0"/><path d="M12 6v3M5.5 9.5l2 1.5M18.5 9.5l-2 1.5"/>', '<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.4 2.4M16.3 16.3l2.4 2.4M5.3 18.7l2.4-2.4M16.3 7.7l2.4-2.4"/>' ],
+ '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path>': [ '<path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10Z"/><path d="M17 4v3M15.5 5.5h3"/>', '<path d="M16 4a8.5 8.5 0 1 0 4 11A7 7 0 0 1 16 4Z"/><circle cx="19" cy="5" r=".8"/>' ],
+ '<path d="M12 5c1.5 2 2.5 4 2.5 6.5S13.5 16 12 18c-1.5-2-2.5-4-2.5-6.5S10.5 7 12 5z"></path><path d="M5 11c2 .5 4 2 5 5M19 11c-2 .5-4 2-5 5"></path>': [ '<path d="M12 3l5.5 7.5H14l4.5 6.5h-13L10 10.5H6.5Z"/><path d="M12 17v4"/>', '<path d="M12 21V7"/><path d="M12 10c-3 0-4.5-2-4.5-4.5C10 5.5 12 7 12 10ZM12 14c3 0 4.5-2 4.5-4.5C14 9.5 12 11 12 14ZM12 18c-3 0-4.5-2-4.5-4.5C10 13.5 12 15 12 18Z"/>' ],
+ '<path d="M20 6 9 17l-5-5"></path>': [ '<path d="M20 6.5 9.5 17 4 11.5"/>', '<path d="M4 12.5 9 17.5 20.5 6"/>' ],
+ '<path d="M3 12h4l3-8 4 16 3-8h4"></path>': [ '<path d="M2 13h4l2-5 3 9 3-11 2 7h6"/>', '<path d="M3 12h5l2-5 3 10 2-5h6"/>' ],
+ '<rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path>': [ '<rect x="3" y="4.5" width="18" height="16" rx="4"/><path d="M8 2.5v4M16 2.5v4"/><path d="M6 17l4-5 2.5 2.5 2-2.5 3.5 5"/>', '<path d="M6 3h12v18H6Z"/><path d="M9 3v6l2-1.5L13 9V3"/><path d="M9 13h6M9 16h4"/>' ],
+ '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path>': [ '<path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10Z"/><path d="M17 4v3M15.5 5.5h3"/>', '<path d="M16 4a8.5 8.5 0 1 0 4 11A7 7 0 0 1 16 4Z"/><circle cx="19" cy="5" r=".8"/>' ],
+ '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>': [ '<path d="M4 20h16"/><path d="M15.5 4.5a2 2 0 0 1 3 3L8 18l-4 1 1-4Z"/>', '<path d="M20 3.5C12 4 7 9 5.5 19.5"/><path d="M20 3.5c-1.5 5.5-5 9-10.5 10"/><path d="M4 21l1.5-1.5"/>' ],
+ '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>': [ '<path d="M3 20 9 10l4 6 3-4 5 8"/><path d="M3 20h18"/>', '<path d="M4 19h16"/><path d="M7 19V9M12 19V5M17 19v-7"/>' ],
+ '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"></path>': [ '<path d="M2 13h4l2-5 3 9 3-11 2 7h6"/>', '<path d="M7 4v16M17 4v16M7 12h10"/>' ]
+};
+
 function dsIcons() {
  const d = dsAkt();
- document.querySelectorAll("nav.grp button[data-grp] svg.grp-ico, .fnav-gb[data-fgrp] svg").forEach(svg => {
-  const b = svg.closest("[data-grp],[data-fgrp]"), g = b.dataset.grp || b.dataset.fgrp;
-  if (!svg.dataset.dsOrig) svg.dataset.dsOrig = svg.innerHTML;
-  const neu = DS_ICO[d] && DS_ICO[d][g] || svg.dataset.dsOrig;
+ document.querySelectorAll('svg[viewBox="0 0 24 24"]').forEach(svg => {
+  if (svg.dataset.dsD === d) return;
+  if (svg.dataset.dsOrig == null) svg.dataset.dsOrig = svg.innerHTML.replace(/\s+/g, " ");
+  const b = svg.closest("[data-grp],[data-fgrp]"), g = b && (b.dataset.grp || b.dataset.fgrp), e = DS_IKON[svg.dataset.dsOrig];
+  const neu = d === "glas" ? svg.dataset.dsOrig : g && DS_ICO[d] && DS_ICO[d][g] || e && e[d === "alpen" ? 0 : 1] || svg.dataset.dsOrig;
   if (svg.innerHTML !== neu) svg.innerHTML = neu;
+  svg.dataset.dsD = d;
  });
+}
+
+function dsKopfWerte() {
+ const r = document.documentElement, n = new Date, h = n.getHours() + n.getMinutes() / 60;
+ r.style.setProperty("--ds-sonne", String(Math.max(0, Math.min(1, (h - 6) / 14)).toFixed(3)));
+ const tag = Math.round((n - new Date(n.getFullYear(), 0, 0)) / 864e5);
+ r.style.setProperty("--ds-nr", JSON.stringify((window.__gzLang === "en" ? "No. " : "Nr. ") + tag + " · " + n.getFullYear()));
 }
 
 function dsAnwenden() {
@@ -48150,6 +48337,9 @@ function dsAnwenden() {
  }
  document.querySelectorAll("[data-design-choice]").forEach(o => o.setAttribute("aria-checked", String(o.dataset.designChoice === d)));
  dsIcons();
+ if (typeof renderHomeB === "function" && typeof g1AllDays !== "undefined" && g1AllDays) try {
+  renderHomeB(g1AllDays);
+ } catch (e) {}
 }
 
 function dsSetz(d) {
@@ -48166,10 +48356,19 @@ function dsSetz(d) {
   const pop = document.getElementById("theme-pop");
   if (pop) pop.classList.remove("open");
  }));
- const fl = document.getElementById("sidenav-flach");
- if (fl) new MutationObserver(dsIcons).observe(fl, {
-  childList: true
+ let dsRaf = 0;
+ new MutationObserver(() => {
+  if (dsRaf || dsAkt() === "glas") return;
+  dsRaf = requestAnimationFrame(() => {
+   dsRaf = 0;
+   dsIcons();
+  });
+ }).observe(document.body, {
+  childList: true,
+  subtree: true
  });
+ dsKopfWerte();
+ setInterval(dsKopfWerte, 5 * 60 * 1e3);
  setInterval(() => {
   if (dsAkt() === "alpen") document.documentElement.setAttribute("data-tz", dsTz());
  }, 5 * 60 * 1e3);
@@ -51777,6 +51976,271 @@ html[data-design="alpen"]:root[data-lx="lifeos"] .hb-hero .rsb-play, html[data-d
 html[data-design="samt"]:root[data-lx="lifeos"] .hb-hero .rsb-play, html[data-design="samt"] .rsb-play{ background:transparent !important; color:#E8D5AE !important; border:1px solid #C9A96E !important; border-radius:2px !important; box-shadow:none !important;
   text-transform:uppercase; letter-spacing:.14em; font-size:.74rem !important; }
 @media (max-width:59.99rem){ html[data-design="samt"]:root[data-lx="lifeos"] nav.grp .mob-fab{ font:400 1.6rem/1 "Cormorant Garamond",Georgia,serif !important; } }
+</style>
+<style id="teil332">/* Teil 332 (Alex, 20.12.2026): "symbole usw hast du nicht mitgeändert?" - Symbole, Heute-Kopf, Kacheln je Design */
+/* Symbole: Strichstärke je Design */
+html[data-design="alpen"] svg[data-ds-d]{ stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+html[data-design="samt"] svg[data-ds-d]{ stroke-width:1.25; }
+/* ---- Alpenglühen: Heute-Kopf mit Tagesbogen, Sonne nach Uhrzeit, Bergkamm ---- */
+html[data-design="alpen"] #s-home .hb-kopf{ position:relative; padding-top:74px; }
+html[data-design="alpen"] #s-home .hb-kopf::before{ content:""; position:absolute; left:0; right:0; top:0; height:70px; pointer-events:none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 70' preserveAspectRatio='none'%3E%3Cpath d='M0 70V52l30-10 22 8 34-22 20 14 26-18 30 20 24-10 30 16 40-26 24 18 30-12 26 14 34-20 30 22V70Z' fill='%23fff' fill-opacity='.07'/%3E%3Cpath d='M0 52l30-10 22 8 34-22 20 14 26-18 30 20 24-10 30 16 40-26 24 18 30-12 26 14 34-20 30 22' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='1.4'/%3E%3C/svg%3E") bottom/100% 60% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 70' preserveAspectRatio='none'%3E%3Cpath d='M8 66 Q200 -54 392 66' fill='none' stroke='%23fff' stroke-opacity='.28' stroke-width='1.2' stroke-dasharray='3 5'/%3E%3C/svg%3E") top/100% 100% no-repeat; }
+html[data-design="alpen"] #s-home .hb-kopf::after{ content:""; position:absolute; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; pointer-events:none;
+  left:calc(2% + var(--ds-sonne,.5) * 96%); top:calc(66px - 4 * var(--ds-sonne,.5) * (1 - var(--ds-sonne,.5)) * 60px);
+  background:radial-gradient(circle,#fff 0 30%,var(--accent-2) 45%,var(--accent-hi) 70%); box-shadow:0 0 22px 6px var(--accent-glow); }
+html[data-design="alpen"][data-tz="nacht"] #s-home .hb-kopf::after{ background:radial-gradient(circle at 35% 40%,#E2E6FF 0 55%,transparent 56%); box-shadow:0 0 18px 2px rgba(179,190,255,.35); }
+html[data-design="alpen"] #s-home .hb-gruss{ color:var(--accent-2) !important; }
+/* Kacheln: kleiner Grat am Fuss, Eyebrow in Akzent */
+html[data-design="alpen"] .rsb-tile{ background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V22l20-6 14 5 22-12 14 8 18-10 22 12 16-6 20 9 26-14 28 16V30Z' fill='%23fff' fill-opacity='.035'/%3E%3C/svg%3E"),
+  linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01) 45%) !important;
+  background-repeat:no-repeat !important; background-position:bottom,0 0 !important; background-size:100% 34px,100% 100% !important; }
+html[data-design="alpen"] .rsb-tile > .rsb-mini, html[data-design="alpen"] .hub-k .rsb-mini{ color:var(--accent-2) !important; letter-spacing:.08em; }
+/* ---- Samt & Gold: Zeitungskopf, römische Nummern, Haarlinien ---- */
+html[data-design="samt"] #s-home .hb-kopf{ position:relative; padding-top:46px; border-bottom:1px solid rgba(201,169,110,.28); padding-bottom:12px; }
+html[data-design="samt"] #s-home .hb-kopf::before{ content:"Life OS  ·  " var(--ds-nr,""); position:absolute; left:0; right:0; top:0; padding:0 0 9px;
+  font:600 .72rem/1 Inter,system-ui,sans-serif; letter-spacing:.32em; text-transform:uppercase; color:#C9A96E; text-align:center;
+  border-bottom:3px double rgba(201,169,110,.55); white-space:pre; }
+html[data-design="samt"] #s-home .hb-gruss{ font-family:"Cormorant Garamond",Georgia,serif !important; font-style:italic; font-size:1.05rem !important; color:#B9AEA6 !important; }
+html[data-design="samt"] #s-home .hb-titel{ font-size:2.4rem !important; font-weight:500 !important; text-transform:none !important; }
+html[data-design="samt"] #s-home .rsb-grid{ counter-reset:dsk; }
+html[data-design="samt"] #s-home .rsb-grid > .rsb-tile{ counter-increment:dsk; }
+html[data-design="samt"] #s-home .rsb-grid > .rsb-tile > .rsb-mini::before{ content:counter(dsk,upper-roman) ".\00a0\00a0"; color:#C9A96E; font-family:"Cormorant Garamond",Georgia,serif; font-weight:600; letter-spacing:.05em; }
+html[data-design="samt"] .rsb-tile > .rsb-mini, html[data-design="samt"] .hub-k .rsb-mini, html[data-design="samt"] .rsb-mini{ letter-spacing:.2em !important; text-transform:uppercase; font-size:.66rem !important; color:#C9A96E !important; }
+html[data-design="samt"] .hh-ci-ic a{ border-radius:50% !important; box-shadow:inset 0 0 0 1px rgba(201,169,110,.35) !important; background:transparent !important; }
+html[data-design="samt"] .hh-ci-ic a.da{ box-shadow:inset 0 0 0 1px #C9A96E !important; color:#E8D5AE !important; }
+</style>
+<style id="teil333">/* Teil 333 (Alex, 20.12.2026): "So wie du es mir oben erstellt hast" - eigener Aufbau der Heute-Seite je Design (Gerüst .dsh) */
+.hb.dsh-an > :not(.dsh){ display:none !important; }
+.hb.dsh-an{ display:block !important; }
+.dsh{ display:flex; flex-direction:column; gap:14px; min-width:0; }
+.dsh .rsb-tile, .dsh .rsb-hero{ margin:0 !important; min-width:0; width:auto !important; max-width:none !important; }
+.dsh-eye{ display:block; font:600 .68rem/1.2 Inter,system-ui,sans-serif; letter-spacing:.2em; text-transform:uppercase; }
+.dsh-h{ margin:4px 0 0; }
+.dsh-kopf, .dsh-titel{ display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; }
+.dsh-ci .hb-ci{ margin:0 !important; }
+.dsh-rest{ display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+@media (min-width:1024px){ .dsh-rest{ grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; } .dsh-rest > .hb-mini3{ grid-column:1 / -1; } }
+/* ================= Alpenglühen ================= */
+.dsh-alpen .dsh-eye{ color:var(--accent-hi); }
+.dsh-alpen .dsh-h{ font:600 1.65rem/1.15 Sora,Inter,sans-serif; letter-spacing:-.02em; color:#fff; }
+.dsh-bogen{ position:relative; height:150px; margin:0 -4px; }
+.dsh-bg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.dsh-bg .dsh-grat2{ fill:rgba(0,0,0,.22); } .dsh-bg .dsh-grat{ fill:rgba(0,0,0,.32); stroke:color-mix(in srgb,var(--fels-licht) 60%,transparent); stroke-width:.35; vector-effect:non-scaling-stroke; }
+.dsh-bg .dsh-arc{ fill:none; stroke:var(--accent-2); stroke-opacity:.55; stroke-width:1.2; stroke-dasharray:3 5; vector-effect:non-scaling-stroke; }
+.dsh-mk, .dsh-sonne{ position:absolute; transform:translate(-50%,-50%); pointer-events:none; }
+.dsh-mk i{ display:block; width:8px; height:8px; border-radius:50%; background:#fff; opacity:.55; }
+.dsh-mk.vg i{ opacity:1; box-shadow:0 0 8px #fff; }
+.dsh-mk em, .dsh-sonne em{ position:absolute; left:50%; bottom:12px; transform:translateX(-50%); white-space:nowrap; font:500 .66rem/1 Inter,sans-serif; font-style:normal; color:rgba(255,255,255,.78); }
+.dsh-mk.unten em{ bottom:auto; top:12px; }
+.dsh-sonne i{ display:block; width:20px; height:20px; border-radius:50%; background:radial-gradient(circle,#fff 0 25%,var(--accent-2) 45%,var(--accent-hi) 72%); box-shadow:0 0 24px 8px var(--accent-glow); }
+.dsh-sonne em{ font-weight:700; color:var(--accent-2); bottom:16px; }
+html[data-tz="nacht"] .dsh-sonne i{ background:radial-gradient(circle at 38% 40%,#E2E6FF 0 55%,transparent 56%); }
+@media (max-width:640px){ .dsh-mk em{ display:none; } .dsh-bogen{ height:110px; } }
+.dsh-cols{ display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+.dsh-cols > div{ display:flex; flex-direction:column; gap:14px; min-width:0; }
+.dsh-alpen .hb-hero{ border-radius:26px !important; }
+.dsh-alpen .hb-mini3{ display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:10px !important; }
+.dsh-alpen .hb-mini3 > .rsb-tile{ border-radius:22px !important; }
+.dsh-alpen .hb-gew .hb-chips{ display:flex !important; flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; gap:8px !important; }
+.dsh-alpen .hb-gew .hb-chips > *{ flex:none; }
+.dsh-ziel{ display:flex !important; flex-direction:column; gap:2px; text-decoration:none; color:inherit; }
+.dsh-ziel b{ font:600 1.4rem/1.15 Sora,Inter,sans-serif; color:var(--ink); }
+.dsh-ziel em{ font-style:normal; font-size:.78rem; color:var(--ink-soft); }
+.dsh-woche{ display:block !important; }
+.dsh-wk{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+.dsh-link{ font-size:.75rem; color:var(--accent-hi); text-decoration:none; white-space:nowrap; }
+.dsh-wg{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
+.dsh-wt{ display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; }
+.dsh-wt small{ font-size:.66rem; color:var(--ink-faint); }
+.dsh-wt i{ display:block; width:26px; height:30px; transform-origin:bottom; transform:scaleY(var(--h)); opacity:var(--o); background:linear-gradient(180deg,var(--accent-2),var(--accent-hi)); clip-path:polygon(50% 0,100% 100%,0 100%); }
+.dsh-wt b{ font:700 .9rem/1 Sora,Inter,sans-serif; } .dsh-wt em{ font-style:normal; font-size:.6rem; color:var(--ink-faint); white-space:nowrap; }
+.dsh-wt.heute small{ color:var(--accent-hi); font-weight:700; } .dsh-wt.zuk{ opacity:.4; }
+@media (min-width:1024px){
+  .dsh-alpen .dsh-h{ font-size:2rem; }
+  .dsh-alpen .dsh-bogen{ height:170px; margin-top:-30px; }
+  .dsh-alpen .dsh-cols{ grid-template-columns:minmax(0,1.15fr) minmax(0,1.1fr) minmax(0,1fr); align-items:start; }
+  .dsh-alpen .hb-hero{ flex-direction:column !important; align-items:stretch !important; }
+}
+/* ================= Samt & Gold ================= */
+.dsh-samt{ gap:0; }
+.dsh-samt .dsh-eye{ color:#C9A96E; font-size:.62rem; letter-spacing:.3em; margin-bottom:8px; }
+.dsh-mast{ display:flex; justify-content:space-between; gap:10px; padding:0 0 8px; border-bottom:3px double rgba(201,169,110,.55);
+  font:600 .66rem/1 Inter,sans-serif; letter-spacing:.3em; text-transform:uppercase; color:#C9A96E; }
+.dsh-mast span:first-child{ font:italic 600 1.25rem/1 "Cormorant Garamond",Georgia,serif; letter-spacing:0; text-transform:none; color:#E8D5AE; }
+.dsh-titel{ padding:16px 0 14px; border-bottom:1px solid rgba(201,169,110,.3); }
+.dsh-samt .dsh-h{ font:500 2.3rem/1.05 "Cormorant Garamond",Georgia,serif; color:#F2EEE8; }
+.dsh-gr{ display:block; margin-top:4px; font:italic 500 1.05rem/1.2 "Cormorant Garamond",Georgia,serif; color:#B9AEA6; }
+.dsh-sp{ display:grid; grid-template-columns:minmax(0,1fr); }
+.dsh-sp > div{ padding:16px 0; border-bottom:1px solid rgba(201,169,110,.22); min-width:0; display:flex; flex-direction:column; gap:12px; }
+html[data-design] #home-b .dsh-samt .rsb-tile, html[data-design] #home-b .dsh-samt .rsb-hero{ background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; padding:0 !important; }
+.dsh-samt .rsb-tile::after, .dsh-samt .hb-hero::before, .dsh-samt .hb-hero::after, .dsh-samt .rsb-orb{ display:none !important; }
+.dsh-samt .hb-hero{ flex-direction:column !important; align-items:flex-start !important; gap:10px !important; }
+.dsh-samt .hb-hero .rsb-hero-t{ font-size:2rem !important; line-height:1.05 !important; }
+.dsh-samt .hb-hero .hb-txt{ font-family:"Cormorant Garamond",Georgia,serif; font-size:1.15rem; line-height:1.4; color:#D8CCC0; }
+.dsh-samt .hb-prog{ border:1px solid rgba(142,34,54,.7) !important; background:rgba(109,26,42,.18) !important; padding:12px 14px !important; }
+.dsh-samt .hb-prog .rsb-mini{ color:#D46A7E !important; }
+.dsh-zl{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:10px; align-items:baseline; padding:10px 0; border-bottom:1px solid rgba(201,169,110,.16); text-decoration:none; color:inherit; }
+.dsh-zl small{ font:500 .72rem/1 "Cormorant Garamond",Georgia,serif; color:#C9A96E; }
+.dsh-zl span{ font:500 1.15rem/1.2 "Cormorant Garamond",Georgia,serif; color:#F2EEE8; }
+.dsh-zl b{ font:500 1.35rem/1 "Cormorant Garamond",Georgia,serif; color:#E8D5AE; }
+.dsh-zl em{ grid-column:2 / -1; font-style:normal; font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; color:#857A74; }
+.dsh-samt .hb-gew .hb-chips{ display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:0 !important; }
+html[data-design] #home-b .dsh-samt .hb-gew .hb-chips > *{ border:0 !important; border-bottom:1px dotted rgba(201,169,110,.3) !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important;
+  justify-content:flex-start !important; padding:7px 0 !important; font:500 1.02rem/1.2 "Cormorant Garamond",Georgia,serif !important; font-style:normal !important; }
+.dsh-wort{ margin:0; padding:4px 0 0; }
+.dsh-wort span{ display:block; font:italic 500 1.9rem/1.05 "Cormorant Garamond",Georgia,serif; color:#E8D5AE; }
+.dsh-wort small{ display:block; margin-top:6px; font-size:.66rem; letter-spacing:.24em; text-transform:uppercase; color:#857A74; }
+.dsh-samt .hb-ins-tile{ font-style:italic; }
+.dsh-kal{ padding:16px 0; border-bottom:3px double rgba(201,169,110,.45); }
+.dsh-kg{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; }
+.dsh-kt{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 0; }
+.dsh-kt + .dsh-kt{ border-left:1px solid rgba(201,169,110,.16); }
+.dsh-kt small{ font-size:.62rem; letter-spacing:.2em; text-transform:uppercase; color:#857A74; }
+.dsh-kt b{ font:500 1.45rem/1 "Cormorant Garamond",Georgia,serif; color:#F2EEE8; }
+.dsh-kt em{ font-style:normal; font-size:.62rem; color:#857A74; min-height:.8em; }
+.dsh-kt i{ width:7px; height:7px; border-radius:50%; border:1px solid #C9A96E; }
+.dsh-kt i.da{ background:#C9A96E; }
+.dsh-kt.heute small{ color:#C9A96E; } .dsh-kt.heute b{ font-style:italic; color:#E8D5AE; } .dsh-kt.zuk{ opacity:.35; }
+.dsh-samt .dsh-rest{ padding-top:16px; }
+.dsh-samt .dsh-rest > *{ border-top:1px solid rgba(201,169,110,.22) !important; padding-top:14px !important; }
+@media (min-width:1024px){
+  .dsh-samt .dsh-h{ font-size:3.1rem; }
+  .dsh-sp{ grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.9fr); column-gap:0; }
+  .dsh-sp > div{ padding:18px 24px; border-bottom:0; }
+  .dsh-sp > div:first-child{ padding-left:0; }
+  .dsh-sp > div + div{ border-left:1px solid rgba(201,169,110,.22); }
+  .dsh-samt .hb-hero .rsb-hero-t{ font-size:2.6rem !important; }
+  .dsh-sp{ border-bottom:1px solid rgba(201,169,110,.3); }
+}
+/* Samt & Gold PC: Inhaltsverzeichnis statt Symbolleiste */
+@media (min-width:60rem){
+  html[data-design="samt"]:root[data-lx="lifeos"][data-navklein][data-nav="links"] .fnav-voll{ display:block !important; }
+  html[data-design="samt"]:root[data-lx="lifeos"][data-navklein][data-nav="links"] .fnav-rail{ display:none !important; }
+  html[data-design="samt"]:root[data-lx="lifeos"][data-navklein][data-nav="links"] .sidenav{ width:13.5rem !important; left:0 !important; top:0 !important; bottom:0 !important; transform:none !important;
+    max-height:none !important; border-radius:0 !important; border:0 !important; border-right:1px solid rgba(201,169,110,.25) !important; padding:1.4rem 1rem !important; overflow:auto !important;
+    background:linear-gradient(180deg,rgba(109,26,42,.35),transparent 40%),#0E0A0D !important; box-shadow:none !important; }
+  html[data-design="samt"]:root[data-lx="lifeos"][data-navklein][data-nav="links"] body{ padding-left:16.5rem !important; }
+  html[data-design="samt"] .sidenav .fnav-h{ font:600 .6rem/1 Inter,sans-serif !important; letter-spacing:.3em !important; text-transform:uppercase; color:#C9A96E !important; margin:1.2rem 0 .4rem !important; }
+  html[data-design="samt"] .sidenav .fnav-voll a{ font:500 1.02rem/1.2 "Cormorant Garamond",Georgia,serif !important; color:#B9AEA6 !important; border-radius:0 !important; background:transparent !important;
+    border-bottom:1px solid rgba(201,169,110,.1); padding:.45rem .2rem !important; display:flex !important; justify-content:flex-start !important; text-align:left !important; }
+  html[data-design="samt"] .sidenav .fnav-voll a[aria-current="page"], html[data-design="samt"] .sidenav .fnav-voll a.on, html[data-design="samt"] .sidenav .fnav-voll a[aria-selected="true"]{ color:#E8D5AE !important; font-style:italic; box-shadow:inset 2px 0 0 #C9A96E; }
+  html[data-design="samt"] .sidenav .fnav-voll svg{ display:none !important; }
+}
+/* Jetzt-Karte im Gerüst gestapelt (PC-Raster von Liquid Glass aus) */
+html[data-design] #home-b .dsh .hb-hero{ display:flex !important; flex-direction:column !important; align-items:stretch !important; grid-template-columns:none !important; grid-template-areas:none !important; gap:10px !important; }
+html[data-design] #home-b .dsh .hb-hero > *{ grid-column:auto !important; grid-row:auto !important; width:auto !important; max-width:none !important; border:0 !important; }
+html[data-design] #home-b .dsh .hb-hero .hb-sh{ display:flex !important; flex-direction:row !important; flex-wrap:wrap !important; align-items:center !important; justify-content:flex-start !important; gap:8px !important; text-align:left; }
+html[data-design] #home-b .dsh .hb-hero .hb-sh > :not(button){ flex-basis:100%; }
+html[data-design] #home-b .dsh .hb-hero .hb-fuss{ display:flex !important; flex-wrap:wrap; gap:10px; align-items:center; justify-content:flex-start; }
+html[data-design] #home-b .dsh .hb-mini3{ display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:10px !important; width:auto !important; }
+html[data-design] #home-b .dsh .hb-mini3 > *{ grid-column:auto !important; width:auto !important; min-width:0 !important; }
+html[data-design] #home-b .dsh-rest > *{ grid-column:auto !important; }
+html[data-design] #home-b .dsh-rest > .hb-mini3{ grid-column:1 / -1 !important; }
+html[data-design="samt"] .sidenav .fnav-voll .fnav-txt{ display:inline !important; position:static !important; width:auto !important; height:auto !important; clip:auto !important; }
+html[data-design="samt"] .sidenav .fnav-voll .fnav-ic{ display:none !important; }
+</style>
+<style id="teil334">/* Teil 334 (Alex, 20.12.2026): "Passen umsetzen" - eigener Aufbau der Startseiten Ziele, Körper & Geist, Planer je Design */
+/* ---------- Ziele: gemeinsames Raster (Liquid Glass unverändert) ---------- */
+html[data-design] #zs-b{ display:grid !important; gap:14px; grid-template-columns:minmax(0,1fr); }
+html[data-design] #zs-b .zs-reihe, html[data-design] #zs-b .zs-sp{ display:contents !important; }
+html[data-design] #zs-b > .kb-kopf{ grid-area:kopf; } html[data-design] #zs-b .zs-kz4{ grid-area:kz; }
+html[data-design] #zs-b .zs-sp > .kb-score{ grid-area:schritt; } html[data-design] #zs-b .zs-sp > .rsb-tile:has(.zs-ziele){ grid-area:ziele; }
+html[data-design] #zs-b .zs-sp > .rsb-tile:has(#zs-kal){ grid-area:gew; } html[data-design] #zs-b .zs-reset:not(.zs-pm){ grid-area:reset; } html[data-design] #zs-b .zs-pm{ grid-area:pm; }
+html[data-design] #zs-b > *, html[data-design] #zs-b .zs-sp > *{ margin:0 !important; min-width:0; }
+/* ===== Samt & Gold: Ziele wie im Entwurf "2027 — Bewusst." ===== */
+html[data-design="samt"] #zs-b{ gap:0; grid-template-areas:"kopf" "schritt" "pm" "ziele" "gew" "reset" "kz"; }
+html[data-design="samt"] #zs-b .rsb-tile{ background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; padding:16px 0 !important; border-top:1px solid rgba(201,169,110,.22) !important; }
+html[data-design="samt"] #zs-b .rsb-tile::after{ display:none !important; }
+html[data-design="samt"] #zs-b > .kb-kopf{ border-bottom:1px solid rgba(201,169,110,.45); padding:4px 0 16px; align-items:flex-end; }
+html[data-design="samt"] #zs-b > .kb-kopf .rsb-mini::before{ content:"Rubrik III · "; }
+html[data-design="samt"] #zs-b > .kb-kopf .kb-h{ font:italic 500 3rem/1 "Cormorant Garamond",Georgia,serif !important; color:#F2EEE8; }
+html[data-design="samt"] #zs-b > .kb-kopf .kb-h::before{ content:"2027 — "; font-style:normal; }
+html[data-design="samt"] #zs-b > .kb-kopf .kb-h::after{ content:"."; }
+html[data-design="samt"] #zs-b > .kb-kopf .kb-h em{ display:block; margin-top:10px; font:italic 400 1.05rem/1.35 "Cormorant Garamond",Georgia,serif; color:#B9AEA6; }
+html[data-design="samt"] #zs-b > .kb-kopf .kb-h em::before{ content:"„"; } html[data-design="samt"] #zs-b > .kb-kopf .kb-h em::after{ content:"“"; }
+html[data-design="samt"] #zs-b .zs-schritt{ background:transparent !important; border:0 !important; padding:0 !important; }
+html[data-design="samt"] #zs-b .zs-schritt p{ font:500 1.45rem/1.2 "Cormorant Garamond",Georgia,serif !important; }
+html[data-design="samt"] #zs-b .zs-ring{ display:none !important; }
+html[data-design="samt"] #zs-b .zs-pm{ border:1px solid rgba(142,34,54,.75) !important; background:rgba(109,26,42,.2) !important; padding:14px 16px !important; margin-top:12px !important; }
+html[data-design="samt"] #zs-b .zs-pm .rsb-mini{ color:#D46A7E !important; } html[data-design="samt"] #zs-b .zs-pm .rsb-mini::before{ content:"Randnotiz · "; }
+html[data-design="samt"] #zs-b .zs-ziele{ display:flex !important; flex-direction:column; gap:0 !important; counter-reset:dsz; }
+html[data-design="samt"] #zs-b .zs-ziel{ counter-increment:dsz; display:grid !important; grid-template-columns:auto minmax(0,1fr); column-gap:10px; align-items:baseline;
+  border:0 !important; border-bottom:1px solid rgba(201,169,110,.16) !important; padding:12px 0 !important; min-height:0 !important; text-align:left; }
+html[data-design="samt"] #zs-b .zs-ziel::before{ content:"No. 0" counter(dsz); grid-row:1 / span 2; font:500 .78rem/1 "Cormorant Garamond",Georgia,serif; color:#C9A96E; }
+html[data-design="samt"] #zs-b .zs-ziel .hub-sub{ grid-column:2; order:-1; font:500 1.1rem/1.25 "Cormorant Garamond",Georgia,serif !important; font-style:normal !important; color:#F2EEE8 !important; min-height:0 !important; }
+html[data-design="samt"] #zs-b .zs-ziel .rsb-mini{ grid-column:2; font-size:.6rem !important; letter-spacing:.24em !important; }
+html[data-design="samt"] #zs-b .zs-ziel .hub-wert{ grid-column:2; font:italic 500 .9rem/1 "Cormorant Garamond",Georgia,serif !important; color:#B9AEA6 !important; }
+html[data-design="samt"] #zs-b .zs-ziel .zs-bar{ grid-column:2; height:1px !important; background:rgba(201,169,110,.18) !important; margin-top:8px !important; }
+html[data-design="samt"] #zs-b .zs-ziel .zs-bar i{ background:#C9A96E !important; height:2px !important; margin-top:-.5px; }
+html[data-design="samt"] #zs-b .zs-kz4{ border-top:3px double rgba(201,169,110,.45); }
+html[data-design="samt"] #zs-b .zs-kz4 .rsb-tile{ border-top:0 !important; text-align:center; }
+html[data-design="samt"] #zs-b .zs-kz4 .rsb-tile + .rsb-tile{ border-left:1px solid rgba(201,169,110,.2) !important; }
+html[data-design="samt"] #zs-b .zs-z{ border-radius:50% !important; }
+html[data-design="samt"] #zs-b .zs-z.d{ background:#C9A96E !important; border-color:#C9A96E !important; }
+html[data-design="samt"] #zs-b .zs-reset .kb-cta{ align-self:center; }
+@media (min-width:1024px){
+  html[data-design="samt"] #zs-b{ column-gap:26px; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);
+    grid-template-areas:"kopf kopf kopf" "schritt gew ziele" "pm gew ziele" "reset gew ziele" "kz kz kz"; align-items:start; }
+  html[data-design="samt"] #zs-b .zs-sp > .rsb-tile:has(#zs-kal), html[data-design="samt"] #zs-b .zs-sp > .rsb-tile:has(.zs-ziele){ border-left:1px solid rgba(201,169,110,.2) !important; padding-left:24px !important; margin-left:-13px !important; }
+  html[data-design="samt"] #zs-b > .kb-kopf{ display:flex !important; justify-content:space-between; }
+}
+/* ===== Alpenglühen: Ziele als Gipfel ===== */
+html[data-design="alpen"] #zs-b{ grid-template-areas:"kopf" "kz" "schritt" "ziele" "gew" "pm" "reset"; }
+html[data-design="alpen"] #zs-b > .kb-kopf{ position:relative; padding:20px 18px 58px; border-radius:26px; overflow:hidden;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60V44l40-14 26 10 44-30 24 18 34-24 40 28 30-12 36 20 48-34 30 22 48-18V60Z' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M0 44l40-14 26 10 44-30 24 18 34-24 40 28 30-12 36 20 48-34 30 22 48-18' fill='none' stroke='%23fff' stroke-opacity='.5' stroke-width='1.2'/%3E%3C/svg%3E") bottom/100% 56px no-repeat,
+  linear-gradient(160deg,color-mix(in srgb,var(--himmel-a) 85%,transparent),color-mix(in srgb,var(--himmel-b) 70%,transparent)); }
+html[data-design="alpen"] #zs-b > .kb-kopf .kb-h{ font:600 2.2rem/1.05 Sora,Inter,sans-serif !important; letter-spacing:-.03em; }
+html[data-design="alpen"] #zs-b > .kb-kopf .kb-h em{ display:block; margin-top:8px; font:400 .95rem/1.35 Inter,sans-serif; color:var(--accent-2); font-style:normal; }
+html[data-design="alpen"] #zs-b .zs-ziele{ gap:12px !important; }
+html[data-design="alpen"] #zs-b .zs-ziel{ position:relative; overflow:hidden; border-radius:22px !important; padding-bottom:40px !important; }
+html[data-design="alpen"] #zs-b .zs-ziel::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:30px; pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30 18 16 30 22 52 4 66 18 80 10 100 26V30Z' fill='%23fff' fill-opacity='.06'/%3E%3C/svg%3E") bottom/100% 100% no-repeat; }
+html[data-design="alpen"] #zs-b .zs-ziel .zs-bar{ position:absolute !important; left:14px; right:14px; bottom:12px; height:4px !important; margin:0 !important; background:rgba(255,255,255,.1) !important; }
+html[data-design="alpen"] #zs-b .zs-ziel .zs-bar i{ background:linear-gradient(90deg,var(--accent-hi),var(--accent-2)) !important; box-shadow:0 0 10px var(--accent-glow); }
+html[data-design="alpen"] #zs-b .zs-ziel .hub-wert{ color:var(--accent-2) !important; }
+html[data-design="alpen"] #zs-b .zs-kz4 .rsb-tile{ border-radius:22px 22px 14px 14px !important; }
+html[data-design="alpen"] #zs-b .zs-z{ border-radius:50% !important; }
+html[data-design="alpen"] #zs-b .zs-z.d{ background:var(--accent-hi) !important; border-color:var(--accent-hi) !important; }
+@media (min-width:1024px){
+  html[data-design="alpen"] #zs-b{ grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); align-items:start;
+    grid-template-areas:"kopf kopf" "kz kz" "schritt ziele" "gew ziele" "gew pm" "gew reset"; }
+}
+/* ---------- Körper & Geist ---------- */
+/* Samt: Score als Aufmacher in großen Serifen, Kacheln als Inhaltsverzeichnis */
+html[data-design="samt"] #kstart-b .rsb-tile{ background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; border-top:1px solid rgba(201,169,110,.22) !important; padding:16px 0 !important; }
+html[data-design="samt"] #kstart-b .rsb-tile::after{ display:none !important; }
+html[data-design="samt"] #kstart-b .kb-zahl{ font-family:"Cormorant Garamond",Georgia,serif !important; }
+html[data-design="samt"] #kstart-b .kb-zahl b, html[data-design="samt"] #kstart-b .kb-zahl{ font-weight:500 !important; }
+html[data-design="samt"] #kstart-b .kb-score{ border-top:3px double rgba(201,169,110,.5) !important; }
+html[data-design="samt"] #kstart-b .kb-minis{ gap:0 !important; }
+html[data-design="samt"] #kstart-b .kb-minis > *{ background:transparent !important; border:0 !important; border-radius:0 !important; border-bottom:1px solid rgba(201,169,110,.16) !important; box-shadow:none !important; }
+html[data-design="samt"] #kstart-b .kb-minis b{ font-family:"Cormorant Garamond",Georgia,serif !important; font-weight:500 !important; font-size:1.5em; }
+html[data-design="samt"] #kb-rest{ counter-reset:dsk2; gap:0 !important; }
+html[data-design="samt"] #kb-rest .hub-k{ counter-increment:dsk2; }
+html[data-design="samt"] #kb-rest .hub-k .rsb-mini::before{ content:counter(dsk2,upper-roman) ".\00a0\00a0"; font-family:"Cormorant Garamond",Georgia,serif; }
+html[data-design="samt"] #kb-rest .hub-k .hub-wert{ font:500 1.4rem/1.1 "Cormorant Garamond",Georgia,serif !important; }
+@media (min-width:1024px){ html[data-design="samt"] #kb-rest .hub-k + .hub-k{ border-left:1px solid rgba(201,169,110,.2) !important; padding-left:18px !important; } }
+/* Alpenglühen: Score als Gipfelkarte mit Himmel, Kacheln mit Grat */
+html[data-design="alpen"] #kstart-b .kb-score{ border-radius:30px !important; position:relative; overflow:hidden;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' preserveAspectRatio='none'%3E%3Cpath d='M0 80V58l50-20 30 12 50-40 30 24 40-30 40 34 34-14 40 24 56-40 30 26V80Z' fill='%23fff' fill-opacity='.05'/%3E%3C/svg%3E") bottom/100% 80px no-repeat,
+  linear-gradient(170deg,color-mix(in srgb,var(--himmel-a) 55%,transparent),rgba(14,17,24,.55) 60%) !important; }
+html[data-design="alpen"] #kstart-b .kb-zahl{ font-family:Sora,Inter,sans-serif !important; letter-spacing:-.04em; }
+html[data-design="alpen"] #kstart-b .kb-minis > *{ border-radius:18px !important; }
+html[data-design="alpen"] #kb-rest .hub-k{ border-radius:22px 22px 14px 14px !important; border-top:2px solid color-mix(in srgb,var(--accent-hi) 60%,transparent) !important; }
+/* ---------- Planer-Rahmen ---------- */
+html[data-design="samt"] #s-kalender .card, html[data-design="samt"] #s-aufgaben .card{ border-radius:0 !important; border-left:0 !important; border-right:0 !important; background:transparent !important; box-shadow:none !important; }
+html[data-design="samt"] #s-kalender h2, html[data-design="samt"] #s-aufgaben h2{ font:italic 500 2.6rem/1 "Cormorant Garamond",Georgia,serif !important; border-bottom:3px double rgba(201,169,110,.45); padding-bottom:10px; }
+html[data-design="samt"] #rd-seg{ border-radius:0 !important; background:transparent !important; border:0 !important; border-bottom:1px solid rgba(201,169,110,.25) !important; box-shadow:none !important; }
+html[data-design="samt"] #rd-seg button{ border-radius:0 !important; background:transparent !important; box-shadow:none !important; font:500 1rem/1 "Cormorant Garamond",Georgia,serif !important; }
+html[data-design="samt"] #rd-seg button[aria-selected="true"]{ box-shadow:inset 0 -2px 0 #C9A96E !important; color:#E8D5AE !important; font-style:italic !important; }
+html[data-design="samt"] #rd-seg button svg{ display:none !important; }
+html[data-design="alpen"] #rd-seg{ border-radius:999px !important; }
+html[data-design="alpen"] #rd-seg button{ border-radius:999px !important; }
+html[data-design="alpen"] #rd-seg button[aria-selected="true"]{ background:linear-gradient(135deg,var(--accent-hi),var(--accent-2)) !important; color:#140A08 !important; box-shadow:0 8px 20px -8px var(--accent-glow) !important; }
+html[data-design="alpen"] #s-kalender h2, html[data-design="alpen"] #s-aufgaben h2{ font-family:Sora,Inter,sans-serif !important; letter-spacing:-.02em; }
 </style>
 <style id="teil330">/* Teil 330: Morgen-Prognose (Experiment) */
 .hb-prog{ flex-direction:column !important; align-items:stretch !important; gap:4px !important; }
