@@ -48326,6 +48326,60 @@ function dsKopfWerte() {
  r.style.setProperty("--ds-nr", JSON.stringify((window.__gzLang === "en" ? "No. " : "Nr. ") + tag + " · " + n.getFullYear()));
 }
 
+const DSS_RUB = {
+ "lx-heute": [ "I", "Heute" ],
+ "lx-koerper": [ "II", "Körper" ],
+ "lx-geist": [ "III", "Geist" ],
+ "lx-mehr": [ "IV", "Mehr" ]
+};
+
+function dssRubrik(id) {
+ let g = typeof nav2Grp !== "undefined" && nav2Grp[id] || "";
+ if (g === "lx-unter" && typeof TAB_ZIEL !== "undefined" && TAB_ZIEL[id]) g = nav2Grp[TAB_ZIEL[id]];
+ return DSS_RUB[g] || DSS_RUB["lx-mehr"];
+}
+
+function dssBand() {
+ const n = new Date, m = n.getHours() * 60 + n.getMinutes(), s = Math.max(0, Math.min(1, (m - 360) / 960));
+ return '<svg class="dsh-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + '<path class="dsh-grat2" d="M0 100V70l6-6 5 5 7-11 5 7 6-10 7 8 5-4 6 7 8-12 5 8 6-6 5 6 7-10 6 9 7-5 4 4 5-3V100Z"/>' + '<path class="dsh-grat" d="M0 100V84l8-7 6 6 9-13 5 8 8-10 6 9 7-5 8 9 6-7 7 6 9-12 6 8 5-5 6 4 4-3V100Z"/>' + '<path class="dsh-arc" d="M2 92 Q50 -40 98 92"/></svg>' + '<span class="dsh-sonne" style="left:' + (2 + s * 96).toFixed(1) + "%;top:" + (92 - 4 * s * (1 - s) * 66).toFixed(1) + '%"><i></i></span>';
+}
+
+function dssAlle() {
+ const d = dsAkt(), n = new Date;
+ const nr = Math.round((n - new Date(n.getFullYear(), 0, 0)) / 864e5);
+ const jz = [ "Winter", "Winter", "Frühling", "Frühling", "Frühling", "Sommer", "Sommer", "Sommer", "Herbst", "Herbst", "Herbst", "Winter" ][n.getMonth()];
+ document.querySelectorAll("main section[id]").forEach(sec => {
+  if (sec.id === "s-home" || sec.id === "s-ziele") return;
+  sec.querySelectorAll(":scope > .dss-kopf, :scope > .dss-band").forEach(x => x.remove());
+  const h2 = sec.querySelector(":scope > h2");
+  if (!h2) return;
+  if (!h2.querySelector(".dss-t")) {
+   const t = h2.firstChild;
+   if (t && t.nodeType === 3 && t.textContent.trim()) {
+    const sp = document.createElement("span");
+    sp.className = "dss-t";
+    sp.textContent = t.textContent.trim();
+    h2.replaceChild(sp, t);
+    sp.after(document.createTextNode(" "));
+   }
+  }
+  if (d === "glas") return;
+  const [rn, rub] = dssRubrik(sec.id), k = document.createElement("div");
+  k.className = "dss-kopf";
+  if (d === "samt") {
+   k.innerHTML = '<div class="dss-mast"><span>Life OS</span><span>Nr. ' + nr + " · " + jz + " " + n.getFullYear() + "</span></div>" + '<span class="dss-eye">Rubrik ' + rn + " · " + esc(rub) + "</span>";
+   h2.before(k);
+  } else {
+   k.innerHTML = '<span class="dss-eye">' + esc((DSH_WT[n.getDay()] + " · " + n.getDate() + ". " + DSH_MO[n.getMonth()] + " · " + rub).toUpperCase()) + "</span>";
+   h2.before(k);
+   const b = document.createElement("div");
+   b.className = "dss-band";
+   b.innerHTML = dssBand();
+   h2.after(b);
+  }
+ });
+}
+
 function dsAnwenden() {
  const r = document.documentElement, d = dsAkt();
  if (d === "glas") {
@@ -48339,6 +48393,9 @@ function dsAnwenden() {
  dsIcons();
  if (typeof renderHomeB === "function" && typeof g1AllDays !== "undefined" && g1AllDays) try {
   renderHomeB(g1AllDays);
+ } catch (e) {}
+ try {
+  dssAlle();
  } catch (e) {}
 }
 
@@ -52293,6 +52350,81 @@ html[data-design="alpen"] main section[id]:not(#s-home):not(#s-ziele) .rsb-hero-
 html[data-design="alpen"] main section[id]:not(#s-home) .rsb-mini, html[data-design="alpen"] main section[id]:not(#s-home) .card > h3{ color:var(--accent-2) !important; }
 html[data-design="alpen"] main section[id]:not(#s-home) .hub-go{ border-radius:999px !important; }
 html[data-design="alpen"] main section[id]:not(#s-home) input, html[data-design="alpen"] main section[id]:not(#s-home) textarea, html[data-design="alpen"] main section[id]:not(#s-home) select{ border-radius:16px !important; }
+</style>
+<style id="teil336">/* Teil 336 (Alex, 20.12.2026): "Baue alles wie die Heute um es soll alles homogen sein in den designs"
+   Unterseiten = gleicher Kopf und gleiches Raster wie Heute je Design. */
+.dss-kopf, .dss-band{ display:none; }
+html[data-design] .dss-kopf{ display:block; }
+.dss-eye{ display:block; font:600 .68rem/1.2 Inter,system-ui,sans-serif; letter-spacing:.2em; text-transform:uppercase; }
+/* ===== Samt & Gold: Zeitungskopf wie Heute ===== */
+html[data-design="samt"] .dss-mast{ display:flex; justify-content:space-between; align-items:flex-end; gap:10px; padding:0 0 8px; margin-bottom:14px;
+  border-bottom:3px double rgba(201,169,110,.55); font:600 .66rem/1 Inter,sans-serif; letter-spacing:.3em; text-transform:uppercase; color:#C9A96E; }
+html[data-design="samt"] .dss-mast span:first-child{ font:italic 600 1.25rem/1 "Cormorant Garamond",Georgia,serif; letter-spacing:0; text-transform:none; color:#E8D5AE; }
+html[data-design="samt"] .dss-eye{ color:#C9A96E; font-size:.62rem; letter-spacing:.3em; }
+html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) > h2{ display:flex !important; flex-direction:column; align-items:flex-start; gap:6px;
+  font:500 2.3rem/1.05 "Cormorant Garamond",Georgia,serif !important; font-style:normal !important; color:#F2EEE8 !important;
+  border-bottom:1px solid rgba(201,169,110,.3) !important; padding:6px 0 14px !important; margin:0 0 4px !important; }
+html[data-design="samt"] main section[id] > h2 .dss-t::after{ content:"."; }
+html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) > h2 .h-note{ display:block; font:italic 400 1.05rem/1.3 "Cormorant Garamond",Georgia,serif !important; color:#B9AEA6 !important; }
+/* Bereichsband = Aufmacher | Die Zahlen (wie Heute) */
+html[data-design="samt"] main section[id]:not(#s-home) .rsb-kopf{ border-bottom:1px solid rgba(201,169,110,.22); padding-bottom:10px; }
+html[data-design="samt"] main section[id]:not(#s-home) .rsb-titel{ font:italic 500 2rem/1 "Cormorant Garamond",Georgia,serif !important; text-transform:none !important; letter-spacing:0 !important; color:#E8D5AE !important; }
+html[data-design="samt"] main section[id]:not(#s-home) .rsb-l::before,
+html[data-design="samt"] main section[id]:not(#s-home) .rsb-grid::before{ display:block; font:600 .62rem/1.2 Inter,sans-serif; letter-spacing:.3em; text-transform:uppercase; color:#C9A96E; margin-bottom:2px; }
+html[data-design="samt"] main section[id]:not(#s-home) .rsb-main > .rsb-l::before{ content:"Aufmacher"; }
+html[data-design="samt"] main section[id]:not(#s-home) .rsb-main > .rsb-grid::before{ content:"Die Zahlen"; grid-column:1 / -1; }
+html[data-design="samt"] main section[id]:not(#s-home) .rsb-grid{ counter-reset:dss; gap:0 24px !important; }
+html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .rsb-grid > .rsb-tile{ counter-increment:dss; position:relative; padding:12px 0 12px 46px !important;
+  border:0 !important; border-bottom:1px solid rgba(201,169,110,.16) !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; }
+html[data-design="samt"] main section[id]:not(#s-home) .rsb-grid > .rsb-tile::after{ content:"No. 0" counter(dss); position:absolute; left:0; top:15px;
+  font:500 .74rem/1 "Cormorant Garamond",Georgia,serif; color:#C9A96E; display:block !important; }
+html[data-design="samt"] main section[id]:not(#s-home) .rsb-grid > .rsb-tile b{ font-family:"Cormorant Garamond",Georgia,serif !important; font-weight:500 !important; color:#E8D5AE; font-stretch:normal !important; }
+html[data-design="samt"] main section[id]:not(#s-home) .rsb-tile .rsb-gross{ font-size:2.4rem !important; }
+html[data-design="samt"] main section[id]:not(#s-home) .rsb-hero .rsb-hero-t b{ font:500 2.1rem/1.05 "Cormorant Garamond",Georgia,serif !important; }
+@media (min-width:64rem){
+  html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) > h2{ font-size:3.1rem !important; }
+  html[data-design="samt"] main section[id]:not(#s-home) .rsb-main{ grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) !important; gap:0 !important; }
+  html[data-design="samt"] main section[id]:not(#s-home) .rsb-main > .rsb-l{ padding-right:24px; }
+  html[data-design="samt"] main section[id]:not(#s-home) .rsb-main > .rsb-grid{ padding-left:24px; border-left:1px solid rgba(201,169,110,.22); align-content:start; }
+  html[data-design="samt"] main section[id]:not(#s-home) .rsb-main > .rsb-grid:not(:has(> :nth-child(5))){ grid-template-columns:minmax(0,1fr) !important; }
+  /* Karten nebeneinander: Spaltenlinie wie in der Zeitung */
+  html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .grid > :is(.halb,.third,.side,.hero):not(.full) + :is(.halb,.third,.side):not(.full){
+    border-left:1px solid rgba(201,169,110,.22) !important; padding-left:22px !important; }
+}
+/* ===== Alpenglühen: Datumszeile + Himmelsbogen wie Heute ===== */
+html[data-design="alpen"] .dss-eye{ color:var(--accent-hi); margin-bottom:2px; }
+html[data-design="alpen"] main section[id]:not(#s-home):not(#s-ziele) > h2{ font:600 1.65rem/1.15 Sora,Inter,sans-serif !important; letter-spacing:-.02em !important; color:#fff !important;
+  padding-bottom:0 !important; margin-bottom:0 !important; display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+html[data-design="alpen"] main section[id]:not(#s-home) > h2::after{ display:none !important; }
+html[data-design="alpen"] main section[id]:not(#s-home) > h2 .h-note{ font:500 .84rem/1.3 Inter,sans-serif !important; letter-spacing:0 !important; text-transform:none !important; }
+html[data-design="alpen"] .dss-band{ display:block; position:relative; height:84px; margin:-6px -4px 10px; pointer-events:none; }
+html[data-design="alpen"] .dss-band .dsh-sonne i{ width:16px; height:16px; }
+/* Bereichsband: Gipfel-Kacheln */
+html[data-design="alpen"] main section[id]:not(#s-home) .rsb-titel{ font:600 1.6rem/1.05 Sora,Inter,sans-serif !important; text-transform:none !important; font-stretch:normal !important; }
+html[data-design="alpen"] main section[id]:not(#s-home) .rsb-grid > .rsb-tile{ position:relative; overflow:hidden; border-radius:24px !important;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--himmel-a) 30%,transparent),transparent 70%),var(--tile) !important; }
+html[data-design="alpen"] main section[id]:not(#s-home) .rsb-grid > .rsb-tile::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:22px; pointer-events:none; display:block !important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none'%3E%3Cpath d='M0 22V15l22-8 16 6 24-12 18 10 20-6 22 9 18-5 24 8 20-7 16 5V22Z' fill='%23000' fill-opacity='.22'/%3E%3C/svg%3E") bottom/100% 100% no-repeat; }
+html[data-design="alpen"] main section[id]:not(#s-home) .rsb-grid > .rsb-tile .rsb-mini::before{ content:"▲ "; font-size:.6em; color:var(--accent-2); vertical-align:1px; }
+html[data-design="alpen"] main section[id]:not(#s-home) .rsb-tile b{ font-family:Sora,Inter,sans-serif !important; font-stretch:normal !important; }
+@media (min-width:64rem){
+  html[data-design="alpen"] main section[id]:not(#s-home):not(#s-ziele) > h2{ font-size:2rem !important; }
+  html[data-design="alpen"] .dss-band{ height:100px; margin-top:-8px; }
+}
+@media (max-width:640px){ html[data-design="samt"] .dss-mast{ font-size:.56rem; letter-spacing:.2em; } html[data-design="alpen"] .dss-band{ height:64px; } }
+/* Samt: innere Kacheln ohne Kasten, wie die Zahlen auf Heute */
+html[data-design="samt"] main section[id]:not(#s-home) > h2 .h-note{ border:0 !important; box-shadow:none !important; }
+html[data-design="samt"] main section[id]:not(#s-home) > h2 .h-note::after, html[data-design="samt"] main section[id]:not(#s-home) > h2 .h-note::before{ display:none !important; }
+html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) :is(.lx-k,.hub-k){ background:transparent !important; border:0 !important; border-top:1px solid rgba(201,169,110,.22) !important;
+  border-radius:0 !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) :is(.lx-k,.hub-k) .lx-k-zahl{ font-family:"Cormorant Garamond",Georgia,serif !important; font-weight:500 !important; }
+/* Zwei Abschnitte auf einer Seite (z. B. Woche + Zusammenhänge): Kopf nur einmal, zweiter Titel kleiner */
+main section[id].on:not(.rd-aus) ~ section[id].on:not(.rd-aus) > :is(.dss-kopf,.dss-band){ display:none !important; }
+html[data-design] main section[id].on:not(.rd-aus) ~ section[id].on:not(.rd-aus) > h2{ font-size:1.9rem !important; margin-top:28px !important; }
+@media (max-width:63.99rem){
+  html[data-design="samt"] main section[id]:not(#s-home):not(#s-ziele) .rsb-grid > .rsb-tile{ padding:30px 0 12px 0 !important; }
+  html[data-design="samt"] main section[id]:not(#s-home) .rsb-grid > .rsb-tile::after{ top:10px; }
+}
 </style>
 <style id="teil330">/* Teil 330: Morgen-Prognose (Experiment) */
 .hb-prog{ flex-direction:column !important; align-items:stretch !important; gap:4px !important; }
