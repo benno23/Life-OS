@@ -32244,6 +32244,90 @@ function hbShBinden(el) {
  }));
 }
 
+const PR_START = "2026-12-17";
+
+function prIso(iso, n) {
+ const d = kalDat(iso);
+ d.setDate(d.getDate() + n);
+ return isoLokal(d);
+}
+
+function prPrognose(iso) {
+ const z = typeof uzTag === "function" ? uzTag(iso) : null;
+ const tr = (typeof trainByDay === "function" ? trainByDay() : []).find(t => t.d === iso);
+ const aR = ciRecord(iso, "Abend"), aC = aR ? aR.cellValuesByFieldId || {} : {};
+ const st = num(aC[F.stress10]);
+ const hart = !!(tr && ((tr.kcal || 0) >= 600 || (tr.min || 0) >= 75));
+ const g = [];
+ let s = 0;
+ if (z && z.schritte != null && z.schritte < 6e3) {
+  s--;
+  g.push("wenig Bewegung (" + Math.round(z.schritte).toLocaleString("de-DE") + " Schritte)");
+ }
+ if (hart) {
+  s--;
+  g.push("harte Einheit (" + Math.round(tr.min || 0) + " Min)");
+ }
+ if (st != null && st >= 4) {
+  s--;
+  g.push("Stress " + st + "/10");
+ }
+ if (z && z.schlaf != null && z.schlaf < 70) {
+  s--;
+  g.push("schwache letzte Nacht (Score " + z.schlaf + ")");
+ }
+ if (z && z.schritte != null && z.schritte >= 12e3 && !hart) {
+  s++;
+  g.push("viel Bewegung ohne harte Einheit");
+ }
+ const datenDa = !!(z || tr || aR);
+ return {
+  s: s,
+  g: g,
+  datenDa: datenDa,
+  p: s <= -2 ? "schlechter" : s >= 1 ? "besser" : "wie immer"
+ };
+}
+
+function prIst(iso) {
+ const r = ciRecord(iso, "Morgen");
+ return r ? selName((r.cellValuesByFieldId || {})[F.morgenRel]) || "" : "";
+}
+
+function prBilanz() {
+ const b = {
+  n: 0,
+  treffer: 0,
+  faust: 0
+ }, heute = heuteIso();
+ for (let d = PR_START; d < heute; d = prIso(d, 1)) {
+  const ist = prIst(prIso(d, 1));
+  if (!ist) continue;
+  const pr = prPrognose(d);
+  if (!pr.datenDa) continue;
+  b.n++;
+  if (pr.p === ist) b.treffer++;
+  if (ist === "wie immer") b.faust++;
+ }
+ return b;
+}
+
+function prKachelHtml(h) {
+ if (state.journal == null) return "";
+ const heute = heuteIso(), abend = h >= 17 || h < 5;
+ const morgenDa = ciAusgefuellt(heute, "Morgen");
+ if (!abend && (h >= 12 || morgenDa && !prIst(heute))) return "";
+ const tagD = abend ? h < 5 ? prIso(heute, -1) : heute : prIso(heute, -1);
+ const pr = prPrognose(tagD), ist = abend ? "" : prIst(heute), b = prBilanz();
+ const PFEIL = {
+  schlechter: "▼",
+  "wie immer": "=",
+  besser: "▲"
+ };
+ const bil = b.n ? "Bisher " + b.treffer + "/" + b.n + " getroffen · Faustregel „wie immer“ " + b.faust + "/" + b.n : "Noch keine Bilanz — zählt ab dem ersten Morgen mit „Morgen relativ“.";
+ return '<div class="rsb-tile rsb-breit hb-prog"><span class="rsb-mini">' + (abend ? "Morgen-Prognose" : "Prognose für heute") + " · Experiment</span>" + '<b class="hb-prog-p">' + PFEIL[pr.p] + " eher " + esc(pr.p) + "</b>" + '<span class="hb-prog-g">' + esc(pr.g.length ? pr.g.join(" · ") : "keine Auffälligkeiten heute") + "</span>" + (ist ? '<span class="hb-prog-ist">Du sagst: ' + esc(ist) + (ist === pr.p ? " ✓ getroffen" : " ✗ daneben") + "</span>" : "") + '<span class="hb-prog-b">' + esc(bil) + "</span>" + '<span class="hb-prog-h">Trifft im Rückwärtstest nicht besser als dein Schnitt. Was den Morgen sichtbar bestimmt, ist die Nacht.</span></div>';
+}
+
 function renderHomeB(allDays) {
  g1AllDays = allDays || g1AllDays;
  const el = $("#home-b");
@@ -32351,6 +32435,12 @@ function renderHomeB(allDays) {
    insT.classList.add("rsb-breit");
    gT.appendChild(insT);
   }
+ }
+ if (!vg) try {
+  const gP = el.querySelector(".rsb-grid"), pH = prKachelHtml(h);
+  if (gP && pH) gP.insertAdjacentHTML("beforeend", pH);
+ } catch (e) {
+  console.error("Teil 330 Prognose", e);
  }
  try {
   hbBandPc(el);
@@ -51380,7 +51470,14 @@ details.rc-ziel[open]{background:rgba(255,255,255,.06)}
   document.addEventListener("visibilitychange", function () { if (!document.hidden) alles(true); });
   window.rcNotizbuch = { render: function () { alles(true); }, ziele: ziele, istText: istText };
   alles(true);
-})();</script><style id="teil329">
+})();</script><style id="teil330">/* Teil 330: Morgen-Prognose (Experiment) */
+.hb-prog{ flex-direction:column !important; align-items:stretch !important; gap:4px !important; }
+.hb-prog-p{ font:800 1.25rem/1.1 Archivo,Inter,sans-serif; color:var(--ink); }
+.hb-prog-g,.hb-prog-b{ font-size:.82rem; color:var(--ink-soft); line-height:1.35; }
+.hb-prog-ist{ font-size:.85rem; font-weight:600; color:var(--ink); }
+.hb-prog-h{ font-size:.72rem; color:var(--ink-faint); line-height:1.35; }
+</style>
+<style id="teil329">
 /* Teil 329: Pre-Mortem */
 #zs-b .zs-pm{display:flex;flex-direction:column;gap:6px}
 #zs-b .zs-pm.zs-reset{flex-direction:row!important}
