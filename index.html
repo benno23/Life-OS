@@ -32281,10 +32281,11 @@ function hbKompakt(el) {
  if (!grid) return;
  const rec = [ ...grid.querySelectorAll('a.rsb-tile[href="#s-recovery"]') ].find(a => !a.classList.contains("uz-hrv") && !a.classList.contains("uz-stress"));
  const sch = grid.querySelector('a.rsb-tile[href="#s-schlaf"]'), st = grid.querySelector(".uz-stress");
- if (!rec) return;
+ const na0 = grid.querySelector(".uz-nacht");
+ if (!rec && !na0) return;
  const box = document.createElement("div");
  box.className = "rsb-breit hb-mini3 hb-klein";
- rec.before(box);
+ (rec || na0).before(box);
  [ rec, sch, st ].forEach(x => {
   if (x) {
    x.classList.remove("rsb-breit");
@@ -34424,6 +34425,12 @@ function uzHrvKachel(all) {
  return '<a class="rsb-tile rsb-breit uz-hrv" href="#s-recovery" data-jump="s-kstart"><span class="uz-kopf"><span class="rsb-mini">HRV &amp; Ruhepuls · 14 Nächte</span>' + '<span class="uz-chip" style="--c:' + zust[1] + '">' + zust[0] + "</span></span>" + '<span class="uz-zahl"><b class="uz-ziffer" style="color:' + f + ';font-size:42px">' + Math.round(heute.hrv) + "</b>" + '<span class="uz-einh">ms HRV<em>Ruhepuls <b>' + (rTag ? Math.round(rTag.rhr) : "–") + "</b>" + rZus + (rhrMw ? " · Ø " + Math.round(rhrMw) : "") + "</em></span></span>" + '<span class="uz-chart">' + svg + punkte + '<span class="uz-band">dein Bereich ' + Math.round(lo) + "–" + Math.round(hi) + " ms</span></span>" + '<span class="uz-achse"><span>' + dd(t14[0].d) + "</span><span>Ø 30 Tage " + Math.round(mw) + " ms</span><span>heute</span></span>" + (jung ? '<span class="uz-hgrund"><i style="background:' + jung.c + '"></i><b>' + dd(jung.o.d) + ": " + Math.round(jung.o.hrv) + " ms</b> <span>" + esc(uzHrvGrund(all, jung.o.d, jung.unter)) + "</span>" + (aus.length > 1 ? " <em>+" + (aus.length - 1) + "</em>" : "") + "</span>" : "") + "</a>";
 }
 
+function uzNachtRd() {
+ const z = uzTag(homeTag || heuteIso());
+ if (!z) return "";
+ return (z.readiness != null ? " · Readiness " + Math.round(z.readiness) : "") + (z.chargeA != null ? " · Charge " + Math.round(z.chargeA) : "");
+}
+
 function uzNachtKachel(all, zS) {
  const t14 = all.slice(-14);
  if (t14.filter(o => o.dauer || o.hrv != null).length < 3) return null;
@@ -34490,7 +34497,7 @@ function uzNachtKachel(all, zS) {
  try {
   rHeute = g1Rec(all).sc;
  } catch (e) {}
- const kz = '<span class="uz-n-kz">' + (rHeute != null ? '<span><b style="color:' + rFarbe(rHeute) + '">' + rHeute + "%</b><em>Recovery</em></span>" : "") + (letzt ? '<span><b style="color:#C4B5FD">' + uzHm(letzt.dauer) + "</b><em>Schlaf" + (letzt.tief ? " · Tief " + uzHm(letzt.tief) : "") + (letzt.rem ? " · REM " + uzHm(letzt.rem) : "") + "</em></span>" : "") + (heute ? '<span><b style="color:#B5F05A">' + Math.round(heute.hrv) + "</b><em>ms HRV" + (rTag ? " · Puls " + Math.round(rTag.rhr) : "") + "</em></span>" : "") + "</span>";
+ const kz = '<span class="uz-n-kz">' + (rHeute != null ? '<span><b style="color:' + rFarbe(rHeute) + '">' + rHeute + "%</b><em>Recovery" + uzNachtRd() + "</em></span>" : "") + (letzt ? '<span><b style="color:#C4B5FD">' + uzHm(letzt.dauer) + "</b><em>Schlaf" + (letzt.tief ? " · Tief " + uzHm(letzt.tief) : "") + (letzt.rem ? " · REM " + uzHm(letzt.rem) : "") + "</em></span>" : "") + (heute ? '<span><b style="color:#B5F05A">' + Math.round(heute.hrv) + "</b><em>ms HRV" + (rTag ? " · Puls " + Math.round(rTag.rhr) : "") + "</em></span>" : "") + "</span>";
  let stress = "";
  if (zS) {
   const pk = uzPunkte(zS[0].verlauf).sort((a, b) => a[0] - b[0]);
@@ -34512,7 +34519,7 @@ function uzNachtKopf(all, t14, lo, hi, rFarbe) {
  const zust = heute && lo != null ? heute.hrv < lo ? [ "unter deinem Bereich", "#FFDE00" ] : heute.hrv > hi ? [ "über deinem Bereich", "#16EC06" ] : [ "im Normalbereich", "#16EC06" ] : null;
  return {
   zust: zust,
-  kz: '<span class="uz-n-kz">' + (rH != null ? '<span><b style="color:' + rFarbe(rH) + '">' + rH + "%</b><em>Recovery</em></span>" : "") + (letzt ? '<span><b style="color:#C4B5FD">' + uzHm(letzt.dauer) + "</b><em>Schlaf" + (letzt.tief ? " · Tief " + uzHm(letzt.tief) : "") + (letzt.rem ? " · REM " + uzHm(letzt.rem) : "") + "</em></span>" : "") + (heute ? '<span><b style="color:#B5F05A">' + Math.round(heute.hrv) + "</b><em>ms HRV" + (rTag ? " · Puls " + Math.round(rTag.rhr) : "") + "</em></span>" : "") + "</span>"
+  kz: '<span class="uz-n-kz">' + (rH != null ? '<span><b style="color:' + rFarbe(rH) + '">' + rH + "%</b><em>Recovery" + uzNachtRd() + "</em></span>" : "") + (letzt ? '<span><b style="color:#C4B5FD">' + uzHm(letzt.dauer) + "</b><em>Schlaf" + (letzt.tief ? " · Tief " + uzHm(letzt.tief) : "") + (letzt.rem ? " · REM " + uzHm(letzt.rem) : "") + "</em></span>" : "") + (heute ? '<span><b style="color:#B5F05A">' + Math.round(heute.hrv) + "</b><em>ms HRV" + (rTag ? " · Puls " + Math.round(rTag.rhr) : "") + "</em></span>" : "") + "</span>"
  };
 }
 
@@ -34675,9 +34682,8 @@ function uzHome(el, all) {
    const sA = grid.querySelector('a[href="#s-schlaf"]'), rA = grid.querySelector('a.rsb-tile[href="#s-recovery"]');
    if (sA) sA.remove();
    if (rA) {
-    const em = rA.querySelector(":scope > em");
-    if (em) em.remove();
     rA.insertAdjacentHTML("afterend", nacht);
+    rA.remove();
    }
   }
  }
@@ -53510,6 +53516,19 @@ html[data-design="alpen"] #home-b .dsh-alpen .hb-mini3.hb-mit-nacht > .rsb-tile:
 .hb-wfp-akt.da .ring{ background:var(--accent); }
 .hb-wfp-akt:focus-within{ outline:2px solid var(--accent); outline-offset:2px; }
 .hb-wfp-vorh{ font:italic .74rem "Iowan Old Style",Georgia,serif; color:var(--ink-faint,#857A74); text-align:center; margin-top:8px; }
+</style>
+<style id="teil350c">/* Teil 350c: Erholungskarte allein in der Zeile */
+html[data-design] #home-b .dsh .hb-mini3.hb-mit-nacht, #home-b .hb-mini3.hb-mit-nacht{ grid-template-columns:minmax(0,1fr) !important; }
+@media (min-width:1024px){
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-mini3.hb-mit-nacht{ grid-template-columns:minmax(0,1fr) !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-mini3.hb-mit-nacht > .uz-nacht{ grid-column:1 / -1 !important; }
+  html:not([data-design]) body #home-b .hb-mini3.hb-mit-nacht > .uz-nacht,
+  html[data-design="glas"] body #home-b .hb-mini3.hb-mit-nacht > .uz-nacht{ grid-column:2 / 5 !important; grid-row:1 !important; }
+  html[data-design="samt"] #home-b .dsh .hb-mini3.hb-mit-nacht > .uz-nacht{ grid-column:1 / -1 !important; }
+  .uz-nacht .uz-n-svg{ max-height:230px; }
+}
+.uz-nacht > .uz-n-kz, .uz-nacht > .uz-n-achse, .uz-nacht > .uz-n-leg, .uz-nacht > .uz-n-st, .uz-n-st > .uz-n-band{ width:100%; align-self:stretch; box-sizing:border-box;
+}
 </style>
 <style id="teil341">/* Teil 341: Ziel 2027 hervorgehoben - Wort gross + heutiger Schritt */
 .dsh-ziel2{ gap:8px !important; position:relative; overflow:hidden; border-color:color-mix(in srgb,var(--accent-2) 45%,transparent) !important;
