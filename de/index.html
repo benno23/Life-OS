@@ -32646,8 +32646,12 @@ function dshBogen(all) {
  try {
   prot = dayProtokoll(heute);
  } catch (e) {}
- const mobDa = prot.some(x => x.art === "Mobility");
- prot.filter(x => /^\d{1,2}:\d{2}$/.test(x.zeit) && !(mobDa && x.art === "Training" && /mobil/i.test(x.titel))).forEach(x => {
+ const zMin = z => {
+  const q = String(z).split(":").map(Number);
+  return q[0] * 60 + q[1];
+ };
+ const mobZ = prot.filter(x => x.art === "Mobility" && /^\d{1,2}:\d{2}$/.test(x.zeit)).map(x => zMin(x.zeit));
+ prot.filter(x => /^\d{1,2}:\d{2}$/.test(x.zeit) && !(x.art === "Training" && (/mobil/i.test(x.titel) || mobZ.some(m => Math.abs(m - zMin(x.zeit)) <= 60)))).forEach(x => {
   const p = x.zeit.split(":").map(Number);
   marken.push({
    m: p[0] * 60 + p[1],
@@ -32675,7 +32679,7 @@ function dshBogen(all) {
    r = reihen.length;
    reihen.push(x);
   } else reihen[r] = x;
-  const off = (p.y < 40 ? 1 : -1) * r * 23;
+  const off = r ? (r % 2 ? 1 : -1) * Math.ceil(r / 2) * 23 : 0;
   h += '<span class="dsh-mk dsh-mk-s' + (vg ? " vg" : "") + (mk.termin ? " termin" : "") + '" style="left:' + x.toFixed(1) + "%;top:calc(" + p.y.toFixed(1) + "% + " + off + 'px)" title="' + esc(mk.t) + '" tabindex="0"><i>' + esc(mk.ic || "") + "</i><em>" + esc(mk.t) + "</em></span>";
  });
  h += '<span class="dsh-sonne" style="left:' + j.x.toFixed(1) + "%;top:" + j.y.toFixed(1) + '%"><i></i><em>jetzt</em></span>';
