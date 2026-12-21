@@ -33252,7 +33252,7 @@ function kalTagRaster(K, heute) {
  bl.forEach(b => {
   const x0 = pc(b.a), w = Math.max(1.2, pc(b.b) - x0 - .35), kann = kalKann(b);
   const zust = d === heute && jm >= b.a && jm < b.b ? " jetzt" : d === heute && jm >= b.b ? " vorbei" : "";
-  x += "<" + (kann ? 'button type="button" data-kaledit="' + esc(b.id) + '" aria-label="' + esc(b.titel + " bearbeiten") + '"' : "div") + ' class="kd-hz-b kd-hc' + kalHzFarbe(b) + zust + '" style="left:' + x0.toFixed(3) + "%;--bahn:" + b.bahn + ";--bw:" + w.toFixed(3) + '">' + '<i class="kd-hz-bar"></i><b>' + esc(b.titel) + "</b><span>" + esc(b.von + " – " + b.bis) + "</span></" + (kann ? "button" : "div") + ">";
+  x += "<" + (kann ? 'button type="button" data-kaledit="' + esc(b.id) + '" data-a="' + b.a + '" data-b="' + b.b + '" aria-label="' + esc(b.titel + " bearbeiten") + '"' : "div") + ' class="kd-hz-b kd-hc' + kalHzFarbe(b) + zust + '" style="left:' + x0.toFixed(3) + "%;--bahn:" + b.bahn + ";--bw:" + w.toFixed(3) + '">' + '<i class="kd-hz-bar"></i><b>' + esc(b.titel) + "</b><span>" + esc(b.von + " – " + b.bis) + "</span></" + (kann ? "button" : "div") + ">";
  });
  if (d === heute && jm >= KAL_H0 * 60 && jm <= KAL_H1 * 60) x += '<div class="kd-hz-jetzt" style="left:' + pc(jm).toFixed(3) + '%"><i>' + kfJetzt() + "</i></div>";
  const t = kalDat(d);
@@ -33615,6 +33615,80 @@ async function kalVerschieben(d, id, delta, rueck) {
  renderKalender(g1AllDays);
 }
 
+function kalHzZiehen(hz, d) {
+ if (!hz) return;
+ hz.querySelectorAll(".kd-hz-b[data-kaledit]").forEach(bl => {
+  bl.dataset.zieh = "1";
+  bl.addEventListener("pointerdown", e => {
+   if (e.button || kalBlock.busy) return;
+   const proStd = hz.clientWidth / (KAL_H1 - KAL_H0), SCHRITT = proStd / 4;
+   const x0 = e.clientX, touch = e.pointerType !== "mouse", id = bl.dataset.kaledit, a0 = +bl.dataset.a, b0 = +bl.dataset.b;
+   const zeit = bl.querySelector("span");
+   let aktiv = !touch, bewegt = false, weg = false, dx = 0;
+   const timer = touch ? setTimeout(() => {
+    aktiv = true;
+    bl.classList.add("zieht");
+    if (navigator.vibrate) navigator.vibrate(12);
+   }, 350) : null;
+   const sperre = ev => {
+    if (aktiv) ev.preventDefault();
+   };
+   bl.addEventListener("touchmove", sperre, {
+    passive: false
+   });
+   try {
+    bl.setPointerCapture(e.pointerId);
+   } catch (err) {}
+   const mv = ev => {
+    const roh = ev.clientX - x0;
+    if (!aktiv) {
+     if (Math.abs(roh) > 8 || Math.abs(ev.clientY - e.clientY) > 8) {
+      weg = true;
+      aufraeumen();
+     }
+     return;
+    }
+    if (Math.abs(roh) > 4) {
+     bewegt = true;
+     bl.classList.add("zieht");
+    }
+    dx = Math.round(roh / SCHRITT) * SCHRITT;
+    const dm = Math.round(dx / proStd * 60);
+    const na = Math.max(0, a0 + dm), nb = Math.min(1439, b0 + dm);
+    bl.style.transform = "translateX(" + dx + "px)";
+    if (zeit) zeit.textContent = kalHm(na) + " – " + kalHm(nb);
+   };
+   const aufraeumen = () => {
+    clearTimeout(timer);
+    bl.removeEventListener("pointermove", mv);
+    bl.removeEventListener("pointerup", up);
+    bl.removeEventListener("pointercancel", ab);
+    bl.removeEventListener("touchmove", sperre);
+   };
+   const ab = () => {
+    aufraeumen();
+    bl.style.transform = "";
+    bl.classList.remove("zieht");
+   };
+   const up = () => {
+    aufraeumen();
+    if (weg) return;
+    const dm = Math.round(dx / proStd * 60);
+    if (!bewegt || !dm) {
+     bl.style.transform = "";
+     bl.classList.remove("zieht");
+     kalBearbeiten(d, id);
+     return;
+    }
+    kalVerschieben(d, id, dm);
+   };
+   bl.addEventListener("pointermove", mv);
+   bl.addEventListener("pointerup", up);
+   bl.addEventListener("pointercancel", ab);
+  });
+ });
+}
+
 function kalTagListe(K, d, heute) {
  const bl = kalBloecke(K, d), jetzt = new Date, jm = jetzt.getHours() * 60 + jetzt.getMinutes();
  const min = bl.reduce((a, b) => a + (b.b - b.a), 0), fertig = d < heute ? bl.length : d === heute ? bl.filter(b => jm >= b.b).length : 0;
@@ -33677,10 +33751,12 @@ function renderKalender(allDays) {
  const jw = el.querySelector(".kd-jahr-w");
  if (jw) jw.scrollLeft = jw.scrollWidth;
  const hw = el.querySelector(".kd-hz-w"), hj = el.querySelector(".kd-hz-jetzt");
+ if (hw && mcp) kalHzZiehen(hw.querySelector(".kd-hz"), kalState.sel || heute);
  if (hw && hw.scrollWidth > hw.clientWidth) hw.scrollLeft = hj ? Math.max(0, hj.offsetLeft - hw.clientWidth / 3) : hw.scrollWidth / 9;
  el.onclick = ev => {
   const b = ev.target.closest("button");
   if (!b) return;
+  if (b.dataset.kaledit && b.closest(".kd-tag-hz") && b.dataset.zieh && ev.detail) return;
   if (b.dataset.kaledit && b.closest(".kd-tag-hz")) {
    kalBearbeiten(kalState.sel || heuteIso(), b.dataset.kaledit);
    return;
@@ -52808,6 +52884,9 @@ html[data-design="samt"] #home-b .dsh-samt .hb-gew .hb-g7 .hb-g7-da{ background:
 .kd-hz-b{ position:absolute; top:calc(40px + var(--bahn) * 74px); width:calc(var(--bw) * 1%); display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:0; margin:0; overflow:visible;
   background:none; border:0; color:var(--ink); text-align:left; font:inherit; z-index:1; }
 button.kd-hz-b{ cursor:pointer; }
+button.kd-hz-b[data-zieh]{ cursor:grab; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+.kd-hz-b.zieht{ cursor:grabbing; z-index:6; transition:none; }
+.kd-hz-b.zieht .kd-hz-bar{ outline:2px solid var(--c1); outline-offset:3px; box-shadow:0 10px 26px rgba(0,0,0,.45); }
 .kd-hz-bar{ display:block; width:100%; height:26px; border-radius:9px; margin-bottom:6px; background:linear-gradient(135deg,var(--c1),var(--c2)); box-shadow:0 4px 14px color-mix(in srgb,var(--c2) 35%,transparent); }
 .kd-hz-b b{ font:600 .8rem/1.2 Inter,system-ui,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:max-content; max-width:150px; }
 .kd-hz-b span{ font:500 .66rem Inter,system-ui,sans-serif; color:var(--ink-faint); white-space:nowrap; }
