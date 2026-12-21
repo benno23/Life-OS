@@ -44923,8 +44923,9 @@ function trsTrendDaten() {
   if (alt == null || x.ist > alt) o.s.set(s.d, x.ist);
   const kg = kgVon(x);
   if (kg > 0 && !x.h) o.kgJa = true;
+  const bwX = /deadlift|kreuzheben/i.test(k) ? 0 : bw;
   if (!x.h) {
-   const e1 = (bw + kg) * (1 + x.ist / 30) - bw, ar = o.r.get(s.d);
+   const e1 = (bwX + kg) * (1 + x.ist / 30) - bwX, ar = o.r.get(s.d);
    if (!ar || e1 > ar.e1) o.r.set(s.d, {
     e1: e1,
     ist: x.ist,
@@ -44963,7 +44964,7 @@ function trsTrendDaten() {
    wochen: wochen,
    sessions: tage.length,
    kgJa: kgJa,
-   bw: bw,
+   bw: /deadlift|kreuzheben/i.test(o.n) ? 0 : bw,
    best: bestJ ? bestJ.r : null
   };
  }).sort((a, b) => rang(a.n) - rang(b.n) || b.sessions - a.sessions);
@@ -44973,6 +44974,14 @@ function halbK(x) {
  return Math.round(x * 2) / 2;
 }
 
+const TRS_TREND_BASIS = [ /^(weighted )?pull-?ups?$|klimmz/i, /^(weighted )?dips?$/i, /^push-?ups?$|liegest/i, /^(back |front |goblet )?squats?$|kniebeuge/i, /bulgarian/i, /dragon flag/i, /deadlift|kreuzheben/i ];
+
+function trsTrendBasis(alle) {
+ const r = o => TRS_TREND_BASIS.findIndex(x => x.test(o.n));
+ const b = alle.filter(o => r(o) >= 0).sort((a, c) => r(a) - r(c) || (a.kgJa ? 1 : 0) - (c.kgJa ? 1 : 0));
+ return b.length ? b : alle;
+}
+
 function trsTrendKarte() {
  const el = $("#trs-trend-root");
  if (!el) return;
@@ -44980,7 +44989,7 @@ function trsTrendKarte() {
   el.innerHTML = '<div class="empty">Trainingsjournal wird geladen</div>';
   return;
  }
- const alle = hubSicher(() => trsTrendDaten(), []);
+ const alle = trsTrendBasis(hubSicher(() => trsTrendDaten(), []));
  const m = $("#trs-trend-meta");
  if (m) m.textContent = alle.length ? alle.length + " Übungen · 8 Wochen" : "";
  if (!alle.length) {
@@ -44989,10 +44998,10 @@ function trsTrendKarte() {
  }
  const wahl = alle.find(o => o.n === trsState.trendN) || alle[0];
  const e = wahl.h ? " s" : wahl.kgJa ? " kg" : "", d = wahl.jetzt != null && wahl.vorher != null ? halbK(wahl.jetzt - wahl.vorher) : null;
- const zk = w => w == null ? "–" : wahl.kgJa ? (w >= 0 ? "+" : "−") + String(Math.abs(w)).replace(".", ",") : w;
+ const zk = w => w == null ? "–" : wahl.kgJa ? (wahl.bw ? w >= 0 ? "+" : "−" : "") + String(Math.abs(w)).replace(".", ",") : w;
  const urteil = wahl.jetzt == null ? [ "grau", "zuletzt nicht trainiert" ] : d == null ? [ "grau", "neu — Vergleich ab 5 Wochen" ] : d > 0 ? [ "go", "geht voran" ] : d < 0 ? [ "stop", "rückläufig" ] : [ "warn", "stagniert" ];
  const hoch = Math.max(1, ...wahl.wochen.filter(x => x != null).map(Math.abs));
- el.innerHTML = '<div class="trt-pills">' + alle.map(o => '<button type="button" data-trtrend="' + esc(o.n) + '" class="' + (o === wahl ? "on" : "") + '" aria-pressed="' + (o === wahl) + '">' + esc(o.n) + "</button>").join("") + "</div>" + '<div class="trt-werte"><div><span class="rsb-mini">' + (wahl.kgJa ? "Max. geschätzt · 4 Wo" : "Bester Satz · 4 Wo") + "</span><b>" + (wahl.jetzt == null ? "–" : zk(wahl.jetzt) + e) + "</b></div>" + '<div><span class="rsb-mini">4 Wochen davor</span><b>' + (wahl.vorher == null ? "–" : zk(wahl.vorher) + e) + "</b></div>" + '<div><span class="rsb-mini">Sessions · 8 Wo</span><b>' + wahl.sessions + "</b></div></div>" + '<p class="trt-urteil"><span class="kb-chip kb-' + urteil[0] + '">' + (d != null && d !== 0 ? (d > 0 ? "+" : "−") + String(Math.abs(d)).replace(".", ",") + e + " · " : "") + esc(urteil[1]) + "</span></p>" + '<div class="trt-saeulen" role="img" aria-label="Bester Satz je Woche, 8 Wochen">' + wahl.wochen.map((w, i) => '<div><i style="height:' + (w == null ? 0 : Math.max(6, Math.abs(w) / hoch * 100)).toFixed(0) + '%" class="' + (w == null ? "leer" : "") + '"></i><small>' + (w == null ? "" : wahl.kgJa ? zk(w) : w) + "</small><em>" + (i === 7 ? "jetzt" : "−" + (7 - i)) + "</em></div>").join("") + "</div>" + (wahl.kgJa ? '<p class="sub">Geschätztes Maximum je Woche als Zusatzgewicht (Epley: (' + String(wahl.bw).replace(".", ",") + " kg Körpergewicht + Zusatz) × (1 + Wdh./30) − Körpergewicht)" + (wahl.best ? " · bester Satz 4 Wo: " + wahl.best.ist + " × +" + String(wahl.best.kg).replace(".", ",") + " kg" : "") + "</p>" : '<p class="sub">Bester Einzelsatz je Woche (' + (wahl.h ? "Sekunden" : "Wiederholungen") + ")</p>");
+ el.innerHTML = '<div class="trt-pills">' + alle.map(o => '<button type="button" data-trtrend="' + esc(o.n) + '" class="' + (o === wahl ? "on" : "") + '" aria-pressed="' + (o === wahl) + '">' + esc(o.n) + "</button>").join("") + "</div>" + '<div class="trt-werte"><div><span class="rsb-mini">' + (wahl.kgJa ? "Max. geschätzt · 4 Wo" : "Bester Satz · 4 Wo") + "</span><b>" + (wahl.jetzt == null ? "–" : zk(wahl.jetzt) + e) + "</b></div>" + '<div><span class="rsb-mini">4 Wochen davor</span><b>' + (wahl.vorher == null ? "–" : zk(wahl.vorher) + e) + "</b></div>" + '<div><span class="rsb-mini">Sessions · 8 Wo</span><b>' + wahl.sessions + "</b></div></div>" + '<p class="trt-urteil"><span class="kb-chip kb-' + urteil[0] + '">' + (d != null && d !== 0 ? (d > 0 ? "+" : "−") + String(Math.abs(d)).replace(".", ",") + e + " · " : "") + esc(urteil[1]) + "</span></p>" + '<div class="trt-saeulen" role="img" aria-label="Bester Satz je Woche, 8 Wochen">' + wahl.wochen.map((w, i) => '<div><i style="height:' + (w == null ? 0 : Math.max(6, Math.abs(w) / hoch * 100)).toFixed(0) + '%" class="' + (w == null ? "leer" : "") + '"></i><small>' + (w == null ? "" : wahl.kgJa ? zk(w) : w) + "</small><em>" + (i === 7 ? "jetzt" : "−" + (7 - i)) + "</em></div>").join("") + "</div>" + (wahl.kgJa ? '<p class="sub">' + (wahl.bw ? "Geschätztes Maximum je Woche als Zusatzgewicht (Epley: (" + String(wahl.bw).replace(".", ",") + " kg Körpergewicht + Zusatz) × (1 + Wdh./30) − Körpergewicht)" : "Geschätztes Maximum je Woche (Epley: Gewicht × (1 + Wdh./30))") + (wahl.best ? " · bester Satz 4 Wo: " + wahl.best.ist + " × " + (wahl.bw ? "+" : "") + String(wahl.best.kg).replace(".", ",") + " kg" : "") + "</p>" : '<p class="sub">Bester Einzelsatz je Woche (' + (wahl.h ? "Sekunden" : "Wiederholungen") + ")</p>");
  el.querySelectorAll("[data-trtrend]").forEach(b => b.addEventListener("click", () => {
   trsState.trendN = b.dataset.trtrend;
   trsTrendKarte();
