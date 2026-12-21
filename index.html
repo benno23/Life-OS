@@ -53583,18 +53583,19 @@ html[data-design="samt"] .slb-f, html[data-design="samt"] .slb-kk span{ font-fam
 /* Alex 21.12.: "Erhohlung muss nicht über die zwei Blöcke gehen ... räume auf spare platz" und dann
    "Heute zählt breite vom planer darunter die erholungsgrafik, wochenfokus zwischen heute zählt und gewohnheiten,
    ziel 2027 rechts ins eck hoch gewohnheiten eins runter termine heute neben planer"
-   Alpen PC ab 1200 px, feste Reihen: 1 Heute zaehlt | Wochenfokus | Ziel 2027 · 2 Erholung | Gewohnheiten
-   · 3 Planer-Monat | Termine | Essen · 4 Prognose (volle Breite). Kacheln oben buendig. */
+   Alpen PC ab 1200 px, feste Reihen: 1 Heute zaehlt | Wochenfokus | Ziel 2027
+   Alex danach: "Planer und termine heute in die zweite zeile hoch gewohnheiten nur ein block wie oben ziel 2027"
+   → 2 Planer-Monat | Termine | Gewohnheiten · 3 Erholung | Prognose | Essen. Kacheln oben buendig. */
 @media (min-width:1200px){
   html[data-design="alpen"] #home-b .dsh-alpen .hb-hero{ grid-column:1 / span 10 !important; grid-row:1 !important; }
   html[data-design="alpen"] #home-b .dsh-alpen .hb-wf-k{ grid-column:11 / span 6 !important; grid-row:1 !important; }
   html[data-design="alpen"] #home-b .dsh-alpen .dsh-ziel{ grid-column:17 / span 8 !important; grid-row:1 !important; }
-  html[data-design="alpen"] #home-b .dsh-alpen .hb-mini3{ grid-column:1 / span 10 !important; grid-row:2 !important; }
-  html[data-design="alpen"] #home-b .dsh-alpen .hb-gew{ grid-column:11 / span 14 !important; grid-row:2 !important; }
-  html[data-design="alpen"] #home-b .dsh-alpen .hb-monat{ grid-column:1 / span 10 !important; grid-row:3 !important; }
-  html[data-design="alpen"] #home-b .dsh-alpen .hb-termine{ grid-column:11 / span 6 !important; grid-row:3 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-mini3{ grid-column:1 / span 10 !important; grid-row:3 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-gew{ grid-column:17 / span 8 !important; grid-row:2 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-monat{ grid-column:1 / span 10 !important; grid-row:2 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-termine{ grid-column:11 / span 6 !important; grid-row:2 !important; }
   html[data-design="alpen"] #home-b .dsh-alpen .dsh-cols:has(.hb-mit-nacht) .hb-essen{ grid-column:17 / span 8 !important; grid-row:3 !important; }
-  html[data-design="alpen"] #home-b .dsh-alpen .hb-prog{ grid-column:1 / -1 !important; grid-row:4 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-prog{ grid-column:11 / span 6 !important; grid-row:3 !important; }
   html[data-design="alpen"] #home-b .dsh-alpen :is(.hb-monat,.hb-prog,.hb-essen,.hb-gew){ justify-content:flex-start !important; gap:10px; }
   html[data-design="alpen"] #home-b .dsh-alpen .hb-monat .hb-mon-leg{ margin-top:auto; }
   html[data-design="alpen"] #home-b .dsh-alpen .hb-essen textarea{ flex:0 0 auto !important; min-height:84px; max-height:140px; }
