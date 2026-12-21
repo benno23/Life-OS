@@ -31059,6 +31059,7 @@ function hbGewChip(z) {
    if (!z.fertig && schrittStufe(v) === "gelb") kl = "hb-gelb";
   }
  }
+ if (z.periode && !z.fertig) txt += " · " + z.periode.ist + "/" + z.periode.soll + " " + z.periode.wort;
  const tipp = !z.fertig && z.def.manuell && !homeTag;
  const g7 = (hbGew7 || []).map(t => {
   const x = t.zeilen.find(y => y.def.name === z.def.name);
@@ -31100,6 +31101,22 @@ document.addEventListener("click", ev => {
  const n = sp.dataset.hbgn;
  if (hbGewAuf.has(n)) hbGewAuf.delete(n); else hbGewAuf.add(n);
  sp.classList.toggle("auf", hbGewAuf.has(n));
+}, true);
+
+const HB_GEW_KLAPP = 10;
+
+let hbGewErlAuf = false;
+
+document.addEventListener("click", ev => {
+ const t = ev.target.closest && ev.target.closest("#home-b [data-hbgerl]");
+ if (!t) return;
+ ev.preventDefault();
+ ev.stopPropagation();
+ hbGewErlAuf = !hbGewErlAuf;
+ const k = t.closest(".hb-gew");
+ if (k) k.classList.toggle("erl-auf", hbGewErlAuf);
+ const e = t.querySelector("em");
+ if (e) e.textContent = hbGewErlAuf ? "▴" : "▾";
 }, true);
 
 document.addEventListener("click", ev => {
@@ -32048,6 +32065,156 @@ function hbJetzt(ev, nowMin) {
  return null;
 }
 
+const HBT_FEIERABEND = 22 * 60;
+
+function hbtDauer(m) {
+ m = Math.max(0, Math.round(m));
+ return m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "") : m + " Min";
+}
+
+function hbtLuecken(bl, nowMin, ende) {
+ const g = [];
+ let cur = nowMin;
+ bl.forEach(b => {
+  if (b.a - cur >= 30) g.push({
+   a: cur,
+   b: b.a
+  });
+  cur = Math.max(cur, b.b);
+ });
+ if (ende - cur >= 30) g.push({
+  a: cur,
+  b: ende
+ });
+ return g;
+}
+
+function hbtGlas(bl, nowMin, ende, frei, endeTxt, titel) {
+ const H = 200, span = Math.max(1, ende - nowMin), y = m => Math.round((Math.min(ende, Math.max(nowMin, m)) - nowMin) / span * H);
+ const n = bl[0], laeuft = !!n && n.a <= nowMin;
+ let x = '<div class="rsb-tile hb-termine hbt hbg"><div class="hbt-kopf"><span class="rsb-mini">' + titel + "</span>" + '<span class="hbg-sum">' + (frei > 0 ? "<b>" + esc(hbtDauer(frei)) + "</b> " + esc("frei bis " + endeTxt) : esc("Feierabend")) + "</span></div>";
+ if (n) {
+  const p = laeuft ? (nowMin - n.a) / Math.max(1, n.b - n.a) : Math.max(0, 1 - (n.a - nowMin) / 60);
+  x += '<button type="button" class="hbg-pille kd-hc' + n.f + '" data-hbgo="plan" aria-label="Planer öffnen"><span class="hbg-ring" style="--p:' + Math.round(p * 100) + '%"><i>' + esc(laeuft ? "jetzt" : String(+n.von.slice(0, 2))) + "</i></span>" + '<span class="hbg-pt"><b>' + esc(n.titel) + "</b><small>" + esc(n.von + " – " + n.bis + (n.quelle ? " · " + n.quelle : "")) + "</small></span>" + '<span class="hbg-cd">' + esc(laeuft ? "noch " + hbtDauer(n.b - nowMin) : hbtDauer(n.a - nowMin)) + "</span></button>";
+ }
+ const lab = [];
+ let blk = "";
+ bl.forEach((b, i) => {
+  const t = y(b.a), h = Math.max(8, y(b.b) - t);
+  blk += '<i class="hbg-blk kd-hc' + b.f + (i === 0 ? " hbg-nx" : "") + '" style="top:' + t + "px;height:" + h + 'px"></i>';
+  lab.push({
+   y: t,
+   k: "hbg-l" + (i === 0 ? " hbg-lnx" : ""),
+   h: "<b>" + esc(b.von) + "</b><span>" + esc(b.titel) + "</span>"
+  });
+ });
+ const gaps = hbtLuecken(bl, nowMin, ende), gr = gaps.reduce((m, g) => !m || g.b - g.a > m.b - m.a ? g : m, null);
+ gaps.forEach(g => lab.push(g === gr ? {
+  y: y((g.a + g.b) / 2) - 14,
+  k: "hbg-l hbg-lf hbg-lg",
+  h: "<em>" + esc(hbtDauer(g.b - g.a)) + "</em><span>frei</span>"
+ } : {
+  y: y((g.a + g.b) / 2) - 8,
+  k: "hbg-l hbg-lf",
+  h: "<span>" + esc("frei · " + hbtDauer(g.b - g.a)) + "</span>"
+ }));
+ lab.sort((p, q) => p.y - q.y);
+ let unten = -99;
+ lab.forEach(l => {
+  l.y = Math.max(l.y, unten + 4);
+  unten = l.y + (l.k.includes("hbg-lg") ? 30 : 18);
+ });
+ const hoehe = Math.max(H, unten);
+ x += '<div class="hbg-roehre" style="height:' + hoehe + 'px"><div class="hbg-tb" style="height:' + H + 'px"><i class="hbg-liq"></i>' + [ [ 22, 30 ], [ 10, 48 ], [ 26, 64 ], [ 14, 82 ] ].map(q => '<i class="hbg-bb" style="left:' + q[0] + "px;top:" + q[1] + '%"></i>').join("") + blk + "</div>" + '<div class="hbg-lab">' + lab.map(l => '<div class="' + l.k + '" style="top:' + l.y + 'px">' + l.h + "</div>").join("") + "</div></div>" + '<div class="hbg-fe">' + esc("Feierabend " + endeTxt) + (bl.length ? "" : " · " + esc("heute keine Termine mehr")) + "</div></div>";
+ return x;
+}
+
+function hbtUhrSvg(bl, nowMin, ende) {
+ const c = 70, R = 57, rad = m => m / 60 % 12 / 12 * 2 * Math.PI - Math.PI / 2;
+ const pt = (m, r) => [ (c + r * Math.cos(rad(m))).toFixed(1), (c + r * Math.sin(rad(m))).toFixed(1) ];
+ const bogen = (a, b, r) => {
+  b = Math.min(b, a + 719);
+  const p0 = pt(a, r), p1 = pt(b, r);
+  return "M" + p0.join(" ") + " A" + r + " " + r + " 0 " + (b - a > 360 ? 1 : 0) + " 1 " + p1.join(" ");
+ };
+ let s = '<svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="69" class="hbs-rand"/><circle cx="70" cy="70" r="64" class="hbs-blatt"/>';
+ for (let i = 0; i < 60; i++) {
+  const a = pt(i * 12, 62), b = pt(i * 12, i % 5 ? 60 : 56);
+  s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" class="hbs-st' + (i % 5 ? "" : " hbs-st5") + '"/>';
+ }
+ [ [ "XII", 0 ], [ "III", 180 ], [ "VI", 360 ], [ "IX", 540 ] ].forEach(r => {
+  const p = pt(r[1], 45);
+  s += '<text x="' + p[0] + '" y="' + (+p[1] + 3.5) + '" text-anchor="middle" class="hbs-rz">' + r[0] + "</text>";
+ });
+ if (ende > nowMin) s += '<path d="' + bogen(nowMin, ende, R - 6) + '" class="hbs-frei"/>';
+ bl.forEach((b, i) => {
+  s += '<path d="' + bogen(Math.max(b.a, nowMin), b.b, R - 6) + '" class="hbs-arc kd-hc' + b.f + (i === 0 ? " hbs-arc-nx" : "") + '"/>';
+ });
+ const hz = pt(nowMin, 30), mz = pt(nowMin % 60 * 12, 47);
+ s += '<line x1="70" y1="70" x2="' + mz[0] + '" y2="' + mz[1] + '" class="hbs-mz"/><line x1="70" y1="70" x2="' + hz[0] + '" y2="' + hz[1] + '" class="hbs-hz"/><circle cx="70" cy="70" r="3.5" class="hbs-achse"/></svg>';
+ return s;
+}
+
+function hbtSamt(bl, nowMin, ende, frei, endeTxt) {
+ const d = new Date, WTs = [ "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag" ], ROM = [ "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII" ];
+ const n = bl[0], laeuft = !!n && n.a <= nowMin;
+ let x = '<div class="rsb-tile hb-termine hbt hbs"><div class="hbs-mast"><b>Kalendarium</b><span>' + esc(WTs[d.getDay()] + " · " + d.getDate() + ". " + ROM[d.getMonth()]) + "</span></div>" + '<div class="hbs-kopf"><div class="hbs-uhr"><i class="hbs-krone"></i>' + hbtUhrSvg(bl, nowMin, ende) + "</div>" + '<div class="hbs-muse"><span class="hbs-k">Muße</span><b>' + esc(frei > 0 ? hbtDauer(frei) : "–") + "</b><small>" + esc(frei > 0 ? "frei bis zum Vorhang um " + endeTxt : "Vorhang ist gefallen") + "</small></div></div>";
+ if (!n) return x + '<em class="hbs-leer">' + esc("Keine Termine mehr heute.") + "</em></div>";
+ x += '<button type="button" class="hbs-auf" data-hbgo="plan" aria-label="Planer öffnen"><span class="hbs-k">' + esc(laeuft ? "Jetzt · bis " + n.bis : "Als Nächstes · " + n.von) + "</span><b>" + esc(n.titel) + "</b>" + "<small>" + esc(laeuft ? "läuft seit " + n.von + ", noch " + hbtDauer(n.b - nowMin) : "in " + hbtDauer(n.a - nowMin) + ", bis " + n.bis) + (n.quelle ? " · " + esc(n.quelle) : "") + "</small></button>";
+ let z = "", cur = n.b;
+ bl.slice(1, 5).forEach(b => {
+  if (b.a - cur >= 30) z += '<li class="hbs-fr">' + esc("frei · " + hbtDauer(b.a - cur)) + "</li>";
+  z += '<li><span class="hbs-t">' + esc(b.von) + '</span><span class="hbs-n">' + esc(b.titel) + "</span><i></i><em>" + esc(hbtDauer(b.b - b.a)) + "</em></li>";
+  cur = Math.max(cur, b.b);
+ });
+ if (ende - cur >= 30) z += '<li class="hbs-fr">' + esc("frei · " + hbtDauer(ende - cur)) + "</li>";
+ return x + '<ul class="hbs-liste">' + z + '<li class="hbs-fr hbs-vh">' + esc("Vorhang " + endeTxt) + "</li></ul></div>";
+}
+
+function hbTermineHtml(ev, nowMin, vg) {
+ const titel = vg ? "Termine" : "Termine heute";
+ if (vg) return '<div class="rsb-tile hb-termine"><span class="rsb-mini">' + titel + "</span>" + (ev.length ? ev.slice(0, 5).map(e => '<span class="hb-term"><b>' + esc(e.zeit) + "</b> " + esc(e.titel) + "</span>").join("") : "<em>keine Termine</em>") + "</div>";
+ const bl = (ev || []).map(e => {
+  const a = kalMin(e.zeit), b = e.ende ? Math.max(a + 15, kalMin(e.ende)) : a + 60;
+  return {
+   titel: e.titel || "Termin",
+   a: a,
+   b: b,
+   von: e.zeit,
+   bis: e.ende || uzHm(b).padStart(5, "0"),
+   f: kalHzFarbe(e),
+   quelle: e.planer ? "Planer" : e.extern ? "Kalender" : ""
+  };
+ }).filter(b => b.b > nowMin).sort((x, y) => x.a - y.a);
+ const ende = Math.max(HBT_FEIERABEND, ...bl.map(b => b.b));
+ let belegt = 0, bis = nowMin;
+ bl.forEach(b => {
+  const a = Math.max(b.a, bis), z = Math.min(b.b, ende);
+  if (z > a) {
+   belegt += z - a;
+   bis = z;
+  } else bis = Math.max(bis, b.b);
+ });
+ const frei = Math.max(0, ende - nowMin - belegt);
+ const endeTxt = uzHm(ende % 1440);
+ const dsT = typeof dsAkt === "function" ? dsAkt() : "glas";
+ if (dsT === "samt") return hbtSamt(bl, nowMin, ende, frei, endeTxt);
+ if (dsT !== "alpen") return hbtGlas(bl, nowMin, ende, frei, endeTxt, titel);
+ let x = '<div class="rsb-tile hb-termine hbt"><div class="hbt-kopf"><span class="rsb-mini">' + titel + "</span>" + (frei > 0 ? '<span class="hbt-frei"><b>' + esc(hbtDauer(frei)) + "</b><span>" + esc("frei bis " + endeTxt) + "</span></span>" : '<span class="hbt-frei hbt-fa"><span>' + esc("Feierabend") + "</span></span>") + "</div>";
+ if (!bl.length) return x + '<em class="hbt-leer">' + esc(ev.length ? "Keine Termine mehr heute." : "Heute keine Termine.") + "</em></div>";
+ const n = bl[0], laeuft = n.a <= nowMin;
+ x += '<button type="button" class="hbt-ticket kd-hc' + n.f + '" data-hbgo="plan" aria-label="Planer öffnen">' + '<span class="hbt-t-o"><span class="hbt-t-k">' + esc(laeuft ? "Jetzt" : "Als Nächstes") + (n.quelle ? " · " + esc(n.quelle) : "") + "</span>" + "<b>" + esc(n.titel) + '</b><span class="hbt-t-z">' + esc(laeuft ? n.bis : n.von) + "</span></span>" + '<span class="hbt-t-u"><span>' + esc(laeuft ? "seit " + n.von : "bis " + n.bis + " · " + hbtDauer(n.b - n.a)) + "</span><b>" + esc(laeuft ? "noch " + hbtDauer(n.b - nowMin) : "in " + hbtDauer(n.a - nowMin)) + "</b></span></button>";
+ let z = "", cur = n.b;
+ bl.slice(1, 5).forEach(b => {
+  if (b.a - cur >= 30) z += '<li class="hbt-gap"><span>' + esc("frei · " + hbtDauer(b.a - cur)) + "</span></li>";
+  z += '<li class="hbt-ev kd-hc' + b.f + '"><b>' + esc(b.von) + "</b><span>" + esc(b.titel) + "</span><em>" + esc(hbtDauer(b.b - b.a)) + "</em></li>";
+  cur = Math.max(cur, b.b);
+ });
+ if (ende - cur >= 30) z += '<li class="hbt-gap"><span>' + esc("frei · " + hbtDauer(ende - cur)) + "</span></li>";
+ z += '<li class="hbt-fe"><span>' + esc("Feierabend ab " + endeTxt) + "</span></li>";
+ return x + '<ol class="hbt-strahl">' + z + "</ol></div>";
+}
+
 function hbWfKachel() {
  if (state.wfok == null) return '<div class="rsb-tile hb-wf-k"><span class="rsb-mini">Wochenfokus</span><em>wird geladen</em></div>';
  const rows = wfokWoche(montagVon(heuteIso())).slice(0, WF_MAX);
@@ -32465,11 +32632,6 @@ function renderHomeB(allDays) {
  const morgenDa = state.journal != null && ciAusgefuellt(heute, "Morgen");
  const ev = ((state.cal || {})[heute] || []).filter(e => e.zeit && e.zeit !== "ganztägig");
  const nowMin = vg ? -1 : h * 60 + jetzt.getMinutes();
- const minVon = e => {
-  const p = e.zeit.split(":").map(Number);
-  return p[0] * 60 + p[1];
- };
- const kommend = ev.filter(e => minVon(e) >= nowMin);
  const tag = state.gew != null && state.glog != null && habitDefs().length ? habitTag(heute, allDays || [], letzteTrain || new Set) : null;
  const mo = montagVon(heute), wf = state.wfok != null ? wfokWoche(mo).slice(0, WF_MAX) : null;
  const wfErl = wf ? wf.filter(r => (r.cellValuesByFieldId || {})[WF.erledigt]).length : 0;
@@ -32519,10 +32681,10 @@ function renderHomeB(allDays) {
  }
  const t7 = (tagAll || []).slice(-7);
  const maxD = Math.max(1, ...t7.map(o => o.dauer || 0));
- const zeilen = tag ? tag.zeilen.filter(z => z.faellig || z.fertig) : [];
+ const zeilen = tag ? tag.zeilen.filter(z => z.faellig || z.fertig || z.periode && z.bekannt) : [];
  const nF = zeilen.filter(z => z.fertig).length;
  const insIn = vg ? "" : insTopHtml(g1AllDays);
- let x = '<div class="hb">' + '<div class="hb-kopf"><div><span class="hb-gruss">' + esc(gruss) + '</span><b class="rsb-titel hb-titel">' + esc(WT[jetzt.getDay()]) + " " + jetzt.getDate() + "." + (jetzt.getMonth() + 1) + ".</b></div>" + '<div class="hb-ci"><span class="rsb-mini">Check-ins</span><div class="hh-ci" id="hb-ci"></div></div></div>' + (vg ? '<button type="button" class="hb-zurueck" data-hbtag="' + heuteIso() + '">' + esc("◂ Rückblick · zurück zu heute") + "</button>" : "") + '<div class="hb-links">' + '<div class="rsb-hero hb-hero"><div class="rsb-orb" aria-hidden="true"></div>' + '<div class="rsb-hero-t"><span class="rsb-mini">' + esc(jd.k) + "</span><b" + (jd.t.length > 28 ? ' class="hb-lang"' : "") + ">" + esc(jd.t) + "</b></div>" + '<span class="hb-txt">' + esc(jd.x) + (vg ? "" : hbFaelligHtml()) + "</span>" + (vg ? "" : hbShHtml()) + '<div class="hb-fuss"><button type="button" class="rsb-play hb-play" data-hbgo="' + esc(jd.go) + '" aria-label="' + esc(jd.aria) + '"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>' + esc(jd.aria.replace(/ öffnen$/, "")) + "</span></button></div></div>" + (insIn ? '<a class="rsb-tile hb-ins-tile" href="#s-muster" data-jump="s-muster" aria-label="Alle Insights öffnen"><span class="rsb-mini">Insight</span>' + insIn + "</a>" : "") + "</div>" + '<div class="rsb-grid">' + '<a class="rsb-tile" href="#s-recovery" data-jump="s-kstart"><span class="rsb-mini">Recovery</span><span class="rsb-ring">' + g1Ring(sc, fb) + "<b>" + (sc == null ? "–" : sc + "%") + "</b></span><em>" + (bez ? "HRV " + (bez.hrv == null ? "–" : fmt0(bez.hrv)) + " · Puls " + (bez.rhrN == null ? "–" : fmt0(bez.rhrN)) : "keine Messwerte") + "</em></a>" + '<a class="rsb-tile" href="#s-schlaf" data-jump="s-schlaf"><span class="rsb-mini">Schlaf</span><b class="rsb-gross">' + (bez && bez.dauer != null ? hhmm(bez.dauer) : "–") + "</b>" + '<span class="hb-bars">' + t7.map((o, i) => '<i style="height:' + Math.max(3, Math.round((o.dauer || 0) / maxD * 22)) + "px" + (i === t7.length - 1 ? ";background:var(--sleep-1, #8E7CF0)" : "") + '"></i>').join("") + "</span></a>" + '<a class="rsb-tile rsb-breit hb-gew" href="#s-gewohnheiten" data-jump="s-gewohnheiten"><span class="hb-gew-k"><span class="rsb-mini">' + (vg ? "Gewohnheiten" : "Gewohnheiten heute") + "</span><b>" + (tag ? nF + "/" + zeilen.length : "–") + '</b></span><span class="hb-chips">' + (tag ? hbGewSortiert(zeilen, heute, allDays).map(hbGewChip).join("") : "<span>wird geladen</span>") + "</span></a>" + '<div class="rsb-tile hb-termine"><span class="rsb-mini">' + (vg ? "Termine" : "Termine heute") + "</span>" + (kommend.length ? kommend.slice(0, 4).map(e => '<span class="hb-term"><b>' + esc(e.zeit) + "</b> " + esc(e.titel) + "</span>").join("") : "<em>" + (ev.length ? "keine mehr heute" : "keine Termine") + "</em>") + "</div>" + "</div>" + "</div>";
+ let x = '<div class="hb">' + '<div class="hb-kopf"><div><span class="hb-gruss">' + esc(gruss) + '</span><b class="rsb-titel hb-titel">' + esc(WT[jetzt.getDay()]) + " " + jetzt.getDate() + "." + (jetzt.getMonth() + 1) + ".</b></div>" + '<div class="hb-ci"><span class="rsb-mini">Check-ins</span><div class="hh-ci" id="hb-ci"></div></div></div>' + (vg ? '<button type="button" class="hb-zurueck" data-hbtag="' + heuteIso() + '">' + esc("◂ Rückblick · zurück zu heute") + "</button>" : "") + '<div class="hb-links">' + '<div class="rsb-hero hb-hero"><div class="rsb-orb" aria-hidden="true"></div>' + '<div class="rsb-hero-t"><span class="rsb-mini">' + esc(jd.k) + "</span><b" + (jd.t.length > 28 ? ' class="hb-lang"' : "") + ">" + esc(jd.t) + "</b></div>" + '<span class="hb-txt">' + esc(jd.x) + (vg ? "" : hbFaelligHtml()) + "</span>" + (vg ? "" : hbShHtml()) + '<div class="hb-fuss"><button type="button" class="rsb-play hb-play" data-hbgo="' + esc(jd.go) + '" aria-label="' + esc(jd.aria) + '"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>' + esc(jd.aria.replace(/ öffnen$/, "")) + "</span></button></div></div>" + (insIn ? '<a class="rsb-tile hb-ins-tile" href="#s-muster" data-jump="s-muster" aria-label="Alle Insights öffnen"><span class="rsb-mini">Insight</span>' + insIn + "</a>" : "") + "</div>" + '<div class="rsb-grid">' + '<a class="rsb-tile" href="#s-recovery" data-jump="s-kstart"><span class="rsb-mini">Recovery</span><span class="rsb-ring">' + g1Ring(sc, fb) + "<b>" + (sc == null ? "–" : sc + "%") + "</b></span><em>" + (bez ? "HRV " + (bez.hrv == null ? "–" : fmt0(bez.hrv)) + " · Puls " + (bez.rhrN == null ? "–" : fmt0(bez.rhrN)) : "keine Messwerte") + "</em></a>" + '<a class="rsb-tile" href="#s-schlaf" data-jump="s-schlaf"><span class="rsb-mini">Schlaf</span><b class="rsb-gross">' + (bez && bez.dauer != null ? hhmm(bez.dauer) : "–") + "</b>" + '<span class="hb-bars">' + t7.map((o, i) => '<i style="height:' + Math.max(3, Math.round((o.dauer || 0) / maxD * 22)) + "px" + (i === t7.length - 1 ? ";background:var(--sleep-1, #8E7CF0)" : "") + '"></i>').join("") + "</span></a>" + '<a class="rsb-tile rsb-breit hb-gew' + (zeilen.length >= HB_GEW_KLAPP && nF ? " hb-gew-viel" + (hbGewErlAuf ? " erl-auf" : "") : "") + '" href="#s-gewohnheiten" data-jump="s-gewohnheiten"><span class="hb-gew-k"><span class="rsb-mini">' + (vg ? "Gewohnheiten" : "Gewohnheiten heute") + "</span><b>" + (tag ? nF + "/" + zeilen.length : "–") + '</b></span><span class="hb-chips">' + (tag ? hbGewSortiert(zeilen, heute, allDays).map(hbGewChip).join("") + (zeilen.length >= HB_GEW_KLAPP && nF ? '<span class="hb-gew-erl" role="button" tabindex="0" data-hbgerl="1">' + esc("✓ " + nF + " erledigt") + "<em>" + (hbGewErlAuf ? "▴" : "▾") + "</em></span>" : "") : "<span>wird geladen</span>") + "</span></a>" + hbTermineHtml(ev, nowMin, vg) + "</div>" + "</div>";
  el.innerHTML = x;
  {
   const gT = el.querySelector(".rsb-grid");
@@ -32853,6 +33015,7 @@ function dshHomeBau() {
   s(".dsh-c3", ".uz-hrv");
   s(".dsh-c3", ".hb-monat");
   s(".dsh-c3", ".hb-essen");
+  s(".dsh-c3", ".hb-wf-k");
  } else {
   const o = all.find(x => x.d === heute) || all[all.length - 1] || {};
   let rec = null;
@@ -33398,8 +33561,12 @@ function kalGoogleHaken() {
 function kalDiktatForm(d) {
  const L = kalBlock.dListe;
  let x = '<div class="kd-form">';
- if (!L) x += '<textarea class="kd-d-text" rows="3" placeholder="z. B. 9 bis 11 Deep Work Onboarding, 12:30 Mittagsspaziergang, 17 Uhr Training Beine, 21 Uhr Tag reflektieren"' + (kalBlock.busy ? " disabled" : "") + ">" + esc(kalBlock.dText || "") + "</textarea>" + '<div class="kd-f-go"><button type="button" class="lx-tap kd-f-save" data-kalblock="dschaetzen"' + (kalBlock.busy || !jfSampleDa() ? " disabled" : "") + ">" + (kalBlock.busy ? "Claude plant …" : "✦ In Blöcke aufteilen") + "</button>" + '<button type="button" class="lx-tap" data-kalblock="zu">Abbrechen</button></div>' + (jfSampleDa() ? "" : '<p class="kd-f-hinweis">Claude ist hier nicht verfügbar — „+ Block“ nutzen.</p>'); else x += '<ul class="hb-es-liste">' + L.map((b, i) => "<li><b>" + esc(b.von + "–" + b.bis) + "</b><span>" + esc(b.titel) + "<small>" + esc(b.bereich) + '</small></span><button type="button" class="hb-es-weg" data-kaldweg="' + i + '" aria-label="entfernen">×</button></li>').join("") + "</ul>" + kalGoogleHaken() + '<div class="kd-f-go"><button type="button" class="lx-tap kd-f-save" data-kalblock="dspeichern"' + (kalBlock.busy || !L.length ? " disabled" : "") + ">" + (kalBlock.busy ? "trägt ein …" : (kalBlock.google ? "Alle in Kalender (" : "Alle in Planer (") + L.length + ")") + "</button>" + '<button type="button" class="lx-tap" data-kalblock="dzurueck">Text ändern</button><button type="button" class="lx-tap" data-kalblock="zu">Abbrechen</button></div>';
- return x + (kalBlock.msg ? '<p class="hab-msg ' + kalBlock.art + '">' + kalBlock.msg + "</p>" : "") + '<p class="kd-f-hinweis">' + esc("Für " + kosDatum(d) + (kalBlock.google ? " · landet in deinem Google Kalender." : " · bleibt nur im Planer.")) + "</p></div>";
+ if (!L) x += '<textarea class="kd-d-text" rows="3" placeholder="z. B. 9 bis 11 Deep Work Onboarding, 12:30 Mittagsspaziergang, 17 Uhr Training Beine, 21 Uhr Tag reflektieren"' + (kalBlock.busy ? " disabled" : "") + ">" + esc(kalBlock.dText || "") + "</textarea>" + '<div class="kd-f-go"><button type="button" class="lx-tap kd-f-save" data-kalblock="dschaetzen"' + (kalBlock.busy || !jfSampleDa() ? " disabled" : "") + ">" + (kalBlock.busy ? "Claude plant …" : "✦ In Blöcke aufteilen") + "</button>" + '<button type="button" class="lx-tap" data-kalblock="zu">Abbrechen</button></div>' + (jfSampleDa() ? "" : '<p class="kd-f-hinweis">Claude ist hier nicht verfügbar — „+ Block“ nutzen.</p>'); else {
+  const nG = L.filter(b => b.g).length, alle = nG === L.length;
+  x += '<ul class="hb-es-liste kd-d-liste">' + L.map((b, i) => "<li><b>" + esc(b.von + "–" + b.bis) + "</b><span>" + esc(b.titel) + "<small>" + esc(b.bereich) + "</small></span>" + '<button type="button" class="kd-d-g' + (b.g ? " on" : "") + '" data-kaldg="' + i + '" role="checkbox" aria-checked="' + !!b.g + '" aria-label="' + esc("Auch in Google Kalender: " + b.titel) + '"><i aria-hidden="true">' + (b.g ? "✓" : "") + "</i><span>Google</span></button>" + '<button type="button" class="hb-es-weg" data-kaldweg="' + i + '" aria-label="entfernen">×</button></li>').join("") + "</ul>" + '<button type="button" class="kd-f-google' + (alle ? " on" : nG ? " teil" : "") + '" data-kaldgalle="1" role="checkbox" aria-checked="' + (alle ? "true" : nG ? "mixed" : "false") + '">' + '<i aria-hidden="true">' + (alle ? "✓" : nG ? "–" : "") + "</i><span>" + esc("Alle auch in Google Kalender") + "</span></button>" + '<div class="kd-f-go"><button type="button" class="lx-tap kd-f-save" data-kalblock="dspeichern"' + (kalBlock.busy || !L.length ? " disabled" : "") + ">" + (kalBlock.busy ? "trägt ein …" : "Speichern (" + L.length + (nG ? " · " + nG + " Google" : "") + ")") + "</button>" + '<button type="button" class="lx-tap" data-kalblock="dzurueck">Text ändern</button><button type="button" class="lx-tap" data-kalblock="zu">Abbrechen</button></div>';
+ }
+ const nGh = L ? L.filter(b => b.g).length : 0;
+ return x + (kalBlock.msg ? '<p class="hab-msg ' + kalBlock.art + '">' + kalBlock.msg + "</p>" : "") + '<p class="kd-f-hinweis">' + esc("Für " + kosDatum(d) + (!L ? "" : nGh ? " · alle in den Planer, " + nGh + " davon auch in Google Kalender." : " · bleibt nur im Planer.")) + "</p></div>";
 }
 
 async function kalDiktatSchaetzen(d) {
@@ -33463,7 +33630,7 @@ async function kalDiktatSpeichern(d) {
  const fehl = [];
  let n = 0;
  for (const b of kalBlock.dListe) {
-  if (!kalBlock.google) {
+  if (!b.g) {
    try {
     await plAnlegen(d, b.titel, b.von, b.bis, b.bereich);
     n++;
@@ -33505,7 +33672,7 @@ async function kalDiktatSpeichern(d) {
   dText: ""
  });
  kalBlock.art = fehl.length ? "bad" : "ok";
- kalBlock.msg = (n ? "✓ " + n + (n === 1 ? " Block" : " Blöcke") + (kalBlock.google ? " eingetragen. " : " im Planer. ") : "") + (fehl.length ? fehl.length + " nicht gespeichert — nochmal versuchen." : "");
+ kalBlock.msg = (n ? "✓ " + n + (n === 1 ? " Block" : " Blöcke") + " gespeichert. " : "") + (fehl.length ? fehl.length + " nicht gespeichert — nochmal versuchen." : "");
  renderKalender(g1AllDays);
 }
 
@@ -34014,6 +34181,20 @@ function renderKalender(allDays) {
   }
   if (b.dataset.kaledit) {
    kalBearbeiten(kalState.sel || heuteIso(), b.dataset.kaledit);
+   return;
+  }
+  if (b.dataset.kaldg) {
+   const e = kalBlock.dListe[+b.dataset.kaldg];
+   if (e) e.g = !e.g;
+   renderKalender(g1AllDays);
+   return;
+  }
+  if (b.dataset.kaldgalle) {
+   const an = !kalBlock.dListe.every(e => e.g);
+   kalBlock.dListe.forEach(e => {
+    e.g = an;
+   });
+   renderKalender(g1AllDays);
    return;
   }
   if (b.dataset.kaldweg) {
@@ -51583,6 +51764,12 @@ a.rsb-tile .uz-cs i { max-width: 6px; }
 :root[data-lx="lifeos"] .hb-sh-msg{ font-size:.75rem; margin:.35rem 0 0; }
 :root[data-lx="lifeos"] .hb-sh-msg.bad{ color:var(--stop, #F87171); }
 :root[data-lx="lifeos"] .hb-sh-k > span:last-child{ overflow:visible; }
+@media (min-width:64rem){   /* Teil 349d: Schnellchecks oben rechts im Jetzt-Hero, klein (nur Alpengluehen; Glas-Band und Samt haben eigenen Aufbau) */
+  html[data-design="alpen"] #home-b .hb-hero{ position:relative !important; }
+  html[data-design="alpen"] #home-b .hb-hero > .hb-sh{ position:absolute !important; top:14px; right:16px; z-index:2; flex-direction:row !important; gap:.35rem !important; margin:0 !important; }
+  html[data-design="alpen"] #home-b .hb-hero > .hb-sh .hb-sh-k{ min-height:32px !important; padding:0 .55rem !important; border-radius:10px; font-size:.78rem; flex:0 0 auto; }
+  html[data-design="alpen"] #home-b .hb-hero > .rsb-hero-t{ padding-right:230px; }
+}
 @media (min-width:64rem){ :root[data-lx="lifeos"] #home-b .hb-sh{ flex-direction:column; flex-wrap:nowrap; align-self:center; margin:0; gap:.4rem; }
   :root[data-lx="lifeos"] #home-b .hb-sh-k{ flex:0 0 auto; min-height:38px; } }
 :root[data-lx="lifeos"] .uz-hinweis{ font-size:.72rem; color:#A1A1AA; margin:.35rem 0 0; }
@@ -52960,7 +53147,12 @@ html[data-design] main section[id].on:not(.rd-aus) ~ section[id].on:not(.rd-aus)
   html[data-design="alpen"] #home-b .dsh-alpen .hb-prog{ grid-column:span 10 !important; order:8 !important; }
   html[data-design="alpen"] #home-b .dsh-alpen .hb-ins-tile{ grid-column:span 14 !important; order:9 !important; }
   html[data-design="alpen"] #home-b .dsh-alpen .hb-essen{ grid-column:span 14 !important; order:10 !important; }
-  html[data-design="alpen"] #home-b .dsh-alpen .dsh-cols:is(:has(> div > .hb-ins-tile),:not(:has(> div > .hb-prog))) .hb-essen{ grid-column:span 24 !important; }
+  /* Teil 349 (Alex): Heute gegessen so breit wie HRV (rechte 9 Spalten), darunter Wochenfokus; links Prognose/Insight */
+  html[data-design="alpen"] #home-b .dsh-alpen .dsh-cols{ grid-auto-flow:row dense !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-prog, html[data-design="alpen"] #home-b .dsh-alpen .hb-ins-tile{ grid-column:1 / span 15 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-essen{ grid-column:16 / span 9 !important; order:10 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-wf-k{ grid-column:16 / span 9 !important; order:11 !important; grid-row:auto !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .dsh-cols:not(:has(> div > .hb-prog)):not(:has(> div > .hb-ins-tile)) .hb-wf-k{ grid-column:1 / span 15 !important; }
 }
 </style>
 <style id="teil341">/* Teil 341: Ziel 2027 hervorgehoben - Wort gross + heutiger Schritt */
@@ -52990,6 +53182,13 @@ html[data-design="samt"] .dsh-zh{ border-color:var(--accent,#C9A96E); } html[dat
 #home-b .hb-gew .hb-chips > span.da .hb-gh{ background:var(--accent-2,#7dd3fc); border-color:var(--accent-2,#7dd3fc); color:#0b1220; opacity:1; }
 #home-b .hb-gew .hb-gt{ font-weight:inherit; }
 #home-b .hb-gew [data-hbgh]{ cursor:pointer; }
+/* Teil 349b */
+#home-b .hb-gew .hb-chips > span.hb-gew-erl{ display:none !important; }
+@media (max-width:1023px){
+  #home-b .hb-gew.hb-gew-viel .hb-chips > span.hb-gew-erl{ display:inline-flex !important; gap:8px; align-items:center; cursor:pointer; font-weight:600; color:var(--accent-2); border-style:dashed !important; }
+  #home-b .hb-gew.hb-gew-viel .hb-chips > span.hb-gew-erl em{ font-style:normal; }
+  #home-b .hb-gew.hb-gew-viel:not(.erl-auf) .hb-chips > span.da{ display:none !important; }
+}
 html[data-design="alpen"] #home-b .dsh-alpen .hb-gew .hb-chips{ display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; overflow:visible !important; gap:8px 16px !important; flex-wrap:wrap !important; margin-top:4px; }
 html[data-design="alpen"] #home-b .dsh-alpen .hb-gew .hb-chips > span{ display:flex !important; gap:10px; align-items:center; padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important; font-size:.9rem !important; color:var(--ink) !important; min-width:0; white-space:normal !important; }
 html[data-design="alpen"] #home-b .dsh-alpen .hb-gew .hb-chips > span.da{ color:var(--ink-soft) !important; }
@@ -53087,6 +53286,112 @@ button.kd-hz-b:focus-visible{ outline:none; } button.kd-hz-b:focus-visible b{ te
 .kd-hz-jetzt{ position:absolute; top:16px; bottom:0; width:0; border-left:2px solid var(--kd-jetzt,#FACC15); z-index:3; pointer-events:none; }
 .kd-hz-jetzt i{ position:absolute; top:-16px; left:0; transform:translateX(-50%); font:700 .66rem Inter,system-ui,sans-serif; font-style:normal; padding:2px 8px; border-radius:999px;
   background:var(--kd-jetzt,#FACC15); color:#141414; white-space:nowrap; }
+/* Teil 347: Termine heute - Grundgeruest; Ticket + Zeitstrahl nutzt nur Alpengluehen (Alex 21.12.: "nur für alpenglühen") */
+#home-b .hb-termine.hbt { gap: 10px !important; justify-content: flex-start !important; }
+.hbt-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.hbt-frei { display: inline-flex; align-items: baseline; gap: 5px; font: 500 .72rem Inter, system-ui, sans-serif; color: var(--ink-2, #9aa4b2); }
+.hbt-frei b { font: 800 1.15rem/1 Inter, system-ui, sans-serif; color: #86E3B0; letter-spacing: -.01em; }
+.hbt-fa span { color: #86E3B0; font-weight: 700; }
+.hbt-leer { font-size: .82rem; opacity: .75; }
+.hbt-ticket { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: flex; flex-direction: column; border-radius: 16px;
+  background: linear-gradient(135deg, var(--c1), var(--c2)); color: #141414; box-shadow: 0 6px 18px -8px var(--c2); }
+.hbt-ticket:focus-visible { outline: 2px solid var(--ink, #fff); outline-offset: 2px; }
+.hbt-t-o { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 10px; padding: 12px 14px 10px; }
+.hbt-t-k { grid-column: 1 / -1; font: 800 .6rem Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-bottom: 4px; }
+.hbt-t-o b { font: 800 1.02rem/1.2 Inter, system-ui, sans-serif; overflow-wrap: break-word; hyphens: auto; }
+.hbt-ticket { container-type: inline-size; }
+@container (max-width: 270px) { .hbt-t-o { grid-template-columns: minmax(0, 1fr); } .hbt-t-z { font-size: 1.25rem; margin-top: 2px; } }
+.hbt-t-z { font: 800 1.5rem/1 Inter, system-ui, sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.hbt-t-u { display: flex; justify-content: space-between; gap: 8px; padding: 8px 14px 11px; border-top: 2px dashed rgba(20,20,20,.28); font: 600 .74rem Inter, system-ui, sans-serif; position: relative; }
+.hbt-t-u::before, .hbt-t-u::after { content: ""; position: absolute; top: -8px; width: 14px; height: 14px; border-radius: 50%; background: var(--tile, #161a22); }
+.hbt-t-u::before { left: -7px; } .hbt-t-u::after { right: -7px; }
+.hbt-strahl { list-style: none; margin: 0; padding: 0 0 0 14px; position: relative; display: flex; flex-direction: column; gap: 8px; }
+.hbt-strahl::before { content: ""; position: absolute; left: 4px; top: 4px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--rule-strong, rgba(255,255,255,.16)); }
+.hbt-ev { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: baseline; font-size: .82rem; position: relative; }
+.hbt-ev::before { content: ""; position: absolute; left: -14px; top: .35em; width: 10px; height: 10px; border-radius: 50%; background: var(--c1); box-shadow: 0 0 0 3px var(--tile, #161a22); }
+.hbt-ev b { font: 700 .8rem Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.hbt-ev span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbt-ev em { font-style: normal; font-size: .7rem; opacity: .6; }
+.hbt-gap span, .hbt-fe span { display: inline-block; padding: 3px 9px; border-radius: 999px; font: 700 .7rem Inter, system-ui, sans-serif; background: rgba(134,227,176,.12); color: #86E3B0; }
+.hbt-fe span { background: rgba(134,227,176,.2); }
+/* Alpenglühen: Wegkarte - Frei-Zeit als Hoehenangabe, Ticket als Gipfelschild im Abendlicht, Strahl als Wanderweg */
+html[data-design="alpen"] .hbt-frei b { color: #E27A66; font-family: Sora, Inter, sans-serif; font-weight: 700; }
+html[data-design="alpen"] .hbt-fa span { color: #E27A66; }
+html[data-design="alpen"] .hbt-ticket { background: linear-gradient(120deg, #F6A592 0%, #F8CB8A 100%); color: #3B2A24; border-radius: 14px 14px 14px 4px; box-shadow: 0 8px 20px -10px #E27A66; }
+html[data-design="alpen"] .hbt-t-o { background: linear-gradient(to top right, transparent 70%, rgba(255,255,255,.0) 70%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'%3E%3Cpath d='M0 40 L28 14 L40 24 L62 4 L84 26 L96 18 L120 40Z' fill='%233B2A24' fill-opacity='.10'/%3E%3C/svg%3E") right bottom/120px 40px no-repeat; }
+html[data-design="alpen"] .hbt-t-u { border-top-color: rgba(59,42,36,.3); }
+html[data-design="alpen"] .hbt-strahl::before { width: 0; background: none; border-left: 2px dotted rgba(226,122,102,.55); }
+html[data-design="alpen"] .hbt-ev::before { border-radius: 2px; transform: rotate(45deg); width: 9px; height: 9px; }
+html[data-design="alpen"] .hbt-gap span { background: none; border: 1px dashed rgba(94,158,120,.6); color: #5E9E78; }
+html[data-design="alpen"] .hbt-fe span { background: rgba(246,178,107,.18); color: #EBA155; }
+html[data-design="alpen"] .hbt-fe span::before { content: "☀ "; }
+/* Liquid Glass: Pille (Live-Aktivitaet) + Glasroehre */
+.hbg-sum { font: 500 .74rem Inter, system-ui, sans-serif; color: var(--ink-2, #9aa4b2); }
+.hbg-sum b { font: 800 1.05rem Inter, system-ui, sans-serif; color: #86E3B0; }
+.hbg-pille { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  padding: 8px 12px 8px 8px; border-radius: 999px !important; background: rgba(10,12,20,.72); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 10px 26px -12px var(--c2); }
+.hbg-pille:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+.hbg-ring { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c1) 0 var(--p), rgba(255,255,255,.12) var(--p) 100%); }
+.hbg-ring i { width: 29px; height: 29px; border-radius: 50%; display: grid; place-items: center; background: #0f1320; font: 800 .68rem Inter, system-ui, sans-serif; font-style: normal; color: var(--c1); }
+.hbg-pt { min-width: 0; display: flex; flex-direction: column; }
+.hbg-pt b { font: 700 .92rem Inter, system-ui, sans-serif; color: #F2F5FA; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbg-pt small { font-size: .7rem; color: rgba(235,240,250,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hbg-cd { font: 800 1.05rem Inter, system-ui, sans-serif; color: var(--c1); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hbg-roehre { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; margin-top: 4px; }
+.hbg-tb { position: relative; border-radius: 22px; overflow: hidden; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.26);
+  box-shadow: inset 5px 0 9px -6px rgba(255,255,255,.55), inset -4px 0 8px -4px rgba(0,0,0,.5); }
+.hbg-liq { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(134,227,176,.5), rgba(111,211,245,.4)); }
+.hbg-liq::before { content: ""; position: absolute; left: -20%; right: -20%; top: -5px; height: 10px; border-radius: 50%; background: rgba(200,255,230,.55); }
+.hbg-bb { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.55); }
+.hbg-blk { position: absolute; left: 4px; right: 4px; border-radius: 10px; background: linear-gradient(180deg, var(--c1), var(--c2)); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 3px 8px -3px rgba(0,0,0,.6); }
+.hbg-blk.hbg-nx { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 2px #FACC15, 0 0 14px rgba(250,204,21,.45); }
+.hbg-lab { position: relative; min-width: 0; }
+.hbg-l { position: absolute; left: 0; right: 0; display: flex; gap: 8px; align-items: baseline; font-size: .8rem; line-height: 1.2; min-width: 0; }
+.hbg-l b { font: 700 .74rem Inter, system-ui, sans-serif; color: rgba(235,240,250,.78); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.hbg-l span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbg-lnx span { color: #FACC15; font-weight: 600; }
+.hbg-lf span { color: #86E3B0; font: 700 .72rem Inter, system-ui, sans-serif; }
+#home-b .hbg-lg em { font: 800 1.5rem/1 Inter, system-ui, sans-serif !important; font-style: normal !important; color: #86E3B0 !important; text-shadow: 0 0 14px rgba(134,227,176,.45); }
+.hbg-fe { font: 700 .72rem Inter, system-ui, sans-serif; color: #86E3B0; padding-left: 56px; }
+/* Samt & Gold: Kalendarium mit Taschenuhr */
+.hbs { gap: 10px !important; color: #EBDDC2; }
+.hbt.hbs { container-type: inline-size; }
+@container (max-width: 300px) { .hbs-kopf { grid-template-columns: 100px minmax(0, 1fr); gap: 10px; } .hbs-uhr { width: 100px; height: 100px; }
+  .hbs-muse { padding-left: 8px; } .hbs-muse b { font-size: 1.75rem; white-space: nowrap; } .hbs-muse small { font-size: .8rem; } }
+.hbs-mast { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 3px double #C9A96E; padding-bottom: 4px; }
+.hbs-mast b { font: 600 1.3rem/1.1 "Cormorant Garamond", Georgia, serif; color: #F3E6CC; }
+.hbs-mast span, .hbs-k { font: 600 .58rem Inter, system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #C9A96E; }
+.hbs-kopf { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: center; }
+.hbs-uhr { position: relative; width: 132px; height: 132px; margin-top: 8px; }
+.hbs-uhr svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 14px rgba(0,0,0,.6)); }
+.hbs-krone { position: absolute; left: 50%; top: -9px; width: 16px; height: 12px; margin-left: -8px; border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, #7A5C2A, #F3E0B0, #7A5C2A); }
+.hbs-rand { fill: #B08D4F; stroke: #F3E0B0; stroke-width: 1; }
+.hbs-blatt { fill: #1a0a0e; stroke: #7A5C2A; stroke-width: 1; }
+.hbs-st { stroke: rgba(201,169,110,.55); stroke-width: .6; } .hbs-st5 { stroke: #C9A96E; stroke-width: 1.4; }
+.hbs-rz { font: 600 9px "Cormorant Garamond", Georgia, serif; fill: #C9A96E; }
+.hbs-frei { fill: none; stroke: #C9A96E; stroke-opacity: .45; stroke-width: 7; stroke-dasharray: 1 3; }
+.hbs-arc { fill: none; stroke: var(--c2); stroke-width: 7; }
+.hbs-arc-nx { stroke: var(--c1); stroke-width: 9; }
+.hbs-hz { stroke: #F3E0B0; stroke-width: 3; stroke-linecap: round; } .hbs-mz { stroke: #E5C88E; stroke-width: 1.4; stroke-linecap: round; }
+.hbs-achse { fill: #E5C88E; }
+.hbs-muse { text-align: center; border-left: 1px solid rgba(201,169,110,.4); padding-left: 10px; min-width: 0; }
+.hbs-muse b { display: block; font: 500 2.3rem/1 "Cormorant Garamond", Georgia, serif; font-style: italic; color: #E5C88E; margin: 6px 0 4px; }
+.hbs-muse small { font: 500 .86rem/1.2 "Cormorant Garamond", Georgia, serif; font-style: italic; color: #d8c7a6; }
+.hbs-auf { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid rgba(201,169,110,.4); padding-top: 8px; }
+.hbs-auf:focus-visible { outline: 1px solid #C9A96E; outline-offset: 3px; }
+.hbs-auf b { font: 600 1.5rem/1.1 "Cormorant Garamond", Georgia, serif; color: #F3E6CC; overflow-wrap: break-word; }
+.hbs-auf small { font: 500 .92rem/1.25 "Cormorant Garamond", Georgia, serif; font-style: italic; color: #d8c7a6; }
+.hbs-liste { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(201,169,110,.4); }
+.hbs-liste li { display: flex; align-items: baseline; gap: 6px; padding: 4px 0; border-bottom: 1px solid rgba(201,169,110,.15); font: 500 1rem "Cormorant Garamond", Georgia, serif; min-width: 0; }
+.hbs-liste .hbs-t { font-weight: 600; color: #E5C88E; min-width: 38px; }
+.hbs-liste .hbs-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbs-liste i { flex: 1; min-width: 10px; border-bottom: 1px dotted rgba(201,169,110,.5); transform: translateY(-4px); }
+.hbs-liste em { font-size: .85rem; color: #C9A96E; }
+.hbs-liste .hbs-fr { font-style: italic; color: #C9A96E; font-size: .9rem; }
+.hbs-liste .hbs-vh { border-bottom: 0; }
+.hbs-liste .hbs-fr::before { content: "— "; }
+.hbs-leer { font: 500 .95rem "Cormorant Garamond", Georgia, serif; font-style: italic; color: #C9A96E; }
 /* Palette Liquid Glass (Standard) */
 .kd-hc1{ --c1:#7AA5FF; --c2:#4F7BF0; } .kd-hc2{ --c1:#A78BFA; --c2:#7C5CF0; } .kd-hc3{ --c1:#86E3B0; --c2:#4CC38A; }
 .kd-hc4{ --c1:#6FD3F5; --c2:#2FA9DC; } .kd-hc5{ --c1:#F59AC6; --c2:#E0609E; } .kd-hc6{ --c1:#FDBA74; --c2:#F08A3C; }
@@ -53109,6 +53414,17 @@ html[data-design="samt"] .kd-tag-hz{ --kd-jetzt:#C9A96E; }
 .kd-f-google{ display:inline-flex; align-items:center; gap:10px; margin:2px 0 4px; padding:4px 2px; background:none; border:0; color:var(--ink); font:500 .85rem Inter,system-ui,sans-serif; cursor:pointer; text-align:left; }
 .kd-f-google i{ width:22px; height:22px; flex:0 0 22px; border-radius:7px; border:2px solid var(--rule-strong,rgba(255,255,255,.3)); display:grid; place-items:center; font:800 13px/1 Inter,sans-serif; font-style:normal; color:#0b1220; }
 .kd-f-google.on i{ background:var(--accent-2,#7dd3fc); border-color:var(--accent-2,#7dd3fc); }
+/* Teil 348: Google-Haken je Diktat-Block */
+.kd-d-liste li{ grid-template-columns:6.2rem minmax(0,1fr) auto auto !important; align-items:center !important; }
+.kd-d-g{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border-radius:999px; border:1px solid var(--rule-strong,rgba(255,255,255,.2)); font:600 .7rem Inter,system-ui,sans-serif; color:var(--ink-soft); }
+.kd-d-g i{ width:15px; height:15px; border-radius:5px; border:1.5px solid var(--rule-strong,rgba(255,255,255,.35)); display:grid; place-items:center; font:800 10px/1 Inter,sans-serif; font-style:normal; color:#0b1220; }
+.kd-d-g.on{ color:var(--ink); border-color:var(--accent-2,#7dd3fc); }
+.kd-d-g.on i{ background:var(--accent-2,#7dd3fc); border-color:var(--accent-2,#7dd3fc); }
+.kd-d-g:focus-visible{ outline:2px solid var(--accent-2,#7dd3fc); outline-offset:2px; }
+.kd-f-google.teil i{ border-color:var(--accent-2,#7dd3fc); color:var(--accent-2,#7dd3fc); }
+html[data-design="samt"] .kd-d-g, html[data-design="samt"] .kd-d-g i{ border-radius:2px; border-color:rgba(201,169,110,.6); }
+html[data-design="samt"] .kd-d-g.on i{ background:#C9A96E; }
+@media (max-width:420px){ .kd-d-liste li{ grid-template-columns:minmax(0,1fr) auto auto !important; } .kd-d-liste li > b{ grid-column:1 / -1; } }
 html[data-design="samt"] .kd-f-google i{ border-radius:2px; border-color:rgba(201,169,110,.6); }
 html[data-design="samt"] .kd-f-google.on i{ background:#C9A96E; border-color:#C9A96E; color:#1a1612; }
 </style>
