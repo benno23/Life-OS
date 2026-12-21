@@ -44974,7 +44974,7 @@ function halbK(x) {
  return Math.round(x * 2) / 2;
 }
 
-const TRS_TREND_BASIS = [ /^(weighted )?pull-?ups?$|klimmz/i, /^(weighted )?dips?$/i, /^push-?ups?$|liegest/i, /^(back |front |goblet )?squats?$|kniebeuge/i, /bulgarian/i, /dragon flag/i, /deadlift|kreuzheben/i ];
+const TRS_TREND_BASIS = [ /^(weighted )?pull-?ups?$|klimmz/i, /^(weighted )?dips?$/i, /^push-?ups?$|liegest/i, /^(back |front |goblet |bodyweight )?squats?$|kniebeuge/i, /bulgarian/i, /dragon flag/i, /deadlift|kreuzheben/i ];
 
 function trsTrendBasis(alle) {
  const r = o => TRS_TREND_BASIS.findIndex(x => x.test(o.n));
