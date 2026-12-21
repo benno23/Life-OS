@@ -17838,7 +17838,7 @@ function renderRecovery(allDays, days) {
   const pct = Math.round(rec.usable / REC_MIN_CALIB * 100);
   gate.innerHTML = '<div class="gatebox"><b>Vorläufiger Score — Gewichtung noch nicht kalibriert</b>' + "<p>Bis " + REC_MIN_CALIB + " Tage zusammen sind, laufen feste Standardgewichte (HRV 50 %, Ruhepuls 20 %, Schlaf-Score 20 %, Dauer und Wachzeit je 5 %). " + "Danach werden sie automatisch daran ausgerichtet, was bei dir tatsächlich mit deinem Befinden zusammenhängt.</p>" + '<div class="progress"><span style="width:' + Math.min(100, pct) + '%"></span></div>' + '<p class="progress-label">' + rec.usable + " / " + REC_MIN_CALIB + " Tage bis zur Kalibrierung</p></div>";
  } else {
-  gate.innerHTML = '<div class="gatebox"><b>Kalibriert' + (rec.calibrated ? "" : " — Rückfall auf Standardgewichte") + "</b>" + "<p>" + (rec.calibrated ? "Die Gewichte stammen aus deinen eigenen Daten: jeder Eingang zählt so viel, wie er bei dir mit Energie, Stimmung und Klarheit zusammenhängt." : "Es sind zwar " + rec.usable + " Tage da, aber kein Eingang hängt bei dir positiv genug mit dem Befinden zusammen. Der Score läuft weiter auf Standardgewichten — das ist selbst ein Befund.") + "</p></div>";
+  gate.innerHTML = '<div class="gatebox' + (rec.calibrated ? " gate-ok" : "") + '"><b>Kalibriert' + (rec.calibrated ? "" : " — Rückfall auf Standardgewichte") + "</b>" + "<p>" + (rec.calibrated ? "Die Gewichte stammen aus deinen eigenen Daten: jeder Eingang zählt so viel, wie er bei dir mit Energie, Stimmung und Klarheit zusammenhängt." : "Es sind zwar " + rec.usable + " Tage da, aber kein Eingang hängt bei dir positiv genug mit dem Befinden zusammen. Der Score läuft weiter auf Standardgewichten — das ist selbst ein Befund.") + "</p></div>";
  }
  const latest = [ ...allDays ].reverse().find(o => rec.scores.has(o.d));
  const box = $("#rec-score");
@@ -30196,34 +30196,44 @@ function g3Schlaf(allDays) {
  const n = allDays.filter(o => o.dauer != null), l = n[n.length - 1];
  if (!l) return '<div class="empty">Noch keine Schlafdaten.</div>';
  const t7 = n.slice(-7), t14 = n.slice(-14), t30 = n.slice(-30);
- const diff = Math.round(l.dauer - 420);
- const hatPh = l.tief != null && l.rem != null && l.dauer > 0;
+ const diff = Math.round(l.dauer - 420), hatPh = l.tief != null && l.rem != null && l.dauer > 0;
  const leicht = hatPh ? Math.max(0, l.dauer - l.tief - l.rem) : null;
- const pz = v => Math.round(v / l.dauer * 100);
  const z7 = t7.filter(o => o.dauer >= 420).length, z14 = t14.filter(o => o.dauer >= 420).length;
- const mond = o => {
-  const h = o.dauer / 60, gr = Math.max(12, Math.min(44, Math.round(14 + (h - 5.5) * 12)));
-  return '<span class="g3-mond-z" title="' + esc(kosDatum(o.d)) + " · " + hhmm(o.dauer) + ' h"><i class="' + (o.dauer >= 420 ? "voll" : "") + '" style="width:' + gr + "px;height:" + gr + 'px"></i><small>' + G3_WD[g3Wd(o.d)] + "</small></span>";
- };
  const kurz = t14.filter(o => o.dauer < 420).map(o => g3Wd(o.d)), wz = {};
  kurz.forEach(w => {
   wz[w] = (wz[w] || 0) + 1;
  });
  const oft = Object.keys(wz).filter(k => wz[k] >= 2).map(k => G3_WD_LANG[k]);
- return g3Kopf("Schl", "af", g3Streak(t7.map(o => ({
-  farbe: o.dauer >= 420 ? "#8E7CF0" : "color-mix(in srgb, #8E7CF0 30%, transparent)",
-  h: Math.max(6, Math.min(24, Math.round(o.dauer / 540 * 24))),
-  t: kosDatum(o.d) + " · " + hhmm(o.dauer)
- })))) + '<div class="rsb-main"><div class="rsb-l">' + g3Hero({
-  kick: "Letzte Nacht · " + esc(kosDatum(l.d)) + (l.score != null ? " · Score " + fmt0(l.score) : ""),
-  titel: hhmm(l.dauer) + " h",
-  bg: "linear-gradient(135deg,#A090F4 0%,#8E7CF0 45%,#7462DC 100%)",
-  fg: "#0A0614",
-  txt: Math.abs(diff) + " Min " + (diff >= 0 ? "über" : "unter") + " dem 7-h-Ziel." + (hatPh ? " Tiefschlaf " + hhmm(l.tief) + " — " + pz(l.tief) + " % der Nacht." : ""),
-  extra: hatPh ? '<div class="g3-phasen"><div><i style="width:' + pz(l.tief) + '%"></i><i style="width:' + pz(l.rem) + '%"></i><i style="width:' + pz(leicht) + '%"></i></div><span>Tief · REM · Leicht</span></div>' : ""
- }) + "</div>" + '<div class="rsb-grid">' + '<div class="rsb-tile"><span class="rsb-mini">HRV</span><b class="rsb-gross">' + (l.hrv == null ? "–" : fmt0(l.hrv)) + '<small class="mfd-von"> ms</small></b>' + g1Spark(t7.map(o => o.hrv), "var(--good)") + "<em>letzte 7 Nächte</em></div>" + '<div class="rsb-tile"><span class="rsb-mini">Ruhepuls</span><b class="rsb-gross">' + (l.rhrN == null ? "–" : fmt0(l.rhrN)) + '<small class="mfd-von"> bpm</small></b>' + g1Spark(t7.map(o => o.rhrN), "var(--good)") + "<em>niedriger ist besser</em></div>" + g3Tile("Ziel 7 h", z7 + "/" + t7.length, "Nächte · letzte 7", {
+ const S = 190, c = S / 2, R = 78, U = 2 * Math.PI * R;
+ let ring = '<circle cx="' + c + '" cy="' + c + '" r="' + R + '" style="fill:none;stroke:rgba(255,255,255,.07);stroke-width:16"/>';
+ const ziel = 420 / 540 * U;
+ ring += '<circle cx="' + c + '" cy="' + c + '" r="' + (R + 12) + '" style="fill:none;stroke:var(--ink-soft);stroke-width:1.5;stroke-dasharray:1.5 5;opacity:.5"/>' + '<circle cx="' + c + '" cy="' + c + '" r="' + (R + 12) + '" style="fill:none;stroke:var(--slb-ziel,#A78BFA);stroke-width:2;stroke-dasharray:' + (ziel / U * 2 * Math.PI * (R + 12)).toFixed(1) + ' 999" transform="rotate(-90 ' + c + " " + c + ')"/>';
+ const teile = hatPh ? [ [ l.tief, "var(--slb-tief)" ], [ l.rem, "var(--slb-rem)" ], [ leicht, "var(--slb-leicht)" ] ] : [ [ l.dauer, "var(--slb-leicht)" ] ];
+ let off = 0;
+ teile.forEach(([v, f]) => {
+  const L = Math.min(v, 540) / 540 * U;
+  if (L > 4) ring += '<circle cx="' + c + '" cy="' + c + '" r="' + R + '" style="fill:none;stroke:' + f + ';stroke-width:16" stroke-dasharray="' + (L - 3).toFixed(1) + " " + U.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" transform="rotate(-90 ' + c + " " + c + ')"/>';
+  off += L;
+ });
+ ring += '<text x="' + c + '" y="' + (c + 8) + '" text-anchor="middle" class="slb-rz">' + hhmm(l.dauer) + "</text>" + '<text x="' + c + '" y="' + (c + 30) + '" text-anchor="middle" class="slb-rs">' + (diff >= 0 ? "+" : "−") + Math.abs(diff) + " Min " + (diff >= 0 ? "über" : "unter") + " Ziel</text>";
+ const links = '<div class="slb-k slb-nacht"><div class="slb-kk"><b>Letzte Nacht</b><span>' + esc(kosDatum(l.d)) + (l.score != null ? " · Score " + fmt0(l.score) : "") + "</span></div>" + '<svg class="slb-ring" viewBox="0 0 ' + S + " " + S + '" aria-hidden="true">' + ring + "</svg>" + (hatPh ? '<div class="slb-lg"><span><i style="background:var(--slb-tief)"></i>Tief ' + hhmm(l.tief) + '</span><span><i style="background:var(--slb-rem)"></i>REM ' + hhmm(l.rem) + '</span><span><i style="background:var(--slb-leicht)"></i>Leicht ' + hhmm(leicht) + "</span></div>" : "") + "</div>";
+ const W = 860, H = 250, B0 = H - 22, BH = H - 86, st = W / Math.max(1, t14.length), y7 = B0 - 420 / 570 * BH;
+ let g = '<line x1="0" x2="' + W + '" y1="' + y7.toFixed(1) + '" y2="' + y7.toFixed(1) + '" class="slb-ziel"/><text x="' + (W - 2) + '" y="' + (y7 - 6).toFixed(1) + '" text-anchor="end" class="slb-ax">Ziel 7 h</text>';
+ t14.forEach((o, i) => {
+  const x = i * st + st * .2, w = st * .6, cx = i * st + st / 2, hh = Math.min(o.dauer, 570) / 570 * BH, cur = i === t14.length - 1, op = cur ? 1 : .62;
+  const ti = o.tief != null ? Math.min(o.tief, o.dauer) : 0, re = o.rem != null ? Math.min(o.rem, o.dauer - ti) : 0;
+  const ht = ti / o.dauer * hh, hr = re / o.dauer * hh;
+  g += '<g class="slb-n"><title>' + esc(kosDatum(o.d) + " · " + hhmm(o.dauer) + " h" + (o.tief != null ? " · Tief " + hhmm(o.tief) : "") + (o.rem != null ? " · REM " + hhmm(o.rem) : "") + (o.score != null ? " · Score " + fmt0(o.score) : "")) + "</title>" + (ti ? '<rect x="' + x.toFixed(1) + '" y="' + (B0 - ht).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + ht.toFixed(1) + '" style="fill:var(--slb-tief);opacity:' + op + '"/>' : "") + (re ? '<rect x="' + x.toFixed(1) + '" y="' + (B0 - ht - hr).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hr.toFixed(1) + '" style="fill:var(--slb-rem);opacity:' + op + '"/>' : "") + '<rect x="' + x.toFixed(1) + '" y="' + (B0 - hh).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(0, hh - ht - hr).toFixed(1) + '" rx="3" style="fill:var(--slb-leicht);opacity:' + op + '"/>';
+  const h = o.dauer / 60, r = Math.max(6, Math.min(16, 7 + (h - 5.5) * 4));
+  g += '<circle cx="' + cx.toFixed(1) + '" cy="' + (B0 - hh - r - 8).toFixed(1) + '" r="' + r.toFixed(1) + '" class="slb-mond' + (o.dauer >= 420 ? " voll" : "") + '"/>' + '<text x="' + cx.toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle" class="slb-ax' + (cur ? " cur" : "") + '">' + G3_WD[g3Wd(o.d)] + "</text></g>";
+ });
+ const mitte = '<div class="slb-k slb-mondk"><div class="slb-kk"><b>Mondkalender · ' + t14.length + " Nächte</b><span>Mond = Dauer, leuchtend ab 7 h · Säule = Tief · REM · Leicht</span></div>" + '<svg class="slb-chart" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true">' + g + "</svg>" + '<p class="slb-f"><b>' + z14 + " von " + t14.length + "</b> Nächten über 7 h." + (oft.length ? " Dunkle Monde häufen sich am " + esc(oft.join(" und ")) + "." : "") + "</p></div>";
+ const sc = t14.map(o => o.score).filter(v => v != null), tiefe = t30.filter(o => o.tief != null && o.dauer > 0);
+ const tiefMw = tiefe.length ? avg(tiefe.map(o => o.tief)) : null, tiefPz = tiefe.length ? Math.round(avg(tiefe.map(o => o.tief / o.dauer)) * 100) : null;
+ const kz = '<div class="slb-kz">' + g3Tile("Ziel 7 h", z7 + "/" + t7.length, "Nächte · letzte 7", {
   farbe: z7 >= 5 ? "var(--good)" : "var(--warn)"
- }) + g3Tile("Ø Schlaf", hhmm(avg(t30.map(o => o.dauer))), "letzte " + t30.length + " Nächte") + "</div></div>" + '<div class="g3-karte g3-nacht"><div class="g3-karte-k"><b>Mondkalender</b><span>Jede Nacht ein Mond — je größer, desto länger; leuchtend ab 7 h</span></div>' + '<div class="g3-mond">' + t14.map(mond).join("") + "</div>" + '<p class="g3-mond-f"><b>' + z14 + " von " + t14.length + "</b> Nächten über 7 h." + (oft.length ? " Dunkle Monde häufen sich am " + esc(oft.join(" und ")) + "." : "") + "</p></div>";
+ }) + g3Tile("Ø Schlaf", hhmm(avg(t30.map(o => o.dauer))), "letzte " + t30.length + " Nächte") + g3Tile("Ø Tiefschlaf", tiefMw == null ? "–" : hhmm(tiefMw), tiefPz == null ? "keine Phasen" : tiefPz + " % der Nacht") + '<div class="rsb-tile"><span class="rsb-mini">Schlaf-Score</span><b class="rsb-gross">' + (l.score == null ? "–" : fmt0(l.score)) + "</b>" + (sc.length >= 2 ? g1Spark(sc, "var(--accent)") : "") + "<em>Uhr · 14 Nächte</em></div></div>";
+ return g3Kopf("Schl", "af", "") + '<div class="slb">' + links + mitte + kz + "</div>";
 }
 
 function g3LabRef(t) {
@@ -53528,6 +53538,81 @@ html[data-design] #home-b .dsh .hb-mini3.hb-mit-nacht, #home-b .hb-mini3.hb-mit-
   .uz-nacht .uz-n-svg{ max-height:230px; }
 }
 .uz-nacht > .uz-n-kz, .uz-nacht > .uz-n-achse, .uz-nacht > .uz-n-leg, .uz-nacht > .uz-n-st, .uz-n-st > .uz-n-band{ width:100%; align-self:stretch; box-sizing:border-box;
+}
+</style>
+<style id="teil351">/* Teil 351: Schlaf B (Mond ueber Saeule) + Recovery aufgeraeumt */
+#s-schlaf{ --slb-tief:#6C5CE7; --slb-rem:#A78BFA; --slb-leicht:#7DD3FC; --slb-mond:#F5E6C8; --slb-ziel:#A78BFA; }
+html[data-design="samt"] #s-schlaf{ --slb-tief:#7A2E3B; --slb-rem:#C9A96E; --slb-leicht:#5a4a3a; --slb-mond:#E8D5AE; --slb-ziel:#C9A96E; }
+/* nur noch die neue Karte: Schlafzyklus, Schlafphasen, HRV, Ruhepuls und Score-Karte stehen jetzt in Ring/Mond/Kennzahlen */
+#s-schlaf > .grid > .card:not(#sl-b){ display:none !important; }
+.slb{ display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:12px; }
+.slb-k{ background:var(--surface,rgba(255,255,255,.04)); border:1px solid var(--rule,rgba(255,255,255,.1)); border-radius:var(--slb-r,20px); padding:14px 16px; min-width:0; display:flex; flex-direction:column; gap:6px; }
+.slb-nacht{ grid-row:span 2; align-items:stretch; }
+.slb-kk{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.slb-kk b{ font-weight:700; font-size:.95rem; } .slb-kk span{ font-size:.74rem; color:var(--ink-soft); }
+.slb-ring{ width:100%; max-width:220px; height:auto; align-self:center; margin:6px 0; }
+.slb-rz{ font:800 38px Inter,system-ui,sans-serif; fill:var(--accent); } .slb-rs{ font:500 11px Inter,sans-serif; fill:var(--ink-soft); }
+.slb-lg{ display:flex; flex-wrap:wrap; justify-content:center; gap:4px 14px; font-size:.74rem; color:var(--ink-soft); }
+.slb-lg i{ display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+.slb-chart{ width:100%; height:auto; display:block; }
+.slb-ziel{ stroke:var(--ink-soft); stroke-dasharray:4 5; opacity:.55; }
+.slb-ax{ font:500 11px Inter,sans-serif; fill:var(--ink-soft); } .slb-ax.cur{ fill:var(--accent); font-weight:700; }
+.slb-mond{ fill:#6b625c; } .slb-mond.voll{ fill:var(--slb-mond); filter:drop-shadow(0 0 5px color-mix(in srgb,var(--slb-mond) 55%,transparent)); }
+.slb-f{ margin:0; font-size:.8rem; color:var(--ink-soft); } .slb-f b{ color:var(--ink); }
+.slb-kz{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.slb-kz > .rsb-tile{ min-height:0 !important; }
+html[data-design="samt"] .slb-k{ border-radius:4px; border-color:var(--rule-strong,rgba(201,169,110,.28)); }
+html[data-design="samt"] .slb-kk b{ font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif; font-size:1.05rem; font-weight:600; }
+html[data-design="samt"] .slb-rz{ font-family:"Iowan Old Style",Georgia,serif; font-weight:600; fill:var(--ink); }
+html[data-design="samt"] .slb-f, html[data-design="samt"] .slb-kk span{ font-family:"Iowan Old Style",Georgia,serif; font-style:italic; }
+@media (max-width:1023px){
+  .slb{ grid-template-columns:minmax(0,1fr); } .slb-nacht{ grid-row:auto; }
+  .slb-kz{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .slb-ax{ font-size:15px; }
+}
+/* Alex 21.12.: "warum muss heute zählt so viel platz verschwenden? Länge anpassen und nicht zwei blöcke nutzen" -
+   Alpen PC: Hero nur eine Reihe hoch, der Planer-Monat rueckt in die Luecke darunter (grid dense) */
+@media (min-width:1024px){
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-hero{ grid-row:auto !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-hero .hb-ins-band{ margin-top:10px !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-monat{ grid-column:1 / span 10 !important; grid-row:span 2 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .dsh-ziel{ grid-column:11 / span 5 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-gew{ grid-column:16 / span 9 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-termine{ grid-column:11 / span 5 !important; }
+}
+/* Alex 21.12.: "Erhohlung muss nicht über die zwei Blöcke gehen ... räume auf spare platz" und dann
+   "Heute zählt breite vom planer darunter die erholungsgrafik, wochenfokus zwischen heute zählt und gewohnheiten,
+   ziel 2027 rechts ins eck hoch gewohnheiten eins runter termine heute neben planer"
+   Alpen PC ab 1200 px, feste Reihen: 1 Heute zaehlt | Wochenfokus | Ziel 2027 · 2 Erholung | Gewohnheiten
+   · 3 Planer-Monat | Termine | Essen · 4 Prognose (volle Breite). Kacheln oben buendig. */
+@media (min-width:1200px){
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-hero{ grid-column:1 / span 10 !important; grid-row:1 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-wf-k{ grid-column:11 / span 6 !important; grid-row:1 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .dsh-ziel{ grid-column:17 / span 8 !important; grid-row:1 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-mini3{ grid-column:1 / span 10 !important; grid-row:2 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-gew{ grid-column:11 / span 14 !important; grid-row:2 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-monat{ grid-column:1 / span 10 !important; grid-row:3 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-termine{ grid-column:11 / span 6 !important; grid-row:3 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .dsh-cols:has(.hb-mit-nacht) .hb-essen{ grid-column:17 / span 8 !important; grid-row:3 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-prog{ grid-column:1 / -1 !important; grid-row:4 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen :is(.hb-monat,.hb-prog,.hb-essen,.hb-gew){ justify-content:flex-start !important; gap:10px; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-monat .hb-mon-leg{ margin-top:auto; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-essen textarea{ flex:0 0 auto !important; min-height:84px; max-height:140px; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-essen .hb-es-go{ margin-top:auto; }
+}
+/* Recovery: Plan ueber die volle Breite, Verlauf + Kalibrierung nebeneinander, Uhr-Zusammenhaenge als Kacheln */
+#rec-gate .gate-ok{ display:none; }
+@media (min-width:1024px){
+  #s-recovery #rec-grid > #rec-karte-ready{ grid-column:1 / -1 !important; order:1 !important; }
+  #s-recovery #rec-grid > #rec-karte-verlauf{ grid-column:span 8 !important; order:2 !important; }
+  #s-recovery #rec-grid > #rec-karte-kalib{ grid-column:span 4 !important; order:3 !important; }
+  #s-recovery #rec-grid > #uz-ins-karte{ grid-column:1 / -1 !important; order:4 !important; }
+  #s-recovery #ready > div:last-child{ grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  #s-recovery #uz-ins .uz-ins{ grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); column-gap:12px; row-gap:10px; }
+  #s-recovery #uz-ins .uz-ins-z{ flex-direction:column; gap:4px; padding:10px 12px; border:0; border-radius:12px; background:rgba(255,255,255,.04); }
+  #s-recovery #uz-ins .uz-ins-w{ display:flex; align-items:baseline; gap:8px; text-align:left; }
+  #s-recovery #uz-ins .uz-ins-k small{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  #s-recovery #rec-karte-kalib table{ font-size:.82rem; }
 }
 </style>
 <style id="teil341">/* Teil 341: Ziel 2027 hervorgehoben - Wort gross + heutiger Schritt */
