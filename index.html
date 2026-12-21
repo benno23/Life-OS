@@ -32625,7 +32625,7 @@ function dshWoche(all) {
  return r;
 }
 
-const DSH_SYM = [ [ /Morgen-Check-in/, "☀️" ], [ /Abend-Check-in/, "🌙" ], [ /Check-in/, "✓" ], [ /Nerve Reset|Einstein/, "🌬️" ], [ /Meditation|Binaural|NSDR/, "🧘" ], [ /Koffein/, "☕" ], [ /Frühstück|Mittag|Abendessen|Snack|Mahlzeit/, "🍽️" ], [ /Training/, "🏋️" ], [ /Mobility/, "🤸" ], [ /Healthy Gut/, "🌿" ], [ /Journal|Tagesabschluss|Denken/, "✍️" ], [ /Notiz/, "📝" ], [ /Zeit/, "⏱️" ], [ /Ausrichtung/, "🧭" ], [ /Karriere/, "💼" ] ];
+const DSH_SYM = [ [ /^Zeit/, "⏱️" ], [ /Morgen-Check-in/, "☀️" ], [ /Abend-Check-in/, "🌙" ], [ /Check-in/, "✓" ], [ /Nerve Reset|Einstein/, "🌬️" ], [ /Meditation|Binaural|NSDR/, "🧘" ], [ /Koffein/, "☕" ], [ /Frühstück|Mittag|Abendessen|Snack|Mahlzeit/, "🍽️" ], [ /Training/, "🏋️" ], [ /Mobility/, "🤸" ], [ /Healthy Gut/, "🌿" ], [ /Journal|Tagesabschluss|Denken/, "✍️" ], [ /Notiz/, "📝" ], [ /Zeit/, "⏱️" ], [ /Ausrichtung/, "🧭" ], [ /Karriere/, "💼" ] ];
 
 function dshSymbol(art) {
  const t = DSH_SYM.find(x => x[0].test(art));
@@ -32651,7 +32651,7 @@ function dshBogen(all) {
   return q[0] * 60 + q[1];
  };
  const mobZ = prot.filter(x => x.art === "Mobility" && /^\d{1,2}:\d{2}$/.test(x.zeit)).map(x => zMin(x.zeit));
- prot.filter(x => /^\d{1,2}:\d{2}$/.test(x.zeit) && !(x.art === "Training" && (/mobil/i.test(x.titel) || mobZ.some(m => Math.abs(m - zMin(x.zeit)) <= 60)))).forEach(x => {
+ prot.filter(x => /^\d{1,2}:\d{2}$/.test(x.zeit) && !(/^Zeit/.test(x.art) && (x.zeilen.includes("automatisch") || /mobil/i.test(x.titel))) && !(x.art === "Training" && (/mobil/i.test(x.titel) || mobZ.some(m => Math.abs(m - zMin(x.zeit)) <= 60)))).forEach(x => {
   const p = x.zeit.split(":").map(Number);
   marken.push({
    m: p[0] * 60 + p[1],
@@ -32680,7 +32680,7 @@ function dshBogen(all) {
    reihen.push(x);
   } else reihen[r] = x;
   const off = r ? (r % 2 ? 1 : -1) * Math.ceil(r / 2) * 23 : 0;
-  h += '<span class="dsh-mk dsh-mk-s' + (vg ? " vg" : "") + (mk.termin ? " termin" : "") + '" style="left:' + x.toFixed(1) + "%;top:calc(" + p.y.toFixed(1) + "% + " + off + 'px)" title="' + esc(mk.t) + '" tabindex="0"><i>' + esc(mk.ic || "") + "</i><em>" + esc(mk.t) + "</em></span>";
+  h += '<span class="dsh-mk dsh-mk-s' + (vg ? " vg" : "") + (mk.termin ? " termin" : "") + '" style="left:' + x.toFixed(1) + "%;top:calc(" + p.y.toFixed(1) + "% + " + off + 'px)" title="' + esc(mk.t) + '" data-seite="' + (x < 30 ? "l" : x > 70 ? "r" : "") + '" tabindex="0"><i>' + esc(mk.ic || "") + "</i><em>" + esc(mk.t) + "</em></span>";
  });
  h += '<span class="dsh-sonne" style="left:' + j.x.toFixed(1) + "%;top:" + j.y.toFixed(1) + '%"><i></i><em>jetzt</em></span>';
  return h;
@@ -52519,6 +52519,7 @@ html[data-design] main section[id].on:not(.rd-aus) ~ section[id].on:not(.rd-aus)
   background:color-mix(in srgb,var(--himmel-b,#111) 70%,transparent); border:1px solid rgba(255,255,255,.35); box-shadow:none; }
 .dsh-mk.dsh-mk-s.vg i{ opacity:1; border-color:var(--accent-2); box-shadow:0 0 10px color-mix(in srgb,var(--accent-2) 55%,transparent); }
 .dsh-mk.dsh-mk-s.termin i{ border-style:dashed; }
+.dsh-mk.dsh-mk-s{ z-index:4; } .dsh-mk.dsh-mk-s:is(:hover,:focus){ z-index:6 !important; } .dsh-mk.dsh-mk-s[data-seite="l"] em{ left:-4px; transform:none; } .dsh-mk.dsh-mk-s[data-seite="r"] em{ left:auto; right:-4px; transform:none; }
 .dsh-mk.dsh-mk-s em{ display:none; bottom:26px; }
 .dsh-mk.dsh-mk-s:is(:hover,:focus) { z-index:3; } .dsh-mk.dsh-mk-s:is(:hover,:focus) em{ display:block !important; z-index:4; background:rgba(0,0,0,.6); padding:3px 6px; border-radius:6px; }
 @media (max-width:640px){ .dsh-mk.dsh-mk-s i{ width:20px; height:20px; font-size:11px; } .dsh-mk.dsh-mk-s:is(:hover,:focus) em{ white-space:normal; width:max-content; max-width:60vw; } }
