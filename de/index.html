@@ -44923,7 +44923,7 @@ function trsTrendDaten() {
   if (alt == null || x.ist > alt) o.s.set(s.d, x.ist);
   const kg = kgVon(x);
   if (kg > 0 && !x.h) o.kgJa = true;
-  const bwX = /deadlift|kreuzheben/i.test(k) ? 0 : bw;
+  const bwX = /deadlift|kreuzheben|\brdl\b|sldl/i.test(k) ? 0 : bw;
   if (!x.h) {
    const e1 = (bwX + kg) * (1 + x.ist / 30) - bwX, ar = o.r.get(s.d);
    if (!ar || e1 > ar.e1) o.r.set(s.d, {
@@ -44964,7 +44964,7 @@ function trsTrendDaten() {
    wochen: wochen,
    sessions: tage.length,
    kgJa: kgJa,
-   bw: /deadlift|kreuzheben/i.test(o.n) ? 0 : bw,
+   bw: /deadlift|kreuzheben|\brdl\b|sldl/i.test(o.n) ? 0 : bw,
    best: bestJ ? bestJ.r : null
   };
  }).sort((a, b) => rang(a.n) - rang(b.n) || b.sessions - a.sessions);
@@ -44974,7 +44974,7 @@ function halbK(x) {
  return Math.round(x * 2) / 2;
 }
 
-const TRS_TREND_BASIS = [ /^(weighted )?pull-?ups?$|klimmz/i, /^(weighted )?dips?$/i, /^push-?ups?$|liegest/i, /^(back |front |goblet |bodyweight )?squats?$|kniebeuge/i, /bulgarian/i, /dragon flag/i, /deadlift|kreuzheben/i ];
+const TRS_TREND_BASIS = [ /^(weighted )?pull-?ups?$|klimmz/i, /^(weighted )?dips?$/i, /^push-?ups?$|liegest/i, /^(back |front |goblet |bodyweight )?squats?$|kniebeuge/i, /bulgarian/i, /dragon flag/i, /deadlift|kreuzheben|\brdl\b|sldl/i ];
 
 function trsTrendBasis(alle) {
  const r = o => TRS_TREND_BASIS.findIndex(x => x.test(o.n));
