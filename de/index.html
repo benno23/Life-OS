@@ -48603,6 +48603,10 @@ function dsSetz(d) {
  document.body.appendChild(reg);
  const setz = (z, neu) => {
   if (z) r.setAttribute("data-samtzu", "1"); else r.removeAttribute("data-samtzu");
+  const t = z ? "Inhalt aufklappen" : "Inhalt zuklappen";
+  zu.title = t;
+  zu.setAttribute("aria-label", t);
+  zu.setAttribute("aria-expanded", String(!z));
   try {
    localStorage.setItem("gz.samtNavZu", z ? "1" : "0");
   } catch (e) {}
@@ -48618,7 +48622,14 @@ function dsSetz(d) {
   z0 = localStorage.getItem("gz.samtNavZu") === "1";
  } catch (e) {}
  setz(z0, false);
- zu.addEventListener("click", () => setz(true, true));
+ zu.addEventListener("click", () => setz(!r.hasAttribute("data-samtzu"), true));
+ document.addEventListener("click", ev => {
+  if (!r.hasAttribute("data-samtzu") || r.getAttribute("data-design") !== "samt") return;
+  if (!(ev.target.closest && ev.target.closest("#fnav-auf"))) return;
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  setz(false, true);
+ }, true);
  reg.addEventListener("click", () => setz(false, true));
 })();
 
@@ -52792,6 +52803,24 @@ html[data-design="samt"] #home-b .dsh-samt .hb-gew .hb-g7 .hb-g7-da{ background:
   html[data-design="samt"] .smt-reg i{ font:400 1.3rem/1 "Cormorant Garamond",Georgia,serif; font-style:normal; transition:transform .2s ease; }
   html[data-design="samt"] .smt-reg:hover{ background:linear-gradient(180deg,rgba(109,26,42,.65),transparent 55%),#140E12; }
   html[data-design="samt"] .smt-reg:hover i{ transform:translateX(3px); }
+}
+/* Teil 344b: zu = schmale Leiste mit den Bereichs-Symbolen (Samt-Symbolsatz, Gold); Tipp = Bereichsmenue wie im Dock */
+@media (min-width:60rem){
+  html[data-design="samt"][data-samtzu]:root[data-lx="lifeos"][data-navklein][data-nav="links"] .sidenav{ transform:none !important; visibility:visible !important; width:3.6rem !important; padding:1.2rem .35rem !important; overflow:visible !important; }
+  html[data-design="samt"][data-samtzu]:root[data-lx="lifeos"][data-navklein][data-nav="links"] .smt-reg{ display:none !important; }
+  html[data-design="samt"][data-samtzu]:root[data-lx="lifeos"][data-navklein][data-nav="links"] .fnav-voll{ display:none !important; }
+  html[data-design="samt"][data-samtzu]:root[data-lx="lifeos"][data-navklein][data-nav="links"] .fnav-rail{ display:grid !important; gap:.35rem; justify-items:center; }
+  html[data-design="samt"][data-samtzu]:root[data-lx="lifeos"][data-navklein][data-nav="links"] body{ padding-left:5.4rem !important; }
+  html[data-design="samt"][data-samtzu] .smt-zu{ justify-content:center !important; padding:.2rem 0 .7rem !important; }
+  html[data-design="samt"][data-samtzu] .smt-zu span{ display:none; }
+  html[data-design="samt"][data-samtzu] .smt-zu i{ transform:scaleX(-1); }
+  html[data-design="samt"][data-samtzu] .smt-zu:hover i{ transform:scaleX(-1) translateX(-3px); }
+  html[data-design="samt"] .sidenav .fnav-rail .fnav-gb{ width:2.6rem; height:2.6rem; border-radius:0 !important; background:transparent !important; border:0 !important; border-bottom:1px solid rgba(201,169,110,.14) !important;
+    color:#B9AEA6 !important; display:grid; place-items:center; box-shadow:none !important; }
+  html[data-design="samt"] .sidenav .fnav-rail .fnav-gb svg{ display:block !important; width:1.15rem; height:1.15rem; }
+  html[data-design="samt"] .sidenav .fnav-rail .fnav-gb:hover,html[data-design="samt"] .sidenav .fnav-rail .fnav-gb[aria-expanded="true"]{ color:#E8D5AE !important; }
+  html[data-design="samt"] .sidenav .fnav-rail .fnav-gb[aria-current="true"]{ color:#C9A96E !important; box-shadow:inset 2px 0 0 #C9A96E !important; }
+  html[data-design="samt"] .sidenav .fnav-rail .fnav-gt{ position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 }
 @media (prefers-reduced-motion:reduce){ html[data-design="samt"] .sidenav,html[data-design="samt"] body{ transition:none !important; } }
 </style>
