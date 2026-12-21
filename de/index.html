@@ -32686,6 +32686,26 @@ function dshBogen(all) {
  return h;
 }
 
+function dshZielBeitrag(wort) {
+ const jpI = typeof window.jpHeuteInfo === "function" ? window.jpHeuteInfo() : null;
+ return !jpI ? "" : jpI.erl.length ? '<div class="dsh-zb da"><span class="dsh-zh" aria-hidden="true">✓</span><span><small>Heute erledigt</small>' + esc(jpI.erl[jpI.erl.length - 1]) + (jpI.erl.length > 1 ? " +" + (jpI.erl.length - 1) : "") + "</span></div>" : jpI.akt ? '<div class="dsh-zb"><button type="button" class="dsh-zh" data-dshz="' + esc(jpI.akt.id) + '" aria-label="Schritt erledigt"></button><span><small>Heute für ' + esc(wort || "dein Wort") + " · " + esc(jpI.akt.bereich) + "</small>" + esc(jpI.akt.text) + "</span></div>" : '<div class="dsh-zb"><span><small>Heute</small>Kein offener Schritt</span></div>';
+}
+
+function dshZielBinden(root) {
+ root.querySelectorAll("[data-dshz]").forEach(b => b.addEventListener("click", ev => {
+  ev.preventDefault();
+  ev.stopPropagation();
+  b.disabled = true;
+  b.textContent = "✓";
+  try {
+   window.jpVonAussenErledigt(b.dataset.dshz);
+  } catch (e) {}
+  try {
+   renderHomeB();
+  } catch (e) {}
+ }));
+}
+
 function dshHomeBau() {
  const el = document.getElementById("home-b");
  if (!el) return;
@@ -32694,6 +32714,15 @@ function dshHomeBau() {
  const d = dsAkt();
  hb.querySelectorAll(":scope > .dsh").forEach(x => x.remove());
  hb.classList.toggle("dsh-an", d !== "glas");
+ hb.querySelectorAll(":scope > .dsh-zg").forEach(x => x.remove());
+ if (d === "glas" && !homeTag) {
+  const Pg = dshPlan(), ng = new Date, bs = Math.max(0, Math.ceil((new Date((Pg.jahr || ng.getFullYear() + 1) + "-01-01T00:00:00") - ng) / 864e5));
+  const kopf = hb.querySelector(":scope > .hb-kopf"), band = document.createElement("div");
+  band.className = "rsb-tile dsh-ziel2 dsh-zg";
+  band.innerHTML = '<div class="dsh-zg-w"><span class="rsb-mini">Ziel ' + esc(Pg.jahr || "") + " · Wort</span><b>" + esc(Pg.wort || "–") + "</b><em>" + (bs > 0 ? "Start in " + bs + " Tagen" : "läuft") + "</em></div>" + dshZielBeitrag(Pg.wort) + '<a href="#s-ziele" data-jump="s-ziele" class="dsh-link">Ziele ›</a>';
+  if (kopf) kopf.after(band); else hb.prepend(band);
+  dshZielBinden(band);
+ }
  if (d === "glas" || homeTag) {
   hb.classList.remove("dsh-an");
   return;
@@ -32705,7 +32734,8 @@ function dshHomeBau() {
  const datum = DSH_WT[n.getDay()] + " · " + n.getDate() + ". " + DSH_MO[n.getMonth()];
  const w = dshWoche(all), box = document.createElement("div");
  box.className = "dsh dsh-" + d;
- const zielKarte = '<a class="rsb-tile dsh-ziel" href="#s-ziele" data-jump="s-ziele"><span class="rsb-mini">Ziel ' + esc(P.jahr || "") + " · Wort</span><b>" + esc(P.wort || "–") + "</b><em>" + (bisStart > 0 ? "Start in " + bisStart + " Tagen" : "läuft") + "</em></a>";
+ const beitrag = dshZielBeitrag(P.wort);
+ const zielKarte = '<div class="rsb-tile dsh-ziel dsh-ziel2"><div class="dsh-zk"><span class="rsb-mini">Ziel ' + esc(P.jahr || "") + ' · Wort</span><a href="#s-ziele" data-jump="s-ziele" class="dsh-link">Ziele ›</a></div><b>' + esc(P.wort || "–") + "</b>" + beitrag + "<em>" + (bisStart > 0 ? "Start in " + bisStart + " Tagen" : "läuft") + "</em></div>";
  if (d === "alpen") {
   box.innerHTML = '<div class="dsh-kopf"><div><span class="dsh-eye">' + esc(datum) + " · " + zeit + '</span><h1 class="dsh-h">' + esc(gruss) + '</h1></div><div class="dsh-ci"></div></div>' + '<div class="dsh-bogen">' + dshBogen(all) + "</div>" + '<div class="dsh-cols"><div class="dsh-c1"></div><div class="dsh-c2"></div><div class="dsh-c3"></div></div>' + '<div class="rsb-tile dsh-woche"><div class="dsh-wk"><span class="rsb-mini">Woche · Recovery als Gipfel · Schlaf · Check-ins</span><a href="#s-woche" data-jump="s-woche" class="dsh-link">Woche abschließen ›</a></div><div class="dsh-wg">' + w.map(t => '<div class="dsh-wt' + (t.heute ? " heute" : "") + (t.zuk ? " zuk" : "") + '"><small>' + t.wt + " " + t.tag + ".</small>" + '<i style="--h:' + (t.sc == null ? 0 : .35 + t.sc / 100 * .65).toFixed(2) + ";--o:" + (t.sc == null ? .15 : .35 + t.sc / 150).toFixed(2) + '"></i><b>' + (t.sc == null ? "–" : t.sc) + "</b><em>" + (t.dauer ? dshHm(t.dauer) + " h" : "–") + (t.zuk ? "" : t.abend ? " · ✓" : " · –") + "</em></div>").join("") + "</div></div>" + '<div class="dsh-rest"></div>';
   const s = (z, sel) => {
@@ -32732,7 +32762,7 @@ function dshHomeBau() {
   const jz = [ "Winter", "Winter", "Frühling", "Frühling", "Frühling", "Sommer", "Sommer", "Sommer", "Herbst", "Herbst", "Herbst", "Winter" ][n.getMonth()];
   const nr = Math.round((n - new Date(n.getFullYear(), 0, 0)) / 864e5);
   const zahl = (i, t, v, sub, ziel) => '<a class="dsh-zl" href="#' + ziel + '" data-jump="' + ziel + '"><small>No. 0' + i + "</small><span>" + esc(t) + "</span><b>" + v + "</b><em>" + esc(sub) + "</em></a>";
-  box.innerHTML = '<div class="dsh-mast"><span>Life OS</span><span>Nr. ' + nr + " · " + jz + " " + n.getFullYear() + "</span></div>" + '<div class="dsh-titel"><div><span class="dsh-eye">Rubrik I · Heute · ' + zeit + '</span><h1 class="dsh-h">' + esc(DSH_WT[n.getDay()] + ", " + n.getDate() + ". " + DSH_MO[n.getMonth()]) + '.</h1><em class="dsh-gr">' + esc(gruss) + '</em></div><div class="dsh-ci"></div></div>' + '<div class="dsh-sp"><div class="dsh-s1"><span class="dsh-eye">Aufmacher</span></div>' + '<div class="dsh-s2"><span class="dsh-eye">Die Zahlen</span>' + zahl(1, "Recovery", rec == null ? "–" : rec + " %", o.hrv ? "HRV " + o.hrv + " · Puls " + (o.rhr || "–") : "", "s-kstart") + zahl(2, "Schlaf", o.dauer ? dshHm(o.dauer) + " h" : "–", o.score ? "Score " + o.score : "", "s-schlaf") + zahl(3, "Schritte", o.schritte ? Number(o.schritte).toLocaleString("de-DE") : "–", "heute", "s-kstart") + '</div><div class="dsh-s3"><span class="dsh-eye">Randspalte</span><blockquote class="dsh-wort"><span>' + esc(P.jahr || "") + " — " + esc(P.wort || "") + ".</span><small>" + (bisStart > 0 ? "Start in " + bisStart + " Tagen" : "läuft") + "</small></blockquote></div></div>" + '<div class="dsh-kal"><span class="dsh-eye">Kalendarium · diese Woche</span><div class="dsh-kg">' + w.map(t => '<div class="dsh-kt' + (t.heute ? " heute" : "") + (t.zuk ? " zuk" : "") + '"><small>' + t.wt + "</small><b>" + (t.sc == null ? "—" : t.sc) + "</b><em>" + (t.dauer ? dshHm(t.dauer) : "") + '</em><i class="' + (t.abend ? "da" : "") + '"></i></div>').join("") + "</div></div>" + '<div class="dsh-rest"></div>';
+  box.innerHTML = '<div class="dsh-mast"><span>Life OS</span><span>Nr. ' + nr + " · " + jz + " " + n.getFullYear() + "</span></div>" + '<div class="dsh-titel"><div><span class="dsh-eye">Rubrik I · Heute · ' + zeit + '</span><h1 class="dsh-h">' + esc(DSH_WT[n.getDay()] + ", " + n.getDate() + ". " + DSH_MO[n.getMonth()]) + '.</h1><em class="dsh-gr">' + esc(gruss) + '</em></div><div class="dsh-ci"></div></div>' + '<div class="dsh-sp"><div class="dsh-s1"><span class="dsh-eye">Aufmacher</span></div>' + '<div class="dsh-s2"><span class="dsh-eye">Die Zahlen</span>' + zahl(1, "Recovery", rec == null ? "–" : rec + " %", o.hrv ? "HRV " + o.hrv + " · Puls " + (o.rhr || "–") : "", "s-kstart") + zahl(2, "Schlaf", o.dauer ? dshHm(o.dauer) + " h" : "–", o.score ? "Score " + o.score : "", "s-schlaf") + zahl(3, "Schritte", o.schritte ? Number(o.schritte).toLocaleString("de-DE") : "–", "heute", "s-kstart") + '</div><div class="dsh-s3"><span class="dsh-eye">Randspalte</span><blockquote class="dsh-wort"><span>' + esc(P.jahr || "") + " — " + esc(P.wort || "") + ".</span><small>" + (bisStart > 0 ? "Start in " + bisStart + " Tagen" : "läuft") + "</small></blockquote>" + beitrag + "</div></div>" + '<div class="dsh-kal"><span class="dsh-eye">Kalendarium · diese Woche</span><div class="dsh-kg">' + w.map(t => '<div class="dsh-kt' + (t.heute ? " heute" : "") + (t.zuk ? " zuk" : "") + '"><small>' + t.wt + "</small><b>" + (t.sc == null ? "—" : t.sc) + "</b><em>" + (t.dauer ? dshHm(t.dauer) : "") + '</em><i class="' + (t.abend ? "da" : "") + '"></i></div>').join("") + "</div></div>" + '<div class="dsh-rest"></div>';
   const s = (z, sel) => {
    const x = q(sel);
    if (x) box.querySelector(z).appendChild(x);
@@ -32749,6 +32779,7 @@ function dshHomeBau() {
   s(".dsh-rest", ".hb-mini3");
  }
  hb.prepend(box);
+ dshZielBinden(box);
 }
 
 let homeTag = null;
@@ -50895,6 +50926,15 @@ button.trb-rpe{appearance:none;border:0;cursor:pointer;margin-top:10px;width:aut
     }).join("") + '</div><p class="jp-leise" style="margin-top:12px">Höchstens 3 neue Ziele pro Quartal. Ziele aus früheren Quartalen laufen weiter. Alle 13 Wochen fragt das Dashboard, ob du ein Ziel behältst, kleiner machst oder loslässt.</p>';
   }
   function alles() { dashboard(); fuenf(); bingo(); roadmap(); zeitZeigen(); syncZeigen(); }
+  /* Teil 341: Startseiten-Karte "Ziel 2027" zeigt den heutigen 5-Minuten-Schritt und hakt ihn ab */
+  window.jpHeuteInfo = function () {
+    try {
+      var a = schrittHeute(), z = a && a.ziel ? zielVon(a.ziel) : null;
+      return { akt: a ? { id: a.id, text: a.text, bereich: z ? bereichName(z.bereich) : "Eigener Schritt" } : null,
+        erl: heuteErledigt().map(function (x) { return x.text; }) };
+    } catch (e) { return null; }
+  };
+  window.jpVonAussenErledigt = function (id) { erledigt(id); };
   /* Teil 328: am Dokument statt an #s-ziele - Bingo, Roadmap und 5-Minuten-Modus stehen im Ueberfenster */
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-jp]"); if (!b) return;
@@ -52542,6 +52582,27 @@ html[data-design] main section[id].on:not(.rd-aus) ~ section[id].on:not(.rd-aus)
   html[data-design="alpen"] #home-b .dsh-alpen .hb-essen{ grid-column:span 14 !important; order:10 !important; }
   html[data-design="alpen"] #home-b .dsh-alpen .dsh-cols:is(:has(> div > .hb-ins-tile),:not(:has(> div > .hb-prog))) .hb-essen{ grid-column:span 24 !important; }
 }
+</style>
+<style id="teil341">/* Teil 341: Ziel 2027 hervorgehoben - Wort gross + heutiger Schritt */
+.dsh-ziel2{ gap:8px !important; position:relative; overflow:hidden; border-color:color-mix(in srgb,var(--accent-2) 45%,transparent) !important;
+  background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--accent-2) 22%,transparent),transparent 60%),var(--card-bg,rgba(255,255,255,.04)) !important; }
+.dsh-ziel2 .dsh-zk{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.dsh-ziel2 > b{ font:800 clamp(2rem,3.2vw,2.8rem)/1 Archivo,Sora,Inter,sans-serif !important; letter-spacing:-.02em; color:var(--accent-2) !important;
+  text-shadow:0 0 24px color-mix(in srgb,var(--accent-2) 35%,transparent); }
+.dsh-zb{ display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); font-size:.9rem; line-height:1.3; color:var(--ink); }
+.dsh-zb small{ display:block; font-size:.68rem; color:var(--ink-soft); margin-bottom:2px; letter-spacing:.02em; }
+.dsh-zh{ flex:0 0 auto; width:26px; height:26px; border-radius:50%; border:2px solid var(--accent-2); background:none; color:#0b1220; font:700 14px/1 Inter,sans-serif; display:grid; place-items:center; cursor:pointer; padding:0; }
+.dsh-zb.da .dsh-zh{ background:var(--accent-2); }
+.dsh-zb.da{ color:var(--ink-soft); }
+</style>
+<style id="teil341b">/* Teil 341b: Ziel-Karte in allen Designs */
+.dsh-zg{ display:grid !important; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:18px !important; margin:0 0 12px;  grid-column:1 / -1; width:100%; max-width:none !important; box-sizing:border-box; }
+.dsh-zg .dsh-zg-w{ display:flex; flex-direction:column; gap:2px; }
+.dsh-zg .dsh-zg-w b{ font:800 2.2rem/1 Archivo,Sora,Inter,sans-serif; letter-spacing:-.02em; color:var(--accent-2); text-shadow:0 0 24px color-mix(in srgb,var(--accent-2) 35%,transparent); }
+.dsh-zg .dsh-zg-w em{ font-style:normal; font-size:.75rem; color:var(--ink-soft); }
+@media (max-width:640px){ .dsh-zg{ grid-template-columns:minmax(0,1fr) auto; } .dsh-zg .dsh-zb{ grid-column:1 / -1; grid-row:2; } }
+html[data-design="samt"] .dsh-s3 .dsh-zb{ margin:6px 0 10px; border-radius:0; background:none; border:0; border-top:1px solid var(--rule-soft,rgba(255,255,255,.15)); border-bottom:1px solid var(--rule-soft,rgba(255,255,255,.15)); padding:8px 0; }
+html[data-design="samt"] .dsh-zh{ border-color:var(--accent,#C9A96E); } html[data-design="samt"] .dsh-zb.da .dsh-zh{ background:var(--accent,#C9A96E); }
 </style>
 <style id="teil330">/* Teil 330: Morgen-Prognose (Experiment) */
 .hb-prog{ flex-direction:column !important; align-items:stretch !important; gap:4px !important; }
