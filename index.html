@@ -31059,7 +31059,7 @@ function hbGewChip(z) {
    if (!z.fertig && schrittStufe(v) === "gelb") kl = "hb-gelb";
   }
  }
- if (z.periode && !z.fertig) txt += " · " + z.periode.ist + "/" + z.periode.soll + " " + z.periode.wort;
+ if (z.periode) txt = z.def.kurz || txt;
  const tipp = !z.fertig && z.def.manuell && !homeTag;
  const g7 = (hbGew7 || []).map(t => {
   const x = t.zeilen.find(y => y.def.name === z.def.name);
@@ -53149,10 +53149,9 @@ html[data-design] main section[id].on:not(.rd-aus) ~ section[id].on:not(.rd-aus)
   html[data-design="alpen"] #home-b .dsh-alpen .hb-essen{ grid-column:span 14 !important; order:10 !important; }
   /* Teil 349 (Alex): Heute gegessen so breit wie HRV (rechte 9 Spalten), darunter Wochenfokus; links Prognose/Insight */
   html[data-design="alpen"] #home-b .dsh-alpen .dsh-cols{ grid-auto-flow:row dense !important; }
-  html[data-design="alpen"] #home-b .dsh-alpen .hb-prog, html[data-design="alpen"] #home-b .dsh-alpen .hb-ins-tile{ grid-column:1 / span 15 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-prog, html[data-design="alpen"] #home-b .dsh-alpen .hb-ins-tile{ grid-column:1 / span 10 !important; }   /* 349e: Breite Planer */
   html[data-design="alpen"] #home-b .dsh-alpen .hb-essen{ grid-column:16 / span 9 !important; order:10 !important; }
-  html[data-design="alpen"] #home-b .dsh-alpen .hb-wf-k{ grid-column:16 / span 9 !important; order:11 !important; grid-row:auto !important; }
-  html[data-design="alpen"] #home-b .dsh-alpen .dsh-cols:not(:has(> div > .hb-prog)):not(:has(> div > .hb-ins-tile)) .hb-wf-k{ grid-column:1 / span 15 !important; }
+  html[data-design="alpen"] #home-b .dsh-alpen .hb-wf-k{ grid-column:11 / span 5 !important; order:9 !important; grid-row:auto !important; }   /* 349e: zwischen Prognose und Essen, Breite Termine */
 }
 </style>
 <style id="teil341">/* Teil 341: Ziel 2027 hervorgehoben - Wort gross + heutiger Schritt */
