@@ -1686,6 +1686,11 @@
   { url: url(), Entscheidung: "Abends kein Handy im Schlafzimmer", "date:Datum:start": iso(tag(10)), Bereich: "Gesundheit", Erwartung: "Schneller einschlafen", "date:Prüfdatum:start": iso(tag(-20)), Status: "offen" },
   { url: url(), Entscheidung: "Kurs Prozessmanagement gebucht", "date:Datum:start": iso(tag(70)), Bereich: "Lernen", Erwartung: "Workshop-Methoden sicherer", "date:Prüfdatum:start": iso(tag(40)), Status: "geprüft", Ergebnis: "Methoden im Workshop direkt genutzt", Bewertung: "richtig" }
  ];
+ /* Teil 346: Planer-Bloecke nur im Dashboard (nicht im Google Kalender) */
+ R.planer = [
+  { url: url(), Titel: "Lesen + runterfahren", "date:Start:start": iso(tag(0)) + "T21:00", "date:Ende:start": iso(tag(0)) + "T22:00", Bereich: "Privat", Aktiv: "__YES__" },
+  { url: url(), Titel: "Wochenplanung", "date:Start:start": iso(tag(-1)) + "T08:30", "date:Ende:start": iso(tag(-1)) + "T09:00", Bereich: "Arbeit", Aktiv: "__YES__" }
+ ];
  const q = Math.floor(heute.getMonth() / 3) + 1;
  R.ziele = [ [ "10 Klimmzüge am Stück", "Fitness", 6, 8, 10, "Wdh." ], [ "Ø 7 h Schlaf", "Gesundheit", 6.4, 7, 7, "h" ], [ "12 Bücher im Jahr", "Lernen", 0, 8, 12, "Bücher" ], [ "Notgroschen 6 Monatsausgaben", "Finanzen", 2, 4.5, 6, "Monate" ], [ "Jeden Sonntag Familienzeit", "Familie", 0, 9, 12, "Sonntage" ], [ "Zertifikat Change Management", "Karriere", 0, 60, 100, "%" ] ].map(([ti, b, s, i, z, e], k) => ({
   url: url(),
@@ -9116,6 +9121,7 @@ const DS = {
  uhr: "demo-uhr",
  uwo: "demo-uwo",
  entsch: "demo-entsch",
+ planer: "demo-planer",
  finm: "demo-finm",
  jfrei: "demo-jfrei",
  ausr: "demo-ausr"
@@ -9152,6 +9158,7 @@ const VIEWS = {
  uhrAlt: "demo-uhrAlt",
  uwo: "demo-uwo",
  entsch: "demo-entsch",
+ planer: "demo-planer",
  ernaehrung: "demo-ernaehrung",
  ernfav: "demo-ernfav",
  lm: "demo-lm",
@@ -9888,6 +9895,37 @@ const EN_PROP = {
  bewertung: {
   name: "Bewertung",
   kind: "select"
+ }
+};
+
+const PB = {
+ titel: "titel",
+ start: "start",
+ ende: "ende",
+ bereich: "bereich",
+ aktiv: "aktiv"
+};
+
+const PB_PROP = {
+ titel: {
+  name: "Titel",
+  kind: "text"
+ },
+ start: {
+  name: "Start",
+  kind: "date"
+ },
+ ende: {
+  name: "Ende",
+  kind: "date"
+ },
+ bereich: {
+  name: "Bereich",
+  kind: "select"
+ },
+ aktiv: {
+  name: "Aktiv",
+  kind: "checkbox"
  }
 };
 
@@ -12937,6 +12975,13 @@ const NOTION_TABLES = [ {
  prop: EN_PROP,
  ids: EN,
  sort: "datum"
+}, {
+ key: "planer",
+ ds: DS.planer,
+ view: VIEWS.planer,
+ prop: PB_PROP,
+ ids: PB,
+ sort: "start"
 } ];
 
 const NOTION_PAGE_SIZE = 100;
@@ -13276,6 +13321,7 @@ const state = {
  uhrAlt: null,
  uwo: null,
  entsch: null,
+ planer: null,
  ern: null,
  ernfav: null,
  lm: null,
@@ -32870,7 +32916,69 @@ const kalPlus = (iso, n) => {
 
 const kalDat = iso => new Date(iso + "T12:00:00");
 
+function plMischen() {
+ if (!state.planer) return;
+ state.cal = state.cal || {};
+ for (const d in state.cal) if (state.cal[d].some(e => e.lokal)) state.cal[d] = state.cal[d].filter(e => !e.lokal);
+ state.planer.forEach(r => {
+  const c = r.cellValuesByFieldId || {};
+  if (!c[PB.aktiv] || !c[PB.start]) return;
+  const st = String(c[PB.start]), en = String(c[PB.ende] || ""), d = st.slice(0, 10);
+  if (!/T\d\d:\d\d/.test(st)) return;
+  (state.cal[d] = state.cal[d] || []).push({
+   zeit: st.slice(11, 16),
+   ende: en.slice(0, 10) === d ? en.slice(11, 16) : "",
+   titel: String(c[PB.titel] || ""),
+   id: "pl_" + r.id,
+   extern: false,
+   bereich: selName(c[PB.bereich]) || "",
+   planer: true,
+   lokal: true
+  });
+ });
+ for (const d in state.cal) state.cal[d].sort((x, y) => x.zeit < y.zeit ? -1 : 1);
+}
+
+const plRec = id => (state.planer || []).find(r => "pl_" + r.id === id);
+
+async function plAnlegen(d, titel, von, bis, bereich) {
+ const f = {};
+ f[PB.titel] = titel;
+ f[PB.start] = d + "T" + von;
+ f[PB.ende] = d + "T" + bis;
+ f[PB.bereich] = bereich || "Arbeit";
+ f[PB.aktiv] = true;
+ const neu = await notionCreate(DS.planer, PB_PROP, f);
+ if (!neu || !neu.id) throw new Error("Antwort von Notion unerwartet — neu laden und prüfen");
+ const cc = neu.cellValuesByFieldId = {};
+ for (const k in f) cc[k] = f[k];
+ cc[PB.bereich] = {
+  name: f[PB.bereich]
+ };
+ (state.planer = state.planer || []).push(neu);
+ plMischen();
+}
+
+async function plAendern(id, felder) {
+ const r = plRec(id);
+ if (!r) throw new Error("Block nicht gefunden");
+ const f = {};
+ if (felder.summary != null) f[PB.titel] = felder.summary;
+ if (felder.startTime) f[PB.start] = felder.startTime.slice(0, 16);
+ if (felder.endTime) f[PB.ende] = felder.endTime.slice(0, 16);
+ if (felder.bereich) f[PB.bereich] = felder.bereich;
+ if (felder.aktiv === false) f[PB.aktiv] = false;
+ await notionUpdate(r.id, PB_PROP, f);
+ const cc = r.cellValuesByFieldId = r.cellValuesByFieldId || {};
+ for (const k in f) cc[k] = k === PB.bereich ? {
+  name: f[k]
+ } : f[k];
+}
+
 function kalDaten(allDays) {
+ try {
+  plMischen();
+ } catch (e) {}
  const rec = computeRecovery(allDays || []), U = new Map, rz = new Map, ur = uzRecs();
  ur.forEach(z => U.set(z.d, z));
  const rv = ur.filter(z => z.readiness != null);
@@ -33280,14 +33388,18 @@ function kalBlockForm(d) {
  if (!kalBlock.offen) return '<span class="kd-plus-r"><button type="button" class="lx-tap kd-plus" data-kalblock="auf">+ Block</button>' + '<button type="button" class="lx-tap" data-kalblock="diktat">✦ Tag diktieren</button></span>';
  const jetzt = new Date, h = Math.min(22, jetzt.getHours() + 1), v = kalBlock.von || String(h).padStart(2, "0") + ":00";
  const b = kalBlock.bis || String(Math.min(23, +v.slice(0, 2) + 1)).padStart(2, "0") + ":" + v.slice(3, 5);
- return '<div class="kd-form"><input type="text" class="kd-f-titel" placeholder="Was planst du? z. B. Deep Work" value="' + esc(kalBlock.titel) + '"' + (kalBlock.busy ? " disabled" : "") + ">" + '<div class="kd-f-zeit"><label>von <input type="time" class="kd-f-von" value="' + esc(v) + '"></label><label>bis <input type="time" class="kd-f-bis" value="' + esc(b) + '"></label></div>' + '<div class="kd-f-ber">' + KAL_BEREICH.map(([n]) => '<button type="button" class="lx-tap' + (kalBlock.bereich === n ? " on" : "") + '" data-kalber="' + n + '">' + n + "</button>").join("") + "</div>" + (kalBlock.edit ? '<div class="kd-f-go"><button type="button" class="lx-tap kd-f-save" data-kalblock="aendern"' + (kalBlock.busy ? " disabled" : "") + ">" + (kalBlock.busy ? "speichert …" : "Änderung speichern") + "</button>" + '<button type="button" class="lx-tap kd-f-weg" data-kalblock="loeschen"' + (kalBlock.busy ? " disabled" : "") + ">Löschen</button>" + '<button type="button" class="lx-tap" data-kalblock="zu">Abbrechen</button></div>' : '<div class="kd-f-go"><button type="button" class="lx-tap kd-f-save" data-kalblock="speichern"' + (kalBlock.busy ? " disabled" : "") + ">" + (kalBlock.busy ? "speichert …" : "In Kalender eintragen") + "</button>" + '<button type="button" class="lx-tap" data-kalblock="zu">Abbrechen</button></div>') + (kalBlock.msg ? '<p class="hab-msg ' + kalBlock.art + '">' + kalBlock.msg + "</p>" : "") + '<p class="kd-f-hinweis">' + esc(kalBlock.edit ? "Ändert den Termin am " + kosDatum(d) + " in deinem Google Kalender." : "Landet als Termin am " + kosDatum(d) + " in deinem Google Kalender.") + "</p></div>";
+ return '<div class="kd-form"><input type="text" class="kd-f-titel" placeholder="Was planst du? z. B. Deep Work" value="' + esc(kalBlock.titel) + '"' + (kalBlock.busy ? " disabled" : "") + ">" + '<div class="kd-f-zeit"><label>von <input type="time" class="kd-f-von" value="' + esc(v) + '"></label><label>bis <input type="time" class="kd-f-bis" value="' + esc(b) + '"></label></div>' + '<div class="kd-f-ber">' + KAL_BEREICH.map(([n]) => '<button type="button" class="lx-tap' + (kalBlock.bereich === n ? " on" : "") + '" data-kalber="' + n + '">' + n + "</button>").join("") + "</div>" + (kalBlock.edit ? '<div class="kd-f-go"><button type="button" class="lx-tap kd-f-save" data-kalblock="aendern"' + (kalBlock.busy ? " disabled" : "") + ">" + (kalBlock.busy ? "speichert …" : "Änderung speichern") + "</button>" + '<button type="button" class="lx-tap kd-f-weg" data-kalblock="loeschen"' + (kalBlock.busy ? " disabled" : "") + ">Löschen</button>" + '<button type="button" class="lx-tap" data-kalblock="zu">Abbrechen</button></div>' : kalGoogleHaken() + '<div class="kd-f-go"><button type="button" class="lx-tap kd-f-save" data-kalblock="speichern"' + (kalBlock.busy ? " disabled" : "") + ">" + (kalBlock.busy ? "speichert …" : kalBlock.google ? "In Kalender eintragen" : "Im Planer speichern") + "</button>" + '<button type="button" class="lx-tap" data-kalblock="zu">Abbrechen</button></div>') + (kalBlock.msg ? '<p class="hab-msg ' + kalBlock.art + '">' + kalBlock.msg + "</p>" : "") + '<p class="kd-f-hinweis">' + esc(kalBlock.edit ? "Ändert " + (String(kalBlock.edit).startsWith("pl_") ? "den Planer-Block" : "den Termin in deinem Google Kalender") + " am " + kosDatum(d) + "." : kalBlock.google ? "Landet als Termin am " + kosDatum(d) + " in deinem Google Kalender." : "Bleibt nur im Planer (Notion), nicht im Google Kalender.") + "</p></div>";
+}
+
+function kalGoogleHaken() {
+ return '<button type="button" class="kd-f-google' + (kalBlock.google ? " on" : "") + '" data-kalgoogle="1" role="checkbox" aria-checked="' + !!kalBlock.google + '">' + '<i aria-hidden="true">' + (kalBlock.google ? "✓" : "") + "</i><span>" + esc("Auch in Google Kalender") + "</span></button>";
 }
 
 function kalDiktatForm(d) {
  const L = kalBlock.dListe;
  let x = '<div class="kd-form">';
- if (!L) x += '<textarea class="kd-d-text" rows="3" placeholder="z. B. 9 bis 11 Deep Work Onboarding, 12:30 Mittagsspaziergang, 17 Uhr Training Beine, 21 Uhr Tag reflektieren"' + (kalBlock.busy ? " disabled" : "") + ">" + esc(kalBlock.dText || "") + "</textarea>" + '<div class="kd-f-go"><button type="button" class="lx-tap kd-f-save" data-kalblock="dschaetzen"' + (kalBlock.busy || !jfSampleDa() ? " disabled" : "") + ">" + (kalBlock.busy ? "Claude plant …" : "✦ In Blöcke aufteilen") + "</button>" + '<button type="button" class="lx-tap" data-kalblock="zu">Abbrechen</button></div>' + (jfSampleDa() ? "" : '<p class="kd-f-hinweis">Claude ist hier nicht verfügbar — „+ Block“ nutzen.</p>'); else x += '<ul class="hb-es-liste">' + L.map((b, i) => "<li><b>" + esc(b.von + "–" + b.bis) + "</b><span>" + esc(b.titel) + "<small>" + esc(b.bereich) + '</small></span><button type="button" class="hb-es-weg" data-kaldweg="' + i + '" aria-label="entfernen">×</button></li>').join("") + "</ul>" + '<div class="kd-f-go"><button type="button" class="lx-tap kd-f-save" data-kalblock="dspeichern"' + (kalBlock.busy || !L.length ? " disabled" : "") + ">" + (kalBlock.busy ? "trägt ein …" : "Alle in Kalender (" + L.length + ")") + "</button>" + '<button type="button" class="lx-tap" data-kalblock="dzurueck">Text ändern</button><button type="button" class="lx-tap" data-kalblock="zu">Abbrechen</button></div>';
- return x + (kalBlock.msg ? '<p class="hab-msg ' + kalBlock.art + '">' + kalBlock.msg + "</p>" : "") + '<p class="kd-f-hinweis">' + esc("Für " + kosDatum(d) + " · landet in deinem Google Kalender.") + "</p></div>";
+ if (!L) x += '<textarea class="kd-d-text" rows="3" placeholder="z. B. 9 bis 11 Deep Work Onboarding, 12:30 Mittagsspaziergang, 17 Uhr Training Beine, 21 Uhr Tag reflektieren"' + (kalBlock.busy ? " disabled" : "") + ">" + esc(kalBlock.dText || "") + "</textarea>" + '<div class="kd-f-go"><button type="button" class="lx-tap kd-f-save" data-kalblock="dschaetzen"' + (kalBlock.busy || !jfSampleDa() ? " disabled" : "") + ">" + (kalBlock.busy ? "Claude plant …" : "✦ In Blöcke aufteilen") + "</button>" + '<button type="button" class="lx-tap" data-kalblock="zu">Abbrechen</button></div>' + (jfSampleDa() ? "" : '<p class="kd-f-hinweis">Claude ist hier nicht verfügbar — „+ Block“ nutzen.</p>'); else x += '<ul class="hb-es-liste">' + L.map((b, i) => "<li><b>" + esc(b.von + "–" + b.bis) + "</b><span>" + esc(b.titel) + "<small>" + esc(b.bereich) + '</small></span><button type="button" class="hb-es-weg" data-kaldweg="' + i + '" aria-label="entfernen">×</button></li>').join("") + "</ul>" + kalGoogleHaken() + '<div class="kd-f-go"><button type="button" class="lx-tap kd-f-save" data-kalblock="dspeichern"' + (kalBlock.busy || !L.length ? " disabled" : "") + ">" + (kalBlock.busy ? "trägt ein …" : (kalBlock.google ? "Alle in Kalender (" : "Alle in Planer (") + L.length + ")") + "</button>" + '<button type="button" class="lx-tap" data-kalblock="dzurueck">Text ändern</button><button type="button" class="lx-tap" data-kalblock="zu">Abbrechen</button></div>';
+ return x + (kalBlock.msg ? '<p class="hab-msg ' + kalBlock.art + '">' + kalBlock.msg + "</p>" : "") + '<p class="kd-f-hinweis">' + esc("Für " + kosDatum(d) + (kalBlock.google ? " · landet in deinem Google Kalender." : " · bleibt nur im Planer.")) + "</p></div>";
 }
 
 async function kalDiktatSchaetzen(d) {
@@ -33351,6 +33463,15 @@ async function kalDiktatSpeichern(d) {
  const fehl = [];
  let n = 0;
  for (const b of kalBlock.dListe) {
+  if (!kalBlock.google) {
+   try {
+    await plAnlegen(d, b.titel, b.von, b.bis, b.bereich);
+    n++;
+   } catch (e) {
+    fehl.push(b);
+   }
+   continue;
+  }
   try {
    const res = await mcp.callTool(GCAL, "create_event", {
     summary: b.titel,
@@ -33384,7 +33505,7 @@ async function kalDiktatSpeichern(d) {
   dText: ""
  });
  kalBlock.art = fehl.length ? "bad" : "ok";
- kalBlock.msg = (n ? "✓ " + n + (n === 1 ? " Block" : " Blöcke") + " eingetragen. " : "") + (fehl.length ? fehl.length + " nicht gespeichert — nochmal versuchen." : "");
+ kalBlock.msg = (n ? "✓ " + n + (n === 1 ? " Block" : " Blöcke") + (kalBlock.google ? " eingetragen. " : " im Planer. ") : "") + (fehl.length ? fehl.length + " nicht gespeichert — nochmal versuchen." : "");
  renderKalender(g1AllDays);
 }
 
@@ -33406,6 +33527,25 @@ async function kalBlockSpeichern(d) {
  kalBlock.busy = true;
  kalBlock.msg = "";
  renderKalender(g1AllDays);
+ if (!kalBlock.google) {
+  try {
+   await plAnlegen(d, t.trim(), v, b, kalBlock.bereich);
+   Object.assign(kalBlock, {
+    offen: false,
+    titel: "",
+    von: "",
+    bis: "",
+    art: "ok",
+    msg: "✓ " + esc(t.trim()) + " " + v + "–" + b + " im Planer"
+   });
+  } catch (e) {
+   kalBlock.art = "bad";
+   kalBlock.msg = "Nicht gespeichert: " + esc(String(e && e.message || e));
+  }
+  kalBlock.busy = false;
+  renderKalender(g1AllDays);
+  return;
+ }
  try {
   const res = await mcp.callTool(GCAL, "create_event", {
    summary: t.trim(),
@@ -33486,6 +33626,15 @@ function kalBearbeiten(d, id) {
 }
 
 async function kalTerminAendern(d, id, felder, neu) {
+ if (String(id).startsWith("pl_")) {
+  await plAendern(id, Object.assign({}, felder, {
+   bereich: neu && neu.bereich
+  }));
+  const e0 = kalEintrag(d, id);
+  if (e0) Object.assign(e0, neu);
+  if (state.cal && state.cal[d]) state.cal[d].sort((x, y) => x.zeit < y.zeit ? -1 : 1);
+  return;
+ }
  const res = await mcp.callTool(GCAL, "update_event", Object.assign({
   eventId: id,
   notificationLevel: "NONE"
@@ -33549,10 +33698,33 @@ async function kalBlockAendern(d) {
 async function kalBlockLoeschen(d) {
  const id = kalBlock.edit, e = kalEintrag(d, id);
  if (!e || kalBlock.busy || !mcp) return;
- if (!await frage("„" + e.titel + "“ aus dem Google Kalender löschen?", "Löschen")) return;
+ if (!await frage("„" + e.titel + "“ " + (e.lokal ? "aus dem Planer" : "aus dem Google Kalender") + " löschen?", "Löschen")) return;
  kalBlock.busy = true;
  kalBlock.msg = "";
  renderKalender(g1AllDays);
+ if (e.lokal) {
+  try {
+   await plAendern(id, {
+    aktiv: false
+   });
+   state.cal[d] = state.cal[d].filter(x => x !== e);
+   Object.assign(kalBlock, {
+    offen: false,
+    edit: null,
+    titel: "",
+    von: "",
+    bis: "",
+    art: "ok",
+    msg: "✓ " + esc(e.titel) + " gelöscht"
+   });
+  } catch (err) {
+   kalBlock.art = "bad";
+   kalBlock.msg = "Nicht gelöscht: " + esc(String(err && err.message || err));
+  }
+  kalBlock.busy = false;
+  renderKalender(g1AllDays);
+  return;
+ }
  try {
   const res = await mcp.callTool(GCAL, "delete_event", {
    eventId: id,
@@ -33793,11 +33965,13 @@ function renderKalender(allDays) {
     edit: null,
     titel: "",
     von: "",
-    bis: ""
+    bis: "",
+    google: false
    }); else if (a === "diktat") Object.assign(kalBlock, {
     diktat: true,
     offen: false,
-    msg: ""
+    msg: "",
+    google: false
    }); else if (a === "dschaetzen") {
     kalDiktatSchaetzen(dd);
     return;
@@ -33845,6 +34019,17 @@ function renderKalender(allDays) {
   if (b.dataset.kaldweg) {
    kalBlock.dListe.splice(+b.dataset.kaldweg, 1);
    if (!kalBlock.dListe.length) kalBlock.dListe = null;
+   renderKalender(g1AllDays);
+   return;
+  }
+  if (b.dataset.kalgoogle) {
+   const f = tg.querySelector(".kd-f-titel");
+   if (f) kalBlock.titel = f.value;
+   [ "von", "bis" ].forEach(k => {
+    const i = tg.querySelector(".kd-f-" + k);
+    if (i) kalBlock[k] = i.value;
+   });
+   kalBlock.google = !kalBlock.google;
    renderKalender(g1AllDays);
    return;
   }
@@ -46940,6 +47125,11 @@ let renderVertagt = false;
 
 function render() {
  try {
+  plMischen();
+ } catch (e) {
+  console.error("Teil 346 Planer", e);
+ }
+ try {
   ruhtAnwenden();
  } catch (e) {
   console.error("Teil 301 ruht", e);
@@ -52914,6 +53104,13 @@ html[data-design="samt"] .kd-hz-kopf b{ font:500 1.15rem "Cormorant Garamond",Ge
 html[data-design="samt"] .kd-hz-b b{ font:500 .95rem/1.2 "Cormorant Garamond",Georgia,serif; }
 html[data-design="samt"] .kd-hz-sum{ border-radius:0; background:none; border:1px solid rgba(201,169,110,.4); color:#C9A96E; letter-spacing:.08em; }
 html[data-design="samt"] .kd-tag-hz{ --kd-jetzt:#C9A96E; }
+</style>
+<style id="teil346">/* Teil 346: Haken "Auch in Google Kalender" */
+.kd-f-google{ display:inline-flex; align-items:center; gap:10px; margin:2px 0 4px; padding:4px 2px; background:none; border:0; color:var(--ink); font:500 .85rem Inter,system-ui,sans-serif; cursor:pointer; text-align:left; }
+.kd-f-google i{ width:22px; height:22px; flex:0 0 22px; border-radius:7px; border:2px solid var(--rule-strong,rgba(255,255,255,.3)); display:grid; place-items:center; font:800 13px/1 Inter,sans-serif; font-style:normal; color:#0b1220; }
+.kd-f-google.on i{ background:var(--accent-2,#7dd3fc); border-color:var(--accent-2,#7dd3fc); }
+html[data-design="samt"] .kd-f-google i{ border-radius:2px; border-color:rgba(201,169,110,.6); }
+html[data-design="samt"] .kd-f-google.on i{ background:#C9A96E; border-color:#C9A96E; color:#1a1612; }
 </style>
 <style id="teil330">/* Teil 330: Morgen-Prognose (Experiment) */
 .hb-prog{ flex-direction:column !important; align-items:stretch !important; gap:4px !important; }
