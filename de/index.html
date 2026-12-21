@@ -32646,7 +32646,8 @@ function dshBogen(all) {
  try {
   prot = dayProtokoll(heute);
  } catch (e) {}
- prot.filter(x => /^\d{1,2}:\d{2}$/.test(x.zeit)).forEach(x => {
+ const mobDa = prot.some(x => x.art === "Mobility");
+ prot.filter(x => /^\d{1,2}:\d{2}$/.test(x.zeit) && !(mobDa && x.art === "Training" && /mobil/i.test(x.titel))).forEach(x => {
   const p = x.zeit.split(":").map(Number);
   marken.push({
    m: p[0] * 60 + p[1],
@@ -32668,13 +32669,14 @@ function dshBogen(all) {
  let h = '<svg class="dsh-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + '<path class="dsh-grat2" d="M0 100V78l6-5 5 4 7-9 5 6 6-8 7 7 5-3 6 6 8-10 5 7 6-5 5 5 7-8 6 8 7-4 4 3 5-2V100Z"/>' + '<path class="dsh-grat" d="M0 100V86l8-6 6 5 9-11 5 7 8-9 6 8 7-4 8 8 6-6 7 5 9-10 6 7 5-4 6 5 4-3V100Z"/>' + '<path class="dsh-arc" d="M2 88 Q50 -52 98 88"/></svg>';
  const breite = Math.max(320, (document.documentElement.clientWidth || 1e3) - 40), abst = 24 / breite * 100, reihen = [];
  marken.slice(-30).forEach(mk => {
-  const x = 2 + Math.max(0, Math.min(1, (mk.m - 360) / 960)) * 96, vg = mk.m <= jetztMin;
+  const p = pos(mk.m), x = p.x, vg = mk.m <= jetztMin;
   let r = reihen.findIndex(l => x - l >= abst);
   if (r < 0) {
    r = reihen.length;
    reihen.push(x);
   } else reihen[r] = x;
-  h += '<span class="dsh-mk dsh-mk-s' + (vg ? " vg" : "") + (mk.termin ? " termin" : "") + '" style="left:' + x.toFixed(1) + "%;bottom:" + (8 + r * 24) + 'px" title="' + esc(mk.t) + '" tabindex="0"><i>' + esc(mk.ic || "") + "</i><em>" + esc(mk.t) + "</em></span>";
+  const off = (p.y < 40 ? 1 : -1) * r * 23;
+  h += '<span class="dsh-mk dsh-mk-s' + (vg ? " vg" : "") + (mk.termin ? " termin" : "") + '" style="left:' + x.toFixed(1) + "%;top:calc(" + p.y.toFixed(1) + "% + " + off + 'px)" title="' + esc(mk.t) + '" tabindex="0"><i>' + esc(mk.ic || "") + "</i><em>" + esc(mk.t) + "</em></span>";
  });
  h += '<span class="dsh-sonne" style="left:' + j.x.toFixed(1) + "%;top:" + j.y.toFixed(1) + '%"><i></i><em>jetzt</em></span>';
  return h;
@@ -52508,7 +52510,7 @@ html[data-design] main section[id].on:not(.rd-aus) ~ section[id].on:not(.rd-aus)
 </style>
 <style id="teil338">/* Teil 338: Vergleich mit Vorwoche */ .zs-sheet .zs-skala.zs-wa-rel{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.zs-sheet .zs-skala.zs-wa-rel .chip{white-space:nowrap}.zs-sheet .hub-grid.zs-wa-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.zs-sheet .zs-wa-f .hub-wert{font-size:1.35rem}.zs-sheet .zs-wa-f .rsb-mini{font-size:.6rem}.zs-wa-vor{margin-top:10px;font-style:italic}</style>
 <style id="teil339">/* Teil 339: Symbole auf dem Sonnenbogen */
-.dsh-mk.dsh-mk-s{ pointer-events:auto; cursor:default; z-index:1; transform:translateX(-50%); top:auto; }
+.dsh-mk.dsh-mk-s{ pointer-events:auto; cursor:default; z-index:1; transform:translate(-50%,-50%); bottom:auto; }
 .dsh-mk.dsh-mk-s i{ width:22px; height:22px; display:grid; place-items:center; font-style:normal; font-size:12px; line-height:1; opacity:.7;
   background:color-mix(in srgb,var(--himmel-b,#111) 70%,transparent); border:1px solid rgba(255,255,255,.35); box-shadow:none; }
 .dsh-mk.dsh-mk-s.vg i{ opacity:1; border-color:var(--accent-2); box-shadow:0 0 10px color-mix(in srgb,var(--accent-2) 55%,transparent); }
