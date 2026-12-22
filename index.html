@@ -41173,6 +41173,12 @@ function dshHomeBau() {
   s(".dsh-c3", ".hb-monat");
   s(".dsh-c3", ".hb-essen");
   s(".dsh-c3", ".hb-wf-k");
+  if (q(".hb-sup-k")) {
+   box.querySelector(".dsh-c3").insertAdjacentHTML("beforeend", '<div class="dsh-mitte"></div>');
+   s(".dsh-mitte", ".hb-sup-k");
+   const pr = box.querySelector(".hb-prog");
+   if (pr) box.querySelector(".dsh-mitte").appendChild(pr);
+  }
  } else {
   const o = all.find(x => x.d === heute) || all[all.length - 1] || {};
   let rec = null;
@@ -41197,6 +41203,7 @@ function dshHomeBau() {
   s(".dsh-rest", ".uz-hrv");
   s(".dsh-rest", ".hb-monat");
   s(".dsh-rest", ".hb-essen");
+  s(".dsh-rest", ".hb-sup-k");
   s(".dsh-rest", ".hb-mini3");
  }
  hb.prepend(box);
@@ -61425,6 +61432,16 @@ html[data-design] #home-b .dsh .hb-mini3.hb-mit-nacht, #home-b .hb-mini3.hb-mit-
 }
 .uz-nacht > .uz-n-kz, .uz-nacht > .uz-n-achse, .uz-nacht > .uz-n-leg, .uz-nacht > .uz-n-st, .uz-n-st > .uz-n-band{ width:100%; align-self:stretch; box-sizing:border-box;
 }
+</style>
+<style id="teil383">
+/* Teil 383: Supplemente am PC auch in Alpenglühen und Samt & Gold */
+html[data-design="alpen"] #home-b .dsh-mitte{ display:contents; }
+html[data-design="alpen"] #home-b .dsh-mitte > .hb-sup-k{ grid-column:span 10; order:9; }
+@media (min-width:1200px){
+  html[data-design="alpen"] #home-b .dsh-alpen .dsh-mitte{ display:flex; flex-direction:column; gap:inherit; grid-column:11 / span 6; grid-row:3; min-width:0; }
+  html[data-design="alpen"] #home-b .dsh-mitte > *{ flex:1 1 auto; min-width:0; box-sizing:border-box; }
+}
+html:root[data-design="samt"] #home-b .dsh-rest > .hb-sup-k{ border:0 !important; border-top:1px solid rgba(201,169,110,.22) !important; border-radius:0 !important; background:none !important; box-shadow:none !important; padding:14px 0 0 !important; margin:0 !important; }
 </style>
 <style id="teil382">
 /* Teil 382: Symbol des gewählten Untertabs war in Alpenglühen hellblau auf hellblau */
