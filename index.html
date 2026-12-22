@@ -33401,7 +33401,7 @@ const b3d = (() => {
   return sz;
  };
  B.wort = A => {
-  const sz = welt(A, {
+  const jz = JZ[A.d.j || 0], sz = welt(A, {
    hz: .24,
    so: [ -8, 13, 16 ],
    nebel: 90
@@ -33428,12 +33428,13 @@ const b3d = (() => {
   ferne(sz, A, 8.2, tief(p.fe), -44, .8);
   ferne(sz, A, 5.4, tief(p.fe), -26, 1.5);
   const f = (x, z) => yb + (fb(x * .22, z * .22) - .5) * 1.2 * sanft(1, 6, Math.abs(z)) - Math.max(0, z - .6) * .2;
-  sz.add(land(linie(-b, b, Math.round(b * 2.4)), linie(-16, 7, 28), f, (x, y, z) => fb(x * .6, z * .6) > .36 ? p.sn : "#d8d6e4"));
-  const T = [];
+  sz.add(land(linie(-b, b, Math.round(b * 2.4)), linie(-16, 7, 28), f, (x, y, z) => fb(x * .6, z * .6) > .36 ? jz.la ? jz.bo[0] : p.sn : jz.la ? jz.bo[1] : "#d8d6e4"));
+  const T = [], N = [];
   for (let i = 0; i < A.w * 1.1; i++) {
    const x = (rnd() - .5) * A.w * 1.05, z = -5 - rnd() * 10;
-   T.push([ x, f(x, z) - .05, z, .8 + rnd() * .8 ]);
+   (jz.la && i % 2 ? N : T).push([ x, f(x, z) - .05, z, .8 + rnd() * .8 ]);
   }
+  laub(sz, N, jz.la);
   for (let i = 0; i < br * 5; i++) {
    const x = xm + (rnd() - .5) * (br + 5), z = -2.4 - rnd() * 5;
    T.push([ x, f(x, z) - .05, z, 1.5 + rnd() * 1.1 ]);
@@ -33446,6 +33447,204 @@ const b3d = (() => {
    laterne(sz, xm + br / 2 + 1.1, yb, .5, 1.2);
   }
   if (A.tz === "nacht") sterne(sz, A, 50);
+  return sz;
+ };
+ const JZ = [ {
+  bo: [ "#f4f1f4", "#d5d6e6" ],
+  wa: "#6f8a86",
+  fe: "#a9a6bd",
+  la: null,
+  dach: "#f6f3f5"
+ }, {
+  bo: [ "#86b453", "#6d9d47" ],
+  wa: "#4c7f4c",
+  fe: "#6f9464",
+  la: [ "#f6b9cc", "#fbe3ea", "#a8cf6a" ],
+  dach: "#8a5a48",
+  bl: [ "#ffe066", "#ffffff", "#f490b0" ]
+ }, {
+  bo: [ "#6a9a3e", "#588636" ],
+  wa: "#2f6240",
+  fe: "#557f58",
+  la: [ "#4d8a3a", "#5f9c42", "#3f7a38" ],
+  dach: "#8f4f3c",
+  bl: [ "#ffd84a", "#e8553f" ]
+ }, {
+  bo: [ "#b39a4c", "#967a3c" ],
+  wa: "#4d5f3a",
+  fe: "#9c6a4a",
+  la: [ "#e88a2c", "#d9582a", "#f2bb3c", "#b8402c" ],
+  dach: "#7d4636"
+ } ];
+ const haus = (b, h, t, dh, o = {}) => {
+  const g = new THREE.Group, wa = mat(o.wand || "#efe3d2"), ho = mat(o.holz || "#7a4a32"), un = h * .55;
+  g.add(setz(netz(new THREE.BoxGeometry(b, un + .6, t), wa), 0, un / 2 - .3, 0), setz(netz(new THREE.BoxGeometry(b * 1.02, h - un, t * 1.02), o.holz === 0 ? wa : ho), 0, un + (h - un) / 2, 0));
+  const f = (q, z) => {
+   const s = new THREE.Shape;
+   s.moveTo(-b * q, 0);
+   s.lineTo(0, dh * (q / .5));
+   s.lineTo(b * q, 0);
+   s.closePath();
+   const m = new THREE.ExtrudeGeometry(s, {
+    depth: z,
+    bevelEnabled: false
+   });
+   m.translate(0, 0, -z / 2);
+   return m;
+  };
+  g.add(setz(netz(f(.5, t), o.holz === 0 ? wa : ho), 0, h, 0));
+  const L = Math.hypot(b * .5, dh) * 1.22, w = Math.atan2(dh, b * .5);
+  for (const s of [ -1, 1 ]) {
+   const d = netz(new THREE.BoxGeometry(L, o.dick || .12, t * 1.3), mat(o.dach));
+   d.rotation.z = -s * w;
+   d.position.set(s * b * .29, h + dh * .44 + (o.dick || .12) * .5, 0);
+   g.add(d);
+  }
+  const fe = new THREE.MeshBasicMaterial({
+   color: C(o.licht ? "#ffc873" : "#3c4a5a").multiplyScalar(o.licht ? 1.7 : 1)
+  });
+  for (const y of [ un * .5, un + (h - un) * .5 ]) for (const x of [ -b * .26, b * .26 ]) g.add(setz(new THREE.Mesh(new THREE.PlaneGeometry(b * .17, h * .19), fe), x, y, t * .512 + .01));
+  return g;
+ };
+ function laub(sz, L, F) {
+  if (!L.length) return;
+  const st = mat("#5a4032");
+  if (!F) {
+   L.forEach(([x, y, z, s]) => {
+    sz.add(stab(V(x, y, z), V(x, y + 1.1 * s, z), .07 * s, st, .04 * s));
+    for (let i = 0; i < 6; i++) {
+     const a = i * 2.4, h = y + (.55 + i * .13) * s;
+     sz.add(stab(V(x, h, z), V(x + Math.cos(a) * .5 * s, h + .55 * s, z + Math.sin(a) * .4 * s), .035 * s, st, .012 * s));
+    }
+   });
+   return;
+  }
+  const K = [ [ 0, 1.25, 0, .56 ], [ .38, 1, .12, .42 ], [ -.36, 1.04, -.08, .44 ] ], t = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat("#ffffff"), L.length * 3), o = new THREE.Object3D;
+  t.castShadow = t.receiveShadow = true;
+  L.forEach(([x, y, z, s], i) => {
+   sz.add(stab(V(x, y, z), V(x, y + s, z), .08 * s, st));
+   K.forEach(([a, b, c, r], k) => {
+    o.position.set(x + a * s, y + b * s, z + c * s);
+    o.scale.setScalar(r * s);
+    o.rotation.y = i + k;
+    o.updateMatrix();
+    t.setMatrixAt(i * 3 + k, o.matrix);
+    t.setColorAt(i * 3 + k, C(F[Math.floor(hs(i, 7) * F.length)]).multiplyScalar(.85 + hs(i, k) * .35));
+   });
+  });
+  sz.add(t);
+ }
+ B.kopf = A => {
+  const j = A.d.j, q = JZ[j], p = A.P, e = A.eng, w = A.w, sz = welt(A, {
+   hz: .12,
+   so: {
+    morgen: [ -16, 9, 10 ],
+    tag: [ -6, 18, 12 ],
+    abend: [ 17, 8, 9 ],
+    nacht: [ -8, 15, 12 ]
+   }[A.tz],
+   nebel: 75
+  }), b = w / 2 + 10, du = dunkel(A);
+  sz.add(setz(schein(p.so, 46, .55), {
+   morgen: -.3,
+   tag: 0,
+   abend: .24,
+   nacht: -.2
+  }[A.tz] * w * 3, 3, -90));
+  ferne(sz, A, 6, q.fe, -46, .7);
+  ferne(sz, A, 3.9, q.wa, -30, 1.4);
+  const f = (x, z) => .75 + (fb(x * .16 + 3, z * .2) - .4) * 1.5 * sanft(-1, 9, -z) - Math.max(0, z - 1) * .12;
+  sz.add(land(linie(-b, b, Math.round(b * 2)), linie(-22, 8, 26), f, (x, y, z) => fb(x * .5, z * .6) > .42 ? q.bo[0] : q.bo[1]));
+  const x0 = e ? w * .12 : w * .2, D = [], frei = (x, z, r) => D.every(d => Math.hypot(d[0] - x, (d[1] - z) * 1.2) > d[2] + r), stell = (g, x, z, s, r, dr = 0) => {
+   g.position.set(x, f(x, z) - .05, z);
+   g.scale.setScalar(s);
+   g.rotation.y = dr;
+   sz.add(g);
+   D.push([ x, z, r ]);
+  };
+  const k = haus(1.5, 1.5, 2.3, 1, {
+   wand: "#f5ecdf",
+   holz: 0,
+   dach: q.dach,
+   licht: du
+  }), tu = netz(new THREE.BoxGeometry(.86, 3.4, .86), mat("#f5ecdf"));
+  k.add(setz(tu, -1.1, 1.5, .5), setz(netz(new THREE.ConeGeometry(.74, 1.9, 4), mat(j ? "#7a3b36" : "#f3f0f4")), -1.1, 4.12, .5));
+  k.children[k.children.length - 1].rotation.y = Math.PI / 4;
+  k.add(setz(new THREE.Mesh(new THREE.CircleGeometry(.24, 20), new THREE.MeshBasicMaterial({
+   color: C(du ? "#ffd894" : "#4a4038").multiplyScalar(du ? 1.5 : 1)
+  })), -1.1, 2.6, .94));
+  k.add(setz(netz(new THREE.SphereGeometry(.08, 8, 6), mat("#ffd27a", {
+   metalness: .5,
+   roughness: .4
+  })), -1.1, 5.1, .5));
+  stell(k, x0, -3.5, e ? .8 : 1, 2.2, -.12);
+  const HO = [ "#7a4a32", "#8a5638", "#6b4230", "#94623f" ], H = e ? [ [ -3.1, -1.6 ], [ 2.7, -2 ], [ -5.4, -4 ], [ 4.9, -4.6 ], [ -1, -7 ] ] : [ [ -3.6, -1.4 ], [ 3, -1.2 ], [ 5.9, -3 ], [ -6.6, -3.2 ], [ 1.4, -7.5 ], [ 8.9, -1.6 ], [ -9.6, -1.4 ], [ -3, -7 ], [ -w * .52, -2 ], [ -w * .52 - 3.4, -3.6 ], [ -w * .52 + 3.2, -4.4 ] ];
+  H.forEach(([x, z], i) => {
+   const g = haus(1.7 + hs(i, 2) * .4, 1.25 + hs(i, 3) * .25, 1.8, .72, {
+    dach: q.dach,
+    holz: HO[i % 4],
+    licht: du || A.tz === "morgen" && i % 3 === 0,
+    dick: j ? .12 : .24
+   });
+   stell(g, x0 + x, z, e ? .82 : 1, 1.5, (hs(i, 5) - .5) * .6);
+   if (du && i % 2 === 0) {
+    const l = new THREE.PointLight(C("#ffb866"), 1.1, 6, 1.7);
+    l.position.set(x0 + x, f(x0 + x, z) + .8, z + 2);
+    sz.add(l, setz(schein("#ffb866", 3.2, .32), x0 + x, f(x0 + x, z) + .7, z + 1.2));
+   }
+  });
+  const T = [], N = [], n = Math.round(w * 1.9);
+  for (let i = 0; i < n; i++) {
+   const x = (rnd() - .5) * (w + 8), z = 2.4 - rnd() * rnd() * 19, s = .75 + rnd() * .8;
+   if (!frei(x, z, .7) || Math.abs(x - x0) < (e ? 3.4 : 9.5) && z > -.2) continue;
+   (rnd() < (j === 0 ? .16 : .42) ? N : T).push([ x, f(x, z) - .06, z, s ]);
+  }
+  wald(sz, T, q.wa);
+  laub(sz, N, q.la);
+  if (!j) {
+   const M = T.map(([x, y, z, s]) => [ x, y + .62 * s, z, s * .62 ]);
+   wald(sz, M, "#eef0f5");
+   const sx = x0 + (e ? .6 : -1.2), wz = .4, ws = mat("#ffffff");
+   [ [ .42, .36 ], [ .3, .95 ], [ .21, 1.38 ] ].forEach(([r, y]) => sz.add(setz(netz(new THREE.SphereGeometry(r, 14, 10), ws), sx, f(sx, wz) + y, wz)));
+   const na = netz(new THREE.ConeGeometry(.05, .26, 8), mat("#f08a2c"));
+   na.rotation.x = Math.PI / 2;
+   sz.add(setz(na, sx, f(sx, wz) + 1.38, wz + .3));
+   sz.add(setz(netz(new THREE.CylinderGeometry(.15, .15, .24, 12), mat("#2a2230")), sx, f(sx, wz) + 1.66, wz));
+   for (let i = 0; i < w * 2.2; i++) sz.add(setz(schein("#ffffff", .12 + rnd() * .13, .75), (rnd() - .5) * w, 1 + rnd() * 9, -4 + rnd() * 8));
+  }
+  if (q.bl) {
+   const g = new THREE.IcosahedronGeometry(.075, 0), m = q.bl.map(c => mat(c, {
+    emissive: C(c),
+    emissiveIntensity: .25
+   }));
+   for (let i = 0; i < w * 5; i++) {
+    const x = (rnd() - .5) * w, z = 3 - rnd() * 7;
+    if (frei(x, z, .2)) sz.add(setz(netz(g, m[i % m.length], false), x, f(x, z) + .08, z));
+   }
+  }
+  if (j === 2) for (let i = 0; i < w / 7; i++) {
+   const x = (rnd() - .5) * w, z = 1.6 - rnd() * 3;
+   if (!frei(x, z, .8)) continue;
+   const h = netz(new THREE.CylinderGeometry(.36, .36, .6, 16), mat("#e0be62"));
+   h.rotation.z = Math.PI / 2;
+   h.rotation.y = rnd();
+   sz.add(setz(h, x, f(x, z) + .32, z));
+  }
+  if (j === 3) {
+   const g = new THREE.PlaneGeometry(.17, .12), m = q.la.map(c => new THREE.MeshStandardMaterial({
+    color: C(c),
+    emissive: C(c),
+    emissiveIntensity: .3,
+    side: THREE.DoubleSide
+   }));
+   for (let i = 0; i < w * 3.2; i++) {
+    const l = new THREE.Mesh(g, m[i % 4]), u = i % 3 === 0, x = (rnd() - .5) * w, z = 3 - rnd() * 6;
+    l.position.set(x, u ? 1 + rnd() * 5 : f(x, z) + .05, z);
+    l.rotation.set(u ? rnd() * 3 : -1.4, rnd() * 3, rnd() * 3);
+    sz.add(l);
+   }
+  }
+  if (A.tz === "nacht") sterne(sz, A, 70);
   return sz;
  };
  const MOTIV = {
@@ -42952,7 +43151,11 @@ function dshHomeBau() {
  const beitrag = dshZielBeitrag(P.wort);
  const zielKarte = '<div class="rsb-tile dsh-ziel dsh-ziel2"><div class="dsh-zk"><span class="rsb-mini">Ziel ' + esc(P.jahr || "") + ' · Wort</span><a href="#s-ziele" data-jump="s-ziele" class="dsh-link">Ziele ›</a></div><b>' + esc(P.wort || "–") + "</b>" + beitrag + "<em>" + (bisStart > 0 ? "Start in " + bisStart + " Tagen" : "läuft") + "</em></div>";
  if (d === "alpen") {
-  box.innerHTML = '<div class="dsh-kopf"><div><span class="dsh-eye">' + esc(datum) + " · " + zeit + '</span><h1 class="dsh-h">' + esc(gruss) + '</h1></div><div class="dsh-ci"></div></div>' + '<div class="dsh-bogen">' + dshBogen(all) + "</div>" + '<div class="dsh-cols"><div class="dsh-c1"></div><div class="dsh-c2"></div><div class="dsh-c3"></div></div>' + '<div class="rsb-tile dsh-woche"><div class="dsh-wk"><span class="rsb-mini">Woche · Recovery als Gipfel · Schlaf · Check-ins</span><a href="#s-woche" data-jump="s-woche" class="dsh-link">Woche abschließen ›</a></div><div class="dsh-wg">' + w.map(t => '<div class="dsh-wt' + (t.heute ? " heute" : "") + (t.zuk ? " zuk" : "") + '"><small>' + t.wt + " " + t.tag + ".</small>" + '<i style="--h:' + (t.sc == null ? 0 : .35 + t.sc / 100 * .65).toFixed(2) + ";--o:" + (t.sc == null ? .15 : .35 + t.sc / 150).toFixed(2) + '"></i><b>' + (t.sc == null ? "–" : t.sc) + "</b><em>" + (t.dauer ? dshHm(t.dauer) + " h" : "–") + (t.zuk ? "" : t.abend ? " · ✓" : " · –") + "</em></div>").join("") + "</div></div>" + '<div class="dsh-rest"></div>';
+  box.innerHTML = '<div class="dsh-h3 b3-heim"><div class="b3-feld"' + b3d.vor("kopf", {
+   j: dsJz()
+  }, {
+   ey: 4.6
+  }) + "></div>" + '<div class="dsh-kopf"><div><span class="dsh-eye">' + esc(datum) + " · " + zeit + '</span><h1 class="dsh-h">' + esc(gruss) + '</h1></div><div class="dsh-ci">' + b3d.knopf("kopf") + "</div></div>" + '<div class="dsh-bogen">' + dshBogen(all) + "</div></div>" + '<div class="dsh-cols"><div class="dsh-c1"></div><div class="dsh-c2"></div><div class="dsh-c3"></div></div>' + '<div class="rsb-tile dsh-woche"><div class="dsh-wk"><span class="rsb-mini">Woche · Recovery als Gipfel · Schlaf · Check-ins</span><a href="#s-woche" data-jump="s-woche" class="dsh-link">Woche abschließen ›</a></div><div class="dsh-wg">' + w.map(t => '<div class="dsh-wt' + (t.heute ? " heute" : "") + (t.zuk ? " zuk" : "") + '"><small>' + t.wt + " " + t.tag + ".</small>" + '<i style="--h:' + (t.sc == null ? 0 : .35 + t.sc / 100 * .65).toFixed(2) + ";--o:" + (t.sc == null ? .15 : .35 + t.sc / 150).toFixed(2) + '"></i><b>' + (t.sc == null ? "–" : t.sc) + "</b><em>" + (t.dauer ? dshHm(t.dauer) + " h" : "–") + (t.zuk ? "" : t.abend ? " · ✓" : " · –") + "</em></div>").join("") + "</div></div>" + '<div class="dsh-rest"></div>';
   const s = (z, sel) => {
    const x = q(sel);
    if (x) box.querySelector(z).appendChild(x);
@@ -59029,6 +59232,10 @@ function dsTz() {
  return h >= 5 && h < 10 ? "morgen" : h < 17 ? "tag" : h < 21 ? "abend" : "nacht";
 }
 
+function dsJz() {
+ return Math.floor(((new Date).getMonth() + 1) % 12 / 3);
+}
+
 function dsAkt() {
  try {
   const v = localStorage.getItem("gz.design");
@@ -61223,7 +61430,7 @@ button.trb-rpe{appearance:none;border:0;cursor:pointer;margin-top:10px;width:aut
     ziele.sort(function (a, b) { return rq(a) - rq(b) || a.q - b.q; });
     var rGes = rn.g + rn.y + rn.r + rn.n;
     el.innerHTML = '<div id="zs-b">' + (rk ? reviewHtml(rk) : "") +
-      '<div class="kb-kopf b3-heim">' + (P.wort ? b3Feld("wort", { t: String(P.wort) }) : "") + '<div><span class="rsb-mini">' + h(kopfMini) + '</span><h3 class="kb-h"><span class="b3-wort">' + h(P.wort) + "</span>" + (P.gefuehl ? " <em>" + h(P.gefuehl) + "</em>" : "") + "</h3></div>" +
+      '<div class="kb-kopf b3-heim">' + (P.wort ? b3Feld("wort", Object.assign({ t: String(P.wort) }, dsAkt() === "alpen" ? { j: dsJz() } : {})) : "") + '<div><span class="rsb-mini">' + h(kopfMini) + '</span><h3 class="kb-h"><span class="b3-wort">' + h(P.wort) + "</span>" + (P.gefuehl ? " <em>" + h(P.gefuehl) + "</em>" : "") + "</h3></div>" +
       (P.brief ? '<button type="button" class="kb-erkl-k" data-jp="brief">✉ Brief vom Dezember-Ich</button>' : "") + "</div>" +
       (SEITE ? '<p class="jp-sync" data-jp-sync aria-live="polite"></p>' : "") +
       '<div class="hub-grid zs-kz4"><button type="button" class="rsb-tile hub-k zs-kz-b zs-kz-real" data-zs-real="1"><span class="rsb-mini">Sagen vs. Tun</span><b class="hub-wert">' + (rGes ? rn.g + " / " + rGes : "–") + '</b><em class="hub-sub">' + (rGes ? "auf Kurs" + (rn.r ? " · " + rn.r + " daneben" : "") + " ›" : "wird geladen") + "</em></button>" +
@@ -63272,6 +63479,15 @@ html[data-design] #home-b .dsh .hb-mini3.hb-mit-nacht, #home-b .hb-mini3.hb-mit-
 }
 .uz-nacht > .uz-n-kz, .uz-nacht > .uz-n-achse, .uz-nacht > .uz-n-leg, .uz-nacht > .uz-n-st, .uz-n-st > .uz-n-band{ width:100%; align-self:stretch; box-sizing:border-box;
 }
+</style>
+<style id="teil387">
+/* Teil 387: Kopf der Startseite in Alpenglühen als 3D-Bergdorf */
+.dsh-h3{ position:relative; } .dsh-h3 .dsh-ci{ position:relative; margin-right:96px; } html:root .dsh-h3 .dsh-ci > .b3-an.b3-an{ position:absolute; top:-14px; right:-100px; margin:0; }
+html:root .dsh-h3:has(> .b3){ border-radius:24px; padding:16px 20px 0; overflow:hidden; }
+.dsh-h3 > .b3-feld.b3-da::after{ background:linear-gradient(180deg,rgba(16,6,18,.5),rgba(16,6,18,.12) 62%,transparent 80%); }
+.dsh-h3:has(> .b3-da) :is(.dsh-grat,.dsh-grat2){ opacity:0; } .dsh-h3:has(> .b3-da) .dsh-arc{ stroke:#fff; stroke-opacity:.8; } .dsh-h3:has(> .b3-da) :is(.dsh-kopf,.dsh-sonne em,.hb-ci small,.hb-ci span){ text-shadow:0 1px 6px rgba(0,0,0,.65); }
+@media (min-width:1024px){ html[data-design="alpen"] #home-b .dsh-alpen .dsh-h3:has(> .b3) .dsh-bogen{ height:170px; } }
+@media (max-width:640px){ .dsh-h3 .dsh-ci{ margin-right:0; flex:1 0 100%; } html:root .dsh-h3 .dsh-ci > .b3-an.b3-an{ right:-4px; top:-11px; } html:root .dsh-h3:has(> .b3){ padding:16px 14px 0; } .dsh-h3:has(> .b3) .dsh-bogen{ height:150px; } }
 </style>
 <style id="teil386">
 /* Teil 386: Kopfkarten mit Bild in Liquid Glass und Samt */
