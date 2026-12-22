@@ -2172,7 +2172,6 @@ try {
 })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@400..700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap">
 
 <style>
 
@@ -12463,9 +12462,33 @@ const NOTION_KALT_JEDE = 4;
 
 let glogSchutzBis = 0;
 
-const NOTION_ZUERST = [ "journal", "uhr", "gut", "med", "reset", "koffein", "gew", "glog", "lelog", "auf", "ziele", "wfok", "supplemente", "training", "zeit", "urlaub" ];
+const NOTION_START = [ "journal", "uhr", "gew", "glog", "reset", "auf", "planer", "ziele", "wfok", "gut", "med", "koffein", "training", "ern", "supplemente", "urlaub", "lelog", "entsch" ];
 
-async function notionQuery(viewId) {
+const NOTION_ZUERST = NOTION_START.concat([ "uwo", "zeit", "mobl" ]);
+
+const NOTION_KALT_GUELTIG_MS = 6 * 36e5;
+
+const NOTION_BEREICH = {
+ "s-kstart": [ "uwo", "mobl", "ueb", "ttermin", "body", "jfrei" ],
+ "s-gstart": [ "jfrei" ],
+ "s-recovery": [ "uwo", "uhrAlt" ],
+ "s-kalender": [ "zeit", "uwo", "uhrAlt" ],
+ "s-tag": [ "jfrei", "mobl", "zeit", "notizen", "ausr", "jobs" ],
+ "s-finanzen": [ "verm", "finm" ],
+ "s-notizen": [ "notizen" ],
+ "s-lese": [ "lese" ],
+ "s-karriere": [ "karplan", "kargehalt", "jobs" ],
+ "s-ziele": [ "jfrei", "verm", "lese", "wrefl", "ausr" ],
+ "s-woche": [ "wrefl", "analysen", "jfrei", "verm", "lese", "uwo" ],
+ "s-journal": [ "jfrei" ],
+ "s-training": [ "uwo", "ueb", "tsatz", "ttermin", "mobl", "wov", "body" ],
+ "s-ernaehrung": [ "lm", "ernfav", "body" ],
+ "s-ausrichtung": [ "ausr", "jfrei" ],
+ "s-koerper": [ "body" ],
+ "s-labor": [ "lab" ]
+};
+
+async function notionQuery(viewId, ersteSeite) {
  const rows = [];
  let cursor = undefined;
  for (let guard = 0; guard < 50; guard++) {
@@ -12482,6 +12505,7 @@ async function notionQuery(viewId) {
   const page = Array.isArray(p) ? p : p && (p.rows || p.results || p.records);
   if (Array.isArray(page)) rows.push(...page);
   if (!p || !p.has_more || !p.next_cursor) break;
+  if (guard === 0 && ersteSeite) ersteSeite(rows.slice());
   cursor = p.next_cursor;
  }
  return rows;
@@ -12493,9 +12517,35 @@ const NOTION_VORUEBERGEHEND = [ "tool_error", "server_unavailable", "upstream_er
 
 const notionFehlSerie = {};
 
-async function notionLoadOne(t, wiederholt) {
+function journalErsteSeite(t, rows) {
+ if (state.frisch.has(t.key)) return;
+ const neu = rows.map(r => notionRowToRecord(t.prop, r, t.extra)), sf = t.ids[t.sort];
+ const tag = r => String((r.cellValuesByFieldId || {})[sf] || "");
+ const grenze = neu.reduce((m, r) => {
+  const d = tag(r);
+  return d && (!m || d < m) ? d : m;
+ }, "");
+ if (!grenze) return;
+ const ids = new Set(neu.map(r => r.id));
+ const alt = (state[t.key] || []).filter(r => !ids.has(r.id) && tag(r) && tag(r) <= grenze);
+ state.teil.add(t.key);
+ state[t.key] = alt.concat(neu).sort((a, b) => tag(a) < tag(b) ? -1 : tag(a) > tag(b) ? 1 : 0);
+ oqEinmischen(t.key);
+ renderBald();
+}
+
+const jsonGleich = (a, b) => {
  try {
-  const rows = await notionQuery(t.view);
+  return a === b || Array.isArray(a) && Array.isArray(b) && a.length === b.length && JSON.stringify(a) === JSON.stringify(b);
+ } catch (e) {
+  return false;
+ }
+};
+
+async function notionLoadOne(t, wiederholt) {
+ let gleich = false;
+ try {
+  const rows = await notionQuery(t.view, t.key === "journal" ? r => journalErsteSeite(t, r) : null);
   notionFehlSerie[t.key] = 0;
   const recs = rows.map(r => notionRowToRecord(t.prop, r, t.extra));
   const sf = t.ids[t.sort];
@@ -12510,9 +12560,13 @@ async function notionLoadOne(t, wiederholt) {
    state.truncated[t.key] = null;
    state.storedAt = Date.now();
   } else {
+   const vorher = state[t.key], fehlerVorher = state.errors[t.key];
    state[t.key] = recs;
    oqEinmischen(t.key);
+   gleich = !fehlerVorher && jsonGleich(vorher, state[t.key]);
    state.frisch.add(t.key);
+   state.teil.delete(t.key);
+   state.tabStand[t.key] = Date.now();
    cacheMerken();
    state.errors[t.key] = null;
    state.truncated[t.key] = null;
@@ -12528,7 +12582,7 @@ async function notionLoadOne(t, wiederholt) {
   notionFehlSerie[t.key] = (notionFehlSerie[t.key] || 0) + 1;
   state.errors[t.key] = code;
  }
- renderBald();
+ if (gleich && journalGezeichnet && !document.hidden) renderStatus(); else renderBald(notionStill ? RENDER_BUENDEL_STILL_MS : 0);
  glogAbgleichPlanen();
  ztAutoPlanen();
 }
@@ -12568,9 +12622,85 @@ document.addEventListener("keydown", e => {
 
 let notionLetzteRunde = 0;
 
+let notionRest = null;
+
+let notionGespart = [];
+
+let notionRestTimer = null;
+
+let notionStill = false;
+
+const notionLaeuft = new Set;
+
+const NOTION_REST_PAUSE_MS = 3e3;
+
+let notionNachStartFns = [];
+
+function notionNachStart(fn) {
+ let lief = false;
+ const einmal = () => {
+  if (lief) return;
+  lief = true;
+  fn();
+ };
+ if (!notionNachStartFns) {
+  einmal();
+  return;
+ }
+ notionNachStartFns.push(einmal);
+ setTimeout(einmal, 1e4);
+}
+
+function notionStartFertig() {
+ if (!notionNachStartFns) return;
+ const f = notionNachStartFns;
+ notionNachStartFns = null;
+ f.forEach(x => x());
+}
+
+function notionRestStarten() {
+ clearTimeout(notionRestTimer);
+ notionRestTimer = null;
+ if (!notionRest) return;
+ const jetzt = Date.now(), spar = t => NOTION_KALT.includes(t.key) && Array.isArray(state[t.key]) && !state.errors[t.key] && jetzt - (state.tabStand[t.key] || 0) < NOTION_KALT_GUELTIG_MS;
+ notionGespart = notionRest.filter(spar);
+ notionQueue.push(...notionRest.filter(t => !spar(t)));
+ notionRest = null;
+ notionStill = !!state.cacheStand;
+ notionPump();
+}
+
+function notionBereichHolen(id) {
+ if (!notionRunde || id === "s-home") return;
+ clearTimeout(notionRestTimer);
+ notionRestTimer = null;
+ notionQueue.push(...(notionRest || []).concat(notionGespart).filter(t => !notionQueue.includes(t) && !notionLaeuft.has(t.key)));
+ notionRest = null;
+ notionGespart = [];
+ notionStill = false;
+ const eigene = NOTION_BEREICH[id] || [], rang = t => t.key === "journal" ? -1 : eigene.includes(t.key) ? 0 : 1;
+ notionQueue.sort((a, b) => rang(a) - rang(b));
+ notionPump();
+}
+
+function notionVorziehen(key) {
+ const t = NOTION_TABLES.find(x => x.key === key);
+ if (!t || !notionRunde || notionLaeuft.has(key)) return;
+ const ohne = l => l && l.filter(x => x !== t);
+ notionQueue = ohne(notionQueue);
+ notionRest = ohne(notionRest);
+ notionGespart = ohne(notionGespart);
+ notionQueue.unshift(t);
+ notionStill = false;
+ notionPump();
+}
+
 function notionEnqueueAll() {
  notionRunde++;
  notionLetzteRunde = Date.now();
+ clearTimeout(notionRestTimer);
+ notionRestTimer = null;
+ notionStill = false;
  const auchKalt = notionRunde % NOTION_KALT_JEDE === 1;
  const dran = NOTION_TABLES.filter(t => auchKalt || !NOTION_KALT.includes(t.key) || state.errors[t.key]);
  const rang = t => {
@@ -12578,6 +12708,18 @@ function notionEnqueueAll() {
   return i < 0 ? NOTION_ZUERST.length : i;
  };
  notionQueue = dran.slice().sort((a, b) => rang(a) - rang(b));
+ if (notionRunde === 1) {
+  notionRest = notionQueue.filter(t => !NOTION_START.includes(t.key));
+  notionQueue = notionQueue.filter(t => NOTION_START.includes(t.key));
+  const tab = document.documentElement.getAttribute("data-tab");
+  if (tab && tab !== "s-home") notionBereichHolen(tab);
+ } else if (auchKalt) {
+  notionRest = null;
+  notionGespart = [];
+ } else if (notionRest) {
+  notionQueue.push(...notionRest.filter(t => !notionQueue.includes(t)));
+  notionRest = null;
+ }
 }
 
 function notionStart(t) {
@@ -12585,16 +12727,26 @@ function notionStart(t) {
  const wartet = Math.max(0, notionLetzterStart + NOTION_GAP_MS - jetzt);
  notionLetzterStart = jetzt + wartet;
  notionAktiv++;
+ notionLaeuft.add(t.key);
  setTimeout(() => {
   notionLoadOne(t).then(() => {
    notionAktiv--;
+   notionLaeuft.delete(t.key);
    notionPump();
   });
  }, wartet);
 }
 
 function notionPump() {
- while (notionAktiv < NOTION_PARALLEL && notionQueue.length) notionStart(notionQueue.shift());
+ while (notionAktiv < (notionStill ? 2 : NOTION_PARALLEL) && notionQueue.length) notionStart(notionQueue.shift());
+ if (notionAktiv === 0 && notionQueue.length === 0) {
+  notionStartFertig();
+  if (notionRest) {
+   if (!notionRestTimer) notionRestTimer = setTimeout(notionRestStarten, state.cacheStand ? NOTION_REST_PAUSE_MS : 0);
+   return;
+  }
+  notionStill = false;
+ }
  if (notionAktiv === 0 && notionQueue.length === 0 && !notionRundeGeplant) {
   notionRundeGeplant = true;
   setTimeout(() => {
@@ -12653,12 +12805,18 @@ async function cacheSchreiben(obj) {
  });
 }
 
-let cacheTimer = null;
+let cacheTimer = null, cacheVertagt = 0;
 
 function cacheMerken() {
  if (cacheTimer) return;
  cacheTimer = setTimeout(async () => {
   cacheTimer = null;
+  if ((notionAktiv > 0 || notionQueue.length) && cacheVertagt < 4) {
+   cacheVertagt++;
+   cacheMerken();
+   return;
+  }
+  cacheVertagt = 0;
   try {
    const alt = await cacheLesen().catch(() => null);
    const notion = {};
@@ -12671,6 +12829,7 @@ function cacheMerken() {
    await cacheSchreiben({
     t: Date.now(),
     notion: notion,
+    zeiten: Object.assign({}, alt && alt.zeiten, state.tabStand),
     wp: state.wpOn && !state.wpAusCache ? wp : alt && alt.wp || null,
     cal: state.calOn && !state.calAusCache ? state.cal : alt && alt.cal || null
    });
@@ -12687,6 +12846,7 @@ async function cacheLaden() {
  }
  if (!c || !c.t || Date.now() - c.t > CACHE_MAX_ALTER || !c.notion) return;
  let n = 0;
+ state.tabStand = Object.assign({}, c.zeiten, state.tabStand);
  for (const k in c.notion) {
   if (state[k] == null && Array.isArray(c.notion[k])) {
    state[k] = c.notion[k].filter(r => !(r && oqIstTmp(r.id)) || oq.liste.some(x => x.cid === r.id));
@@ -12719,8 +12879,12 @@ async function cacheLaden() {
 }
 
 async function frischAbwarten(key) {
- if (!state.cacheStand || !key || state.frisch.has(key) || !state.cacheIds.size) return;
- if (![ ...state.cacheIds.values() ].includes(key)) return;
+ if (!key || state.frisch.has(key)) return;
+ if (!state.teil.has(key)) {
+  if (!state.cacheStand || !state.cacheIds.size) return;
+  if (![ ...state.cacheIds.values() ].includes(key)) return;
+ }
+ notionVorziehen(key);
  const bis = Date.now() + 2e4;
  while (!state.frisch.has(key) && Date.now() < bis) await new Promise(r => setTimeout(r, 250));
  if (!state.frisch.has(key)) {
@@ -12730,7 +12894,9 @@ async function frischAbwarten(key) {
  }
 }
 
-let renderTimer = null;
+let renderTimer = null, renderFaellig = 0;
+
+const RENDER_BUENDEL_STILL_MS = 2500;
 
 const RENDER_BUENDEL_MS = 150;
 
@@ -12740,21 +12906,28 @@ let journalGezeichnet = false;
 
 let renderBeimZeigen = false;
 
-function renderBald() {
+function renderBald(mindestens) {
  if (document.hidden) {
   renderBeimZeigen = true;
   return;
  }
- if (renderTimer) return;
  const ersteRunde = notionRunde <= 1 && (notionAktiv > 0 || notionQueue.length > 0) && renderPass > 0 && !!state.journal && journalGezeichnet;
+ const ms = Math.max(mindestens || 0, ersteRunde && !notionStill ? RENDER_BUENDEL_LADEN_MS : RENDER_BUENDEL_MS), faellig = Date.now() + ms;
+ if (renderTimer) {
+  if (faellig >= renderFaellig) return;
+  clearTimeout(renderTimer);
+ }
+ renderFaellig = faellig;
  renderTimer = setTimeout(() => {
   renderTimer = null;
   render();
- }, ersteRunde ? RENDER_BUENDEL_LADEN_MS : RENDER_BUENDEL_MS);
+ }, ms);
 }
 
 const state = {
  frisch: new Set,
+ teil: new Set,
+ tabStand: {},
  cacheStand: null,
  cacheIds: new Map,
  wpAusCache: false,
@@ -12911,6 +13084,7 @@ async function xlsxLesen(b64) {
   if (id && ziel) rels[id[1]] = ziel[1].replace(/^\/?(xl\/)?/, "xl/");
  }
  const out = {};
+ let takt = performance.now();
  for (const m of (await text("xl/workbook.xml")).matchAll(/<sheet\b[^>]*>/g)) {
   const nm = /\bname="([^"]+)"/.exec(m[0]), rid = /\br:id="([^"]+)"/.exec(m[0]);
   if (!nm || !rid || !rels[rid[1]]) continue;
@@ -12929,6 +13103,10 @@ async function xlsxLesen(b64) {
     z[col] = typ === "s" ? v ? sst[+v[1]] : null : typ === "inlineStr" ? xmlEnt(xmlTexte(c)) : v ? xmlEnt(v[1]) : null;
    }
    zeilen.push(z);
+   if (performance.now() - takt > 16) {
+    await new Promise(r => setTimeout(r, 0));
+    takt = performance.now();
+   }
   }
   out[xmlEnt(nm[1])] = zeilen;
  }
@@ -14521,6 +14699,7 @@ var UEB_KARTEN = {
 function ueberKarte(k, arg) {
  const c = UEB_KARTEN[k];
  if (!c) return;
+ if (k !== "checkin" && k !== "gewohnheiten") notionBereichHolen(c.an || k);
  ueberZu();
  if (k === "tag" && arg) dayState.d = arg;
  if (k === "gewohnheiten") habState.tagWahl = arg && arg !== heuteIso() ? arg : null;
@@ -52711,6 +52890,7 @@ function zeigeTab(id, scrollen) {
  try {
   localStorage.setItem(TAB_KEY, id);
  } catch (e) {}
+ notionBereichHolen(id);
  if (scrollen) window.scrollTo({
   top: 0,
   behavior: "instant"
@@ -53867,7 +54047,7 @@ cacheLaden().finally(uhrArchivEinmischen);
 (async function boot() {
  mcp = await Promise.resolve(window.__DEMO_MCP);
  if (mcp) {
-  bitpandaLaden();
+  notionNachStart(bitpandaLaden);
   setInterval(() => {
    if (!document.hidden) bitpandaLaden();
   }, 6e5);
@@ -53909,7 +54089,7 @@ cacheLaden().finally(uhrArchivEinmischen);
    refetchInterval: 18e5
   });
  })();
- mcp.watchTool(HDE, "download_file_content", {
+ notionNachStart(() => mcp.watchTool(HDE, "download_file_content", {
   fileId: HDE_DATEI,
   exportMimeType: HDE_MIME
  }, async ev => {
@@ -53944,7 +54124,7 @@ cacheLaden().finally(uhrArchivEinmischen);
    staleTime: 3e5
   },
   refetchInterval: 18e5
- });
+ }));
 })();
 
 (function() {
