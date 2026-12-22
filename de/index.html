@@ -33405,46 +33405,40 @@ const b3d = (() => {
    hz: .24,
    so: [ -8, 13, 16 ],
    nebel: 90
-  }), p = A.P, eng = A.eng, yb = eng ? 5 : 1.1, b = A.w / 2 + 8;
-  const xm = eng ? 0 : A.w * .17, tief = h => "#" + C(h).multiplyScalar(.34).convertLinearToSRGB().getHexString(), wo = schrift(A, A.d.t, {
-   font: "800 220px Sora,Inter,sans-serif",
-   weite: 14,
-   hoehe: eng ? 3.4 : 6.6,
-   breite: A.w * (eng ? .88 : .42),
-   tiefe: .9,
-   lagen: 18,
-   vorn: {
-    color: C("#fff6e8"),
-    roughness: .55,
-    emissive: C("#ffe9cf"),
-    emissiveIntensity: .42
-   },
-   seite: {
-    color: C("#5b1f33"),
-    roughness: .8
-   }
-  }), br = wo.userData.b, sx = xm - br / 2 - (eng ? 0 : 7);
-  sz.add(setz(schein(p.so, 46, .7), sx, 3.5, -80), setz(schein("#fff4dc", 13, 1), sx, 3.5, -79));
-  ferne(sz, A, 8.2, tief(p.fe), -44, .8);
-  ferne(sz, A, 5.4, tief(p.fe), -26, 1.5);
+  }), p = A.P, eng = A.eng, yb = 1.1, b = A.w / 2 + 8, xm = eng ? A.w * .16 : A.w * .19, tief = h => "#" + C(h).multiplyScalar(.5).convertLinearToSRGB().getHexString(), sx = xm - (eng ? 3.4 : 11);
+  sz.add(setz(schein(p.so, 46, .7), sx * 2.6, 3.5, -80), setz(schein("#fff4dc", 13, 1), sx * 2.6, 3.5, -79));
+  ferne(sz, A, 7.4, tief(p.fe), -44, .8);
+  ferne(sz, A, 4.8, tief(p.fe), -26, 1.5);
   const f = (x, z) => yb + (fb(x * .22, z * .22) - .5) * 1.2 * sanft(1, 6, Math.abs(z)) - Math.max(0, z - .6) * .2;
   sz.add(land(linie(-b, b, Math.round(b * 2.4)), linie(-16, 7, 28), f, (x, y, z) => fb(x * .6, z * .6) > .36 ? jz.la ? jz.bo[0] : p.sn : jz.la ? jz.bo[1] : "#d8d6e4"));
   const T = [], N = [];
-  for (let i = 0; i < A.w * 1.1; i++) {
-   const x = (rnd() - .5) * A.w * 1.05, z = -5 - rnd() * 10;
-   (jz.la && i % 2 ? N : T).push([ x, f(x, z) - .05, z, .8 + rnd() * .8 ]);
+  for (let i = 0; i < A.w * 1.5; i++) {
+   const x = (rnd() - .5) * A.w * 1.05, z = -4 - rnd() * 11;
+   if (Math.abs(x - xm) < 3.4 && z > -6.5) continue;
+   const s = (.8 + rnd() * .9) * (eng ? 1 : mix(.5, 1, sanft(-A.w * .1, A.w * .04, x)));
+   (jz.la && i % 2 && Math.abs(x - xm) > (eng ? 6.5 : 12.5) ? N : T).push([ x, f(x, z) - .05, z, s ]);
   }
   laub(sz, N, jz.la);
-  for (let i = 0; i < br * 5; i++) {
-   const x = xm + (rnd() - .5) * (br + 5), z = -2.4 - rnd() * 5;
-   T.push([ x, f(x, z) - .05, z, 1.5 + rnd() * 1.1 ]);
+  for (let i = 0; i < 26; i++) {
+   const x = xm + (rnd() - .5) * (eng ? 11 : 22), z = -5 - rnd() * 5;
+   T.push([ x, f(x, z) - .05, z, 1.4 + rnd() * 1.1 ]);
   }
-  wald(sz, T, "#1f3330");
-  wo.position.set(xm, yb - .1, 0);
-  sz.add(wo);
-  if (dunkel(A)) {
-   laterne(sz, xm - br / 2 - 1.1, yb, .5, 1.2);
-   laterne(sz, xm + br / 2 + 1.1, yb, .5, 1.2);
+  wald(sz, T, jz.wa);
+  if (!jz.la) wald(sz, T.map(([x, y, z, s]) => [ x, y + .62 * s, z, s * .62 ]), "#eef0f5");
+  const du = dunkel(A), h = haus(2.6, 1.7, 2.4, 1.05, {
+   dach: jz.dach,
+   holz: "#7a4a32",
+   licht: du || A.tz === "morgen",
+   dick: jz.la ? .12 : .26
+  });
+  h.position.set(xm, f(xm, -2.6) - .05, -2.6);
+  h.rotation.y = -.38;
+  h.scale.setScalar(eng ? 1.05 : 1.3);
+  sz.add(h);
+  if (du) {
+   laterne(sz, xm - 3, f(xm - 3, -.4), -.4, 1.2);
+   laterne(sz, xm + 3.2, f(xm + 3.2, -1), -1, 1.2);
+   sz.add(setz(schein("#ffb866", 7, .3), xm, f(xm, -2) + 1.2, -.8));
   }
   if (A.tz === "nacht") sterne(sz, A, 50);
   return sz;
@@ -61430,7 +61424,7 @@ button.trb-rpe{appearance:none;border:0;cursor:pointer;margin-top:10px;width:aut
     ziele.sort(function (a, b) { return rq(a) - rq(b) || a.q - b.q; });
     var rGes = rn.g + rn.y + rn.r + rn.n;
     el.innerHTML = '<div id="zs-b">' + (rk ? reviewHtml(rk) : "") +
-      '<div class="kb-kopf b3-heim">' + (P.wort ? b3Feld("wort", Object.assign({ t: String(P.wort) }, dsAkt() === "alpen" ? { j: dsJz() } : {})) : "") + '<div><span class="rsb-mini">' + h(kopfMini) + '</span><h3 class="kb-h"><span class="b3-wort">' + h(P.wort) + "</span>" + (P.gefuehl ? " <em>" + h(P.gefuehl) + "</em>" : "") + "</h3></div>" +
+      '<div class="kb-kopf b3-heim">' + (P.wort ? b3Feld("wort", dsAkt() === "alpen" ? { j: dsJz() } : { t: String(P.wort) }) : "") + '<div><span class="rsb-mini">' + h(kopfMini) + '</span><h3 class="kb-h"><span class="b3-wort">' + h(P.wort) + "</span>" + (P.gefuehl ? " <em>" + h(P.gefuehl) + "</em>" : "") + "</h3></div>" +
       (P.brief ? '<button type="button" class="kb-erkl-k" data-jp="brief">✉ Brief vom Dezember-Ich</button>' : "") + "</div>" +
       (SEITE ? '<p class="jp-sync" data-jp-sync aria-live="polite"></p>' : "") +
       '<div class="hub-grid zs-kz4"><button type="button" class="rsb-tile hub-k zs-kz-b zs-kz-real" data-zs-real="1"><span class="rsb-mini">Sagen vs. Tun</span><b class="hub-wert">' + (rGes ? rn.g + " / " + rGes : "–") + '</b><em class="hub-sub">' + (rGes ? "auf Kurs" + (rn.r ? " · " + rn.r + " daneben" : "") + " ›" : "wird geladen") + "</em></button>" +
@@ -63480,6 +63474,15 @@ html[data-design] #home-b .dsh .hb-mini3.hb-mit-nacht, #home-b .hb-mini3.hb-mit-
 .uz-nacht > .uz-n-kz, .uz-nacht > .uz-n-achse, .uz-nacht > .uz-n-leg, .uz-nacht > .uz-n-st, .uz-n-st > .uz-n-band{ width:100%; align-self:stretch; box-sizing:border-box;
 }
 </style>
+<style id="teil388">
+/* Teil 388: Wort links oben in der Schrift der Begrüßung */
+html:root[data-design="alpen"] #zs-b > .kb-kopf .kb-h{ font:600 1.6rem/1.15 Sora,Inter,system-ui,sans-serif !important; letter-spacing:-.02em; color:#fff; margin-top:4px; }
+html:root[data-design="alpen"] #zs-b > .kb-kopf:has(> .b3){ align-items:flex-start; padding:20px 18px 18px; } html:root[data-design="alpen"] #zs-b > .kb-kopf:has(> .b3) .kb-erkl-k{ align-self:flex-end; }
+html:root[data-design="alpen"] #zs-b > .kb-kopf:has(> .b3-da) .kb-h{ text-shadow:0 1px 8px rgba(0,0,0,.65); } html:root[data-design="alpen"] #zs-b > .kb-kopf .kb-h em{ letter-spacing:0; margin-left:0; } html:root[data-design="alpen"] #zs-b > .kb-kopf:has(> .b3-da) > div:not(.b3-feld){ max-width:58%; }
+html:root[data-design="alpen"] #zs-b > .kb-kopf > .b3-feld.b3-da::after{ background:linear-gradient(90deg,rgba(16,6,18,.7),rgba(16,6,18,.5) 34%,transparent 58%); }
+@media (min-width:1024px){ html:root[data-design="alpen"] #zs-b > .kb-kopf .kb-h{ font-size:2.1rem !important; } }
+@media (max-width:640px){ html:root[data-design="alpen"] #zs-b > .kb-kopf:has(> .b3){ min-height:330px;  align-content:space-between; padding:20px 18px 18px; } html:root[data-design="alpen"] #zs-b > .kb-kopf:has(> .b3-da) > div:not(.b3-feld){ max-width:none; } html:root[data-design="alpen"] #zs-b > .kb-kopf:has(> .b3) .rsb-mini{ display:block; padding-right:84px; } html:root[data-design="alpen"] #zs-b > .kb-kopf > .b3-feld.b3-da::after{ background:linear-gradient(180deg,rgba(16,6,18,.66),rgba(16,6,18,.4) 42%,transparent 62%); } }
+</style>
 <style id="teil387">
 /* Teil 387: Kopf der Startseite in Alpenglühen als 3D-Bergdorf */
 .dsh-h3{ position:relative; } .dsh-h3 .dsh-ci{ position:relative; margin-right:96px; } html:root .dsh-h3 .dsh-ci > .b3-an.b3-an{ position:absolute; top:-14px; right:-100px; margin:0; }
@@ -63523,7 +63526,7 @@ html:root[data-vz="gruen"] #vx-b .b3-da ~ .g3-txt > b{ color:#7fe0b4; } html:roo
 html:root #kstart-b .kb-score:has(> .b3) .kb-zahl{ margin-bottom:112px; } .kb-score:has(> .b3-da) :is(.kb-zahl,.rsb-mini){ text-shadow:0 1px 8px rgba(0,0,0,.65); }
 /* Mein Wort: die Buchstaben stehen im Bild, für Vorleseprogramme bleibt das Wort im Text */
 #zs-b > .kb-kopf > .b3-feld.b3-da::after{ background:linear-gradient(90deg,rgba(16,6,18,.82),rgba(16,6,18,.6) 30%,transparent 50%); } html:root #zs-b > .kb-kopf:has(> .b3-da) .kb-erkl-k{ background:rgba(20,8,20,.82) !important; color:#fff !important; }
-#zs-b > .kb-kopf.b3-heim:has(> .b3-da) .b3-wort{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+:root:not([data-design="alpen"]) #zs-b > .kb-kopf.b3-heim:has(> .b3-da) .b3-wort{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 html:root #zs-b > .kb-kopf:has(> .b3){ min-height:200px; padding:20px 18px 24px; } html:root #zs-b > .kb-kopf:has(> .b3-da) > div:not(.b3-feld){ max-width:40%; } html:root #zs-b > .kb-kopf:has(> .b3-da) .kb-h em{ color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.7); }
 @media (max-width:640px){
  html:root #zs-b > .kb-kopf:has(> .b3){ min-height:300px; padding-top:190px; } html:root #zs-b > .kb-kopf:has(> .b3-da) > div:not(.b3-feld){ max-width:none; } #zs-b > .kb-kopf > .b3-feld.b3-da::after{ background:linear-gradient(180deg,transparent 48%,rgba(16,6,18,.84) 66%); }
