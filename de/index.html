@@ -33685,52 +33685,6 @@ const b3d = (() => {
   sz.add(so, new THREE.HemisphereLight(C(o.hi), C(o.lo), o.hk));
   return sz;
  }
- function schrift(A, t, o) {
-  const c = document.createElement("canvas"), x = c.getContext("2d");
-  const ls = o.weite || 0, br = () => [ ...t ].reduce((q, z) => q + x.measureText(z).width + ls, -ls);
-  x.font = o.font;
-  const tb = ls ? br() : x.measureText(t).width;
-  c.width = Math.ceil(tb + 60);
-  c.height = 320;
-  x.font = o.font;
-  x.fillStyle = "#fff";
-  if (ls) {
-   let q = 30;
-   for (const z of t) {
-    x.fillText(z, q, 225);
-    q += x.measureText(z).width + ls;
-   }
-  } else x.fillText(t, 30, 225);
-  const px = x.getImageData(0, 0, c.width, 320).data;
-  let a = 320, u = 0;
-  for (let y = 0; y < 320; y += 2) for (let q = 0; q < c.width; q += 3) if (px[(y * c.width + q) * 4 + 3] > 120) {
-   a = Math.min(a, y);
-   u = Math.max(u, y);
-  }
-  const k = Math.min(o.breite / tb, o.hoehe / (u - a)), m = new THREE.CanvasTexture(c);
-  m.anisotropy = 8;
-  const g = new THREE.PlaneGeometry(c.width * k, 320 * k), gr = new THREE.Group, N = o.lagen || 16, ma = q => new THREE.MeshStandardMaterial(Object.assign({
-   alphaMap: m,
-   alphaTest: q.transparent ? .08 : .3,
-   alphaToCoverage: !q.transparent
-  }, q)), v = ma(o.vorn), se = ma(o.seite);
-  for (let i = 0; i <= N; i++) {
-   const e = new THREE.Mesh(g, i === N ? v : se);
-   e.position.set(0, (u - 160) * k, -o.tiefe + o.tiefe * i / N);
-   e.receiveShadow = i === N;
-   if (i % 8 === 0) {
-    e.castShadow = true;
-    e.customDepthMaterial = new THREE.MeshDepthMaterial({
-     depthPacking: THREE.RGBADepthPacking,
-     alphaMap: m,
-     alphaTest: .5
-    });
-   }
-   gr.add(e);
-  }
-  gr.userData.b = tb * k;
-  return gr;
- }
  const gBuehne = A => {
   const sz = buehne(A, {
    gr: "#262a3d",
@@ -33884,52 +33838,29 @@ const b3d = (() => {
   return sz;
  };
  G.wort = A => {
-  const sz = gBuehne(A), e = A.eng, xm = e ? 0 : A.w * .18, yb = e ? 5.4 : 2.7, f = q => ({
-   font: "800 230px Sora,Inter,sans-serif",
-   hoehe: e ? 3.2 : 5.4,
-   breite: A.w * (e ? .88 : .42),
-   tiefe: .9,
-   lagen: 20,
-   vorn: {
-    color: C("#c3d6ff"),
-    roughness: .15,
-    metalness: .1,
-    envMapIntensity: .7,
-    emissive: C("#7ea6ff"),
-    emissiveIntensity: .3 * q,
-    transparent: q < 1,
-    opacity: q < 1 ? .34 : 1
-   },
-   seite: {
-    color: C("#3a3dff"),
-    emissive: C("#5a2cff"),
-    emissiveIntensity: .6 * q,
-    envMapIntensity: .4,
-    roughness: .25,
-    transparent: q < 1,
-    opacity: q < 1 ? .12 : 1
+  const sz = gBuehne(A), e = A.eng, x = A.w * (e ? .17 : .2), y0 = 1.15, k = e ? .86 : 1, L = [ [ 1.75, .62, "#4f7dff" ], [ 1.32, .56, "#6a8dff" ], [ 1.02, .5, "#8b7bff" ], [ .72, .42, "#b08bff" ], [ .42, .32, "#dcd6ff" ] ];
+  let y = y0;
+  L.forEach(([r, h, f], i) => {
+   const g = new THREE.SphereGeometry(1, 48, 32), dx = [ 0, .12, -.1, .07, -.03 ][i];
+   for (const s of [ 1, -1 ]) {
+    const m = s > 0 ? leucht(f, .42 + i * .12) : gGlas(.2, f);
+    const q = netz(g, m, s > 0);
+    q.scale.set(r * k, h * k, r * .82 * k);
+    q.position.set(x + dx, s > 0 ? y + h * k : y0 - (y - y0) * .7 - h * .7 * k - .06, 0);
+    sz.add(q);
    }
+   y += h * k * 1.86;
   });
-  const a = schrift(A, A.d.t, f(1));
-  a.position.set(xm, yb, 0);
-  sz.add(a);
-  const s = schrift(A, A.d.t, f(.35));
-  s.position.set(xm, yb - .12, 0);
-  s.scale.y = -.75;
-  s.traverse(o => {
-   o.castShadow = false;
-   if (o.material) o.material.side = THREE.DoubleSide;
-  });
-  if (!e) sz.add(s);
-  const b = a.userData.b;
-  sz.add(setz(schein("#7d8cff", b * 1.5, .3), xm, yb + 2, -6), setz(schein("#c08bff", b * .9, .26), xm + b * .35, yb + 1.4, -5));
-  sz.children.filter(o => o.geometry && o.geometry.type === "PlaneGeometry" && o.rotation.x < -1).forEach(o => {
-   o.position.y = yb - 6;
-  });
-  for (let i = 0; i < 14; i++) {
-   const r = .08 + rnd() * .24;
-   sz.add(setz(new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), gGlas(.5)), xm + (rnd() - .5) * b * 1.35, yb + rnd() * (e ? 3.6 : 6), -1.5 - rnd() * 3));
+  sz.add(setz(schein("#7d8cff", 15 * k, .34), x, 3.4, -5), setz(schein("#c08bff", 8 * k, .3), x + 1.2, 5, -4));
+  const l = new THREE.PointLight(C("#a9b8ff"), 1.6, 12, 1.5);
+  l.position.set(x - 2, 5, 4);
+  sz.add(l);
+  for (const [a, r, z] of [ [ -3.5, .42, .6 ], [ 3.1, .5, -.6 ], [ 4.3, .26, .8 ] ]) {
+   const q = netz(new THREE.SphereGeometry(1, 32, 24), leucht("#5f86ff", .3));
+   q.scale.set(r * 1.35 * k, r * .8 * k, r * k);
+   sz.add(setz(q, x + a * k, y0 + r * .8 * k, z));
   }
+  for (let i = 0; i < 12; i++) sz.add(setz(new THREE.Mesh(new THREE.SphereGeometry(.07 + rnd() * .2, 18, 14), gGlas(.5)), x + (rnd() - .5) * (e ? 8 : 20), 2 + rnd() * 6.5, -2 - rnd() * 3));
   return sz;
  };
  const sBuehne = (A, k = 1) => {
@@ -34185,30 +34116,46 @@ const b3d = (() => {
   return sz;
  };
  S.wort = A => {
-  const sz = sBuehne(A, 1.05), e = A.eng, xm = e ? 0 : A.w * .12, yb = e ? 5 : 1.6;
-  tuch(sz, A, yb - .1, "#3f0d19", 1.25);
-  const a = schrift(A, A.d.t, {
-   font: 'italic 700 250px "Cormorant Garamond",Georgia,serif',
-   hoehe: e ? 3.4 : 6.6,
-   breite: A.w * (e ? .84 : .36),
-   tiefe: .75,
-   lagen: 18,
-   vorn: {
-    color: C("#f3e8d6"),
-    roughness: .35,
-    envMapIntensity: .6
-   },
-   seite: {
-    color: C("#8a6a55"),
-    roughness: .55,
-    envMapIntensity: .4
-   }
-  });
-  a.position.set(xm, yb - .05, 0);
-  sz.add(a);
-  const b = a.userData.b / 2;
-  kerze(sz, xm - b - 1.1, yb, .3, e ? 1.2 : 2.4);
-  kerze(sz, xm + b + 1.1, yb, -.4, e ? 1.8 : 3.4);
+  const sz = sBuehne(A, 1.05), e = A.eng, x = A.w * (e ? .14 : .2), yb = 1.5, k = e ? .8 : 1.1;
+  tuch(sz, A, yb - .1, "#4a0f1e", 1.25);
+  const g = new THREE.Group, pa = () => new THREE.MeshStandardMaterial({
+   color: C("#efe2cb"),
+   roughness: .75,
+   envMapIntensity: .35
+  }), dr = (l, z, m) => {
+   const s = new THREE.Shape;
+   s.moveTo(...l[0]);
+   l.slice(1).forEach(q => s.lineTo(...q));
+   s.closePath();
+   const o = netz(new THREE.ExtrudeGeometry(s, {
+    depth: .035,
+    bevelEnabled: false
+   }), m);
+   o.position.z = z;
+   g.add(o);
+  };
+  g.add(setz(netz(new THREE.BoxGeometry(4.6, 3, .1), pa()), 0, 1.5, 0));
+  const sc = pa();
+  sc.color = C("#d9c7a8");
+  dr([ [ -2.3, 0 ], [ 2.3, 0 ], [ 0, 1.75 ] ], .05, sc);
+  dr([ [ -2.3, 3 ], [ 2.3, 3 ], [ 0, 1.15 ] ], .09, pa());
+  const wa = new THREE.MeshPhysicalMaterial({
+   color: C("#8e1226"),
+   roughness: .3,
+   clearcoat: .5,
+   envMapIntensity: .6
+  }), si = netz(new THREE.CylinderGeometry(.44, .48, .12, 28), wa);
+  si.rotation.x = Math.PI / 2;
+  g.add(setz(si, 0, 1.3, .18));
+  const ri = netz(new THREE.TorusGeometry(.28, .035, 10, 28), wa);
+  g.add(setz(ri, 0, 1.3, .25));
+  g.scale.setScalar(k);
+  g.position.set(x, yb + .02, -.2);
+  g.rotation.set(-.24, -.2, 0);
+  sz.add(g);
+  kerze(sz, x - 3.5 * k, yb, -.2, e ? 2 : 2.6);
+  kerze(sz, x + 3.3 * k, yb, -.6, e ? 2.8 : 4);
+  if (!e) kerze(sz, x + 4.7 * k, yb, .4, 1.7);
   return sz;
  };
  const RAM = new Map, db = () => new Promise((ok, nein) => {
@@ -34296,6 +34243,11 @@ const b3d = (() => {
   }
   n.el.classList.add("b3-da");
   const [w, h] = mass(n);
+  if (w >= 60 && h >= 40 && Math.abs(r.w / r.h - w / h) > .03 * w / h && n.el.classList.contains("b3-feld")) {
+   n.img.src = r.u;
+   n.img.hidden = false;
+   return false;
+  }
   if (w < 60 || Math.abs(r.w / r.h - w / h) > .03 * w / h) {
    n.el.classList.remove("b3-da");
    n.img.hidden = true;
@@ -61424,7 +61376,7 @@ button.trb-rpe{appearance:none;border:0;cursor:pointer;margin-top:10px;width:aut
     ziele.sort(function (a, b) { return rq(a) - rq(b) || a.q - b.q; });
     var rGes = rn.g + rn.y + rn.r + rn.n;
     el.innerHTML = '<div id="zs-b">' + (rk ? reviewHtml(rk) : "") +
-      '<div class="kb-kopf b3-heim">' + (P.wort ? b3Feld("wort", dsAkt() === "alpen" ? { j: dsJz() } : { t: String(P.wort) }) : "") + '<div><span class="rsb-mini">' + h(kopfMini) + '</span><h3 class="kb-h"><span class="b3-wort">' + h(P.wort) + "</span>" + (P.gefuehl ? " <em>" + h(P.gefuehl) + "</em>" : "") + "</h3></div>" +
+      '<div class="kb-kopf b3-heim">' + (P.wort ? b3Feld("wort", { j: dsAkt() === "alpen" ? dsJz() : 0 }) : "") + '<div><span class="rsb-mini">' + h(kopfMini) + '</span><h3 class="kb-h"><span class="b3-wort">' + h(P.wort) + "</span>" + (P.gefuehl ? " <em>" + h(P.gefuehl) + "</em>" : "") + "</h3></div>" +
       (P.brief ? '<button type="button" class="kb-erkl-k" data-jp="brief">✉ Brief vom Dezember-Ich</button>' : "") + "</div>" +
       (SEITE ? '<p class="jp-sync" data-jp-sync aria-live="polite"></p>' : "") +
       '<div class="hub-grid zs-kz4"><button type="button" class="rsb-tile hub-k zs-kz-b zs-kz-real" data-zs-real="1"><span class="rsb-mini">Sagen vs. Tun</span><b class="hub-wert">' + (rGes ? rn.g + " / " + rGes : "–") + '</b><em class="hub-sub">' + (rGes ? "auf Kurs" + (rn.r ? " · " + rn.r + " daneben" : "") + " ›" : "wird geladen") + "</em></button>" +
@@ -63474,6 +63426,19 @@ html[data-design] #home-b .dsh .hb-mini3.hb-mit-nacht, #home-b .hb-mini3.hb-mit-
 .uz-nacht > .uz-n-kz, .uz-nacht > .uz-n-achse, .uz-nacht > .uz-n-leg, .uz-nacht > .uz-n-st, .uz-n-st > .uz-n-band{ width:100%; align-self:stretch; box-sizing:border-box;
 }
 </style>
+<style id="teil389">
+.b3-feld > .b3-img{ object-fit:cover; }
+/* Teil 389: Wort in Liquid Glass und Samt als Text links oben, 3D-Schalter und Brief-Knopf nie übereinander */
+html:root:not([data-design="alpen"]) #zs-b > .kb-kopf.b3-heim{ position:relative; min-height:104px; align-items:flex-start; } html:root:not([data-design="alpen"]) #zs-b > .kb-kopf.b3-heim > .b3-an.b3-an{ top:0; right:0; } html:root:not([data-design="alpen"]) #zs-b > .kb-kopf .kb-erkl-k{ align-self:flex-end; }
+html:root:not([data-design="alpen"]):not([data-design="samt"]) #zs-b > .kb-kopf .kb-h{ font:600 2.1rem/1.15 Sora,Inter,system-ui,sans-serif !important; letter-spacing:-.02em; color:#fff; margin-top:4px; }
+html:root:not([data-design="alpen"]):not([data-design="samt"]) #zs-b > .kb-kopf .kb-h .b3-wort{ font:inherit; letter-spacing:inherit; color:inherit; } html:root:not([data-design="alpen"]):not([data-design="samt"]) #zs-b > .kb-kopf .kb-h em{ display:block; margin:8px 0 0; font:400 1rem/1.35 Inter,system-ui,sans-serif !important; letter-spacing:0; }
+html:root:not([data-design="alpen"]) #zs-b > .kb-kopf .kb-h em{ margin-left:0; }
+html:root:not([data-design="alpen"]) #zs-b > .kb-kopf:has(> .b3){ min-height:210px; padding:20px 18px 18px !important; } html:root:not([data-design="alpen"]) #zs-b > .kb-kopf:has(> .b3) > .b3-an.b3-an{ top:10px; right:14px; }
+html:root:not([data-design="alpen"]) #zs-b > .kb-kopf:has(> .b3-da) > div:not(.b3-feld){ max-width:58%; } html:root:not([data-design="alpen"]) #zs-b > .kb-kopf:has(> .b3-da) .kb-h{ text-shadow:0 1px 8px rgba(0,0,0,.6); }
+@media (max-width:640px){ html:root:not([data-design="alpen"]):not([data-design="samt"]) #zs-b > .kb-kopf .kb-h{ font-size:1.6rem !important; } html:root:not([data-design="alpen"]) #zs-b > .kb-kopf .rsb-mini{ display:block; padding-right:84px; } html:root:not([data-design="alpen"]) #zs-b > .kb-kopf:has(> .b3){ min-height:370px; align-content:space-between; }
+ html:root:not([data-design="alpen"]) #zs-b > .kb-kopf:has(> .b3-da) > div:not(.b3-feld){ max-width:none; } html:root:not([data-design="alpen"]) #zs-b > .kb-kopf > .b3-feld.b3-da::after{ background:linear-gradient(180deg,rgba(10,9,13,.6),rgba(10,9,13,.3) 45%,transparent 60%); } }
+@media (max-width:359px){ html:root[data-design="samt"] #zs-b > .kb-kopf:has(> .b3){ min-height:450px; } }
+</style>
 <style id="teil388">
 /* Teil 388: Wort links oben in der Schrift der Begrüßung */
 html:root[data-design="alpen"] #zs-b > .kb-kopf .kb-h{ font:600 1.6rem/1.15 Sora,Inter,system-ui,sans-serif !important; letter-spacing:-.02em; color:#fff; margin-top:4px; }
@@ -63499,7 +63464,7 @@ html:root .dsh-h3:has(> .b3){ border-radius:24px; padding:16px 20px 0; overflow:
 :root[data-design="samt"] main section[id] .b3-heim:not(#a):not(#b):not(#c):has(> .b3){ border-radius:2px !important; padding-left:20px !important; padding-right:20px !important; } :root[data-design="samt"] main section[id] .kb-score.b3-heim:not(#a):not(#b):not(#c):has(> .b3){ padding-left:16px !important; padding-right:16px !important; }
 :root:not([data-design="alpen"]) .b3-feld.b3-da::after{ background:linear-gradient(90deg,rgba(10,9,13,.78),rgba(10,9,13,.55) 36%,transparent 58%); } :root:not([data-design="alpen"]) #zs-b > .kb-kopf > .b3-feld.b3-da::after{ background:linear-gradient(90deg,rgba(10,9,13,.72),rgba(10,9,13,.5) 32%,transparent 50%); } :root:not([data-design="alpen"]) .kb-score > .b3-feld.b3-da::after{ background:linear-gradient(90deg,rgba(10,9,13,.62),transparent 55%); }
 :root:not([data-design="alpen"]) .g3-hero.b3-heim:has(> .b3-da) .rsb-hero-t b{ background:none !important; -webkit-text-fill-color:currentColor; }
-:root[data-design="samt"] #zs-b > .kb-kopf:has(> .b3-da) .kb-h::before{ content:"" !important; } :root:not([data-design="alpen"]) #zs-b > .kb-kopf:has(> .b3-da) .kb-h em{ display:block; font-size:1.15rem !important; line-height:1.35 !important; }
+:root:not([data-design="alpen"]) #zs-b > .kb-kopf:has(> .b3-da) .kb-h em{ display:block; font-size:1.15rem !important; line-height:1.35 !important; }
 @media (max-width:640px){ :root:not([data-design="alpen"]) #kstart-b .kb-score:has(> .b3) .kb-zahl{ max-width:56%; flex-wrap:wrap; margin-bottom:86px; } :root:not([data-design="alpen"]) #zs-b > .kb-kopf > .b3-feld.b3-da::after{ background:linear-gradient(180deg,transparent 48%,rgba(10,9,13,.84) 66%); } }
 </style>
 <style id="teil385">
@@ -63526,7 +63491,6 @@ html:root[data-vz="gruen"] #vx-b .b3-da ~ .g3-txt > b{ color:#7fe0b4; } html:roo
 html:root #kstart-b .kb-score:has(> .b3) .kb-zahl{ margin-bottom:112px; } .kb-score:has(> .b3-da) :is(.kb-zahl,.rsb-mini){ text-shadow:0 1px 8px rgba(0,0,0,.65); }
 /* Mein Wort: die Buchstaben stehen im Bild, für Vorleseprogramme bleibt das Wort im Text */
 #zs-b > .kb-kopf > .b3-feld.b3-da::after{ background:linear-gradient(90deg,rgba(16,6,18,.82),rgba(16,6,18,.6) 30%,transparent 50%); } html:root #zs-b > .kb-kopf:has(> .b3-da) .kb-erkl-k{ background:rgba(20,8,20,.82) !important; color:#fff !important; }
-:root:not([data-design="alpen"]) #zs-b > .kb-kopf.b3-heim:has(> .b3-da) .b3-wort{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 html:root #zs-b > .kb-kopf:has(> .b3){ min-height:200px; padding:20px 18px 24px; } html:root #zs-b > .kb-kopf:has(> .b3-da) > div:not(.b3-feld){ max-width:40%; } html:root #zs-b > .kb-kopf:has(> .b3-da) .kb-h em{ color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.7); }
 @media (max-width:640px){
  html:root #zs-b > .kb-kopf:has(> .b3){ min-height:300px; padding-top:190px; } html:root #zs-b > .kb-kopf:has(> .b3-da) > div:not(.b3-feld){ max-width:none; } #zs-b > .kb-kopf > .b3-feld.b3-da::after{ background:linear-gradient(180deg,transparent 48%,rgba(16,6,18,.84) 66%); }
