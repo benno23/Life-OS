@@ -4545,7 +4545,8 @@ div.rsb-tile { cursor: default; }
   .mfd-hero { min-height: 330px; }
 }
 .mfd-figur svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.mfd-figur svg g { stroke: var(--ink-off); }
+.mfd-figur svg g { stroke: var(--ink-faint); }   
+.mfd-figur svg circle,.mfd-figur svg path:nth-of-type(2) { fill: color-mix(in srgb, var(--ink-faint) 12%, transparent); }
 .mfd .mfd-zone { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50% !important; padding: 0 !important; cursor: pointer; background: color-mix(in srgb, var(--ink) 6%, transparent); border: 1.5px dashed var(--ink-faint); }
 .mfd .mfd-zone.w1 { border: 0; background: radial-gradient(circle, var(--accent-2) 0%, var(--accent-hi) 55%, color-mix(in srgb, var(--accent-hi) 25%, transparent) 100%); box-shadow: 0 0 14px 4px var(--accent-glow); }
 .mfd .mfd-zone.w2 { border: 0; background: radial-gradient(circle, var(--lb-fff6c9,#FFF6C9) 0%, var(--lb-ffd23f,#FFD23F) 35%, var(--accent-hi) 75%); animation: mfdGlut 2.2s ease-in-out infinite; }
@@ -43764,8 +43765,8 @@ function dshHomeBau() {
   }, {
    ey: 4.6
   }) + "></div>") + '<div class="dsh-kopf"><div><span class="dsh-eye">' + esc(datum) + " · " + zeit + '</span><h1 class="dsh-h">' + esc(gruss) + "</h1>" + (dsStube() ? STB.stand() : "") + '</div><div class="dsh-ci">' + (dsStube() ? "" : b3d.knopf("kopf")) + "</div></div>" + (dsStube() ? STB.phasen() : '<div class="dsh-bogen">' + dshBogen(all) + "</div>") + "</div>" + '<div class="dsh-cols"><div class="dsh-c1"></div><div class="dsh-c2"></div><div class="dsh-c3"></div></div>' + '<div class="rsb-tile dsh-woche"><div class="dsh-wk"><span class="rsb-mini">Woche · Recovery als Gipfel · Schlaf · Check-ins</span><a href="#s-woche" data-jump="s-woche" class="dsh-link">Woche abschließen ›</a></div><div class="dsh-wg">' + w.map(t => '<div class="dsh-wt' + (t.heute ? " heute" : "") + (t.zuk ? " zuk" : "") + '"><small>' + t.wt + " " + t.tag + ".</small>" + '<i style="--h:' + (t.sc == null ? 0 : .35 + t.sc / 100 * .65).toFixed(2) + ";--o:" + (t.sc == null ? .15 : .35 + t.sc / 150).toFixed(2) + '"></i><b>' + (t.sc == null ? "–" : t.sc) + "</b><em>" + (t.dauer ? dshHm(t.dauer) + " h" : "–") + (t.zuk ? "" : t.abend ? " · ✓" : " · –") + "</em></div>").join("") + "</div></div>" + '<div class="dsh-rest"></div>';
-  const s = (z, sel) => {
-   const x = q(sel);
+  const s = (z, sel, wo) => {
+   const x = wo ? wo.querySelector(sel) : q(sel);
    if (x) box.querySelector(z).appendChild(x);
   };
   s(".dsh-ci", ".hb-ci");
@@ -43782,6 +43783,7 @@ function dshHomeBau() {
   s(".dsh-c3", ".hb-wf-k");
   if (dsStube()) {
    box.querySelector(".dsh-c3").insertAdjacentHTML("beforeend", '<div class="dsh-mitte stu-mitte">' + SE.karte() + "</div>");
+   s(".dsh-mitte", ".dsh-woche", box);
    const pr = box.querySelector(".hb-prog");
    if (pr) box.querySelector(".dsh-mitte").appendChild(pr);
   }
@@ -64968,6 +64970,19 @@ html[data-design] #home-b .dsh .hb-mini3.hb-mit-nacht, #home-b .hb-mini3.hb-mit-
 }
 .uz-nacht > .uz-n-kz, .uz-nacht > .uz-n-achse, .uz-nacht > .uz-n-leg, .uz-nacht > .uz-n-st, .uz-n-st > .uz-n-band{ width:100%; align-self:stretch; box-sizing:border-box;
 }
+</style>
+<style id="teil398">/* Teil 398 (Alex, 23.12.2026): kleinere Kacheln in "Schnell eintragen", Wochenkarte direkt darunter (Bergstube und Business IT) */
+html[data-stil="stube"][data-lx] #home-b .stu-se .stu-se-g button:not(#x){ min-height:58px; padding:8px 12px; gap:1px; border-radius:14px !important; } html[data-stil="stube"] #home-b .stu-se .stu-se-g button b{ font-size:1.12rem; padding-right:14px; } html[data-stil="stube"] #home-b .stu-se .stu-se-g button span{ font-size:.78rem; line-height:1.25; } #home-b .stu-se .stu-se-g{ flex:0 0 auto; gap:8px; } #home-b .stu-se .stu-se-g button.da::after{ right:10px; top:9px; }
+html[data-stil="stube"][data-design="alpen"] #home-b .stu-mitte > .stu-se.stu-se{ flex:0 0 auto; gap:10px !important; padding:14px 16px 16px !important; }
+@media (min-width:1200px){ html[data-stil="stube"][data-design="alpen"] #home-b .stu-mitte > .dsh-woche.dsh-woche:not(#x){ display:flex !important; flex-direction:column; justify-content:space-between !important; align-items:stretch !important; margin:0; } }
+@media (min-width:1024px) and (max-width:1199px){ html[data-stil="stube"][data-design="alpen"] #home-b .dsh-mitte.stu-mitte > .dsh-woche{ grid-column:1/-1; order:10; }
+  html[data-stil="stube"][data-design="alpen"] #home-b .dsh-alpen .hb-monat.hb-monat:not(#x){ grid-column:1 / span 10 !important; grid-row:auto !important; order:8; } html[data-stil="stube"][data-design="alpen"] #home-b .dsh-alpen .stu-top3.stu-top3:not(#x){ grid-column:11 / span 14 !important; grid-row:auto !important; order:8; } }
+@media (min-width:1200px){ html[data-stil="stube"][data-design="alpen"] #home-b .dsh-alpen .uz-nacht.uz-nacht:not(#x){ justify-content:space-between !important; align-content:space-between !important; } }
+/* Alex, 23.12.2026: "und auch die Gewohnheiten heute blöcke können kleiner werden": Kreis, Name und Symbol in einer Zeile */
+html[data-stil="stube"][data-design="alpen"] #home-b .dsh-alpen .hb-gew .hb-chips.hb-chips:not(#x){ grid-template-columns:repeat(2,minmax(0,1fr)) !important; grid-auto-rows:auto; align-content:start; gap:8px !important; }
+html[data-stil="stube"][data-design="alpen"] #home-b .dsh-alpen .hb-gew .hb-chips > span.stu-hk:not(#x){ grid-template:auto / auto minmax(0,1fr); column-gap:9px; align-items:center; align-content:center; min-height:50px; padding:6px 32px 6px 10px !important; border-radius:14px !important; }
+html[data-stil="stube"][data-design="alpen"] #home-b .dsh-alpen .stu-hk.stu-hk .hb-gh{ grid-area:1 / 1; width:26px; height:26px; } html[data-stil="stube"][data-design="alpen"] #home-b .dsh-alpen .stu-hk.stu-hk .hb-gt{ grid-area:1 / 2; padding-right:0; } html[data-stil="stube"][data-design="alpen"] #home-b .dsh-alpen .stu-hk.stu-hk .hb-g7{ grid-area:2 / 2; } html[data-stil="stube"][data-design="alpen"] #home-b .dsh-alpen .stu-hk .stu-gs{ display:none; } html[data-stil="stube"][data-design="alpen"] #home-b .dsh-alpen .stu-hk .stu-gb{ right:5px; bottom:3px; width:24px; height:36px; }
+@media (max-width:359px){ html[data-stil="stube"][data-design="alpen"] #home-b .dsh-alpen .stu-hk .stu-gb{ display:none; } html[data-stil="stube"][data-design="alpen"] #home-b .dsh-alpen .hb-gew .hb-chips > span.stu-hk:not(#x):not(#y){ padding-right:6px !important; column-gap:7px; } }
 </style>
 <style id="teil397">/* Teil 397 (Alex, 23.12.2026): "business IT design" - Bergstube-Karten in Business-Optik, nur html[data-welt="it"] */
 .stu-bl .rk{ fill:#1a263b; stroke:#3b4e6e; stroke-width:1.4; } .stu-bl .rk-f{ fill:#2a3a57; } .stu-bl .rk-aus{ fill:#8293ad; } .stu-bl.an .rk-aus{ fill:none; }
