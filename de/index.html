@@ -47732,7 +47732,13 @@ function miniSpark(vals, lo, hi, color) {
  return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '" aria-hidden="true">' + (d ? '<path d="' + d.trim() + '" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>' : "") + dot + "</svg>";
 }
 
-const WF_MAX = 3, WF_GEWOHNHEIT = "Wochenfokus: Top 3 gesetzt";
+const WF_MAX = 3;
+
+function wfGewohnheitName() {
+ const re = /wochenfokus|top\s*3/i, akt = (state.gew || []).map(r => r.cellValuesByFieldId || {}).filter(c => c[GW.name] && c[GW.aktiv]);
+ const c = akt.find(c => re.test(c[GW.name])) || akt.find(c => re.test(c[GW.beschr] || ""));
+ return c ? String(c[GW.name]) : null;
+}
 
 const wfState = {
  edit: null,
@@ -47856,9 +47862,10 @@ async function wfokSpeichern(mo, id, text) {
   wfState.busy = false;
   wfState.edit = null;
   renderWochenfokus();
-  if (wfokWoche(mo).length >= WF_MAX && typeof habitIdByName === "function" && habitIdByName(WF_GEWOHNHEIT)) {
+  const wfGew = wfokWoche(mo).length >= WF_MAX ? wfGewohnheitName() : null;
+  if (wfGew) {
    try {
-    await gewohnheitTicken(heuteIso(), WF_GEWOHNHEIT, true);
+    await gewohnheitTicken(heuteIso(), wfGew, true);
     render();
    } catch (e) {
     const m = $("#wf-msg");
