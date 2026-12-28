@@ -4349,8 +4349,6 @@ button.gutm-kat { cursor: pointer; } button.gutm-kat:hover,button.gutm-kat.on{ c
 .mob-play.vor .mob-p-phase { color: var(--warn); }
 .mob-p-name { font-size: 1.2rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .mob-p-zeit { font-family: Inter, system-ui, sans-serif; font-size: 3.2rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
-.mob-play.vor .mob-p-zeit { color: var(--ink-soft); }
-.mob-p-bar { height: 8px; } .mob-p-bar i { transition: width .25s linear; }
 .mob-p-txt { margin: 0; font-size: .85rem; line-height: 1.45; }
 .mob-p-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr)); gap: .4rem; }
 .mob-play:not(.mob-fertig) .mob-p-btns { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -56115,15 +56113,98 @@ function mobTick() {
  if (gewechselt) mobPlayerRender(); else mobPlayerZeit();
 }
 
+const UT_WEG = [ [ 6, 198 ], [ 44, 172 ], [ 74, 180 ], [ 112, 138 ], [ 140, 148 ], [ 178, 92 ], [ 198, 102 ], [ 236, 44 ] ];
+
+const UT_AUS = {
+ alpen: "0 34 300 176",
+ glas: "44 6 212 212",
+ samt: "50 0 200 222",
+ stube: "12 14 126 192",
+ it: "46 8 208 208"
+};
+
+function utText(sek) {
+ const r = Math.ceil(sek);
+ return Math.floor(r / 60) + ":" + String(r % 60).padStart(2, "0");
+}
+
+function utPunkt(a) {
+ const l = UT_WEG.slice(1).map((p, i) => Math.hypot(p[0] - UT_WEG[i][0], p[1] - UT_WEG[i][1]));
+ let r = Math.min(1, Math.max(0, a)) * l.reduce((x, y) => x + y, 0), i = 0;
+ while (i < l.length - 1 && r > l[i]) r -= l[i++];
+ const t = Math.min(1, r / l[i]), p = UT_WEG[i], q = UT_WEG[i + 1];
+ return [ p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t ];
+}
+
+function utBild(d, id, klein) {
+ const z = (x, y, anker) => klein ? "" : '<text class="ut-zeit" id="' + id + '" x="' + x + '" y="' + y + '" text-anchor="' + (anker || "middle") + '">0:00</text>';
+ const strich = (cx, cy, r1, r2, n, k) => Array.from({
+  length: n
+ }, (_, i) => {
+  const w = i / n * 2 * Math.PI, s = Math.sin(w), c = -Math.cos(w);
+  return '<line class="' + k(i) + '" x1="' + (cx + s * r1).toFixed(1) + '" y1="' + (cy + c * r1).toFixed(1) + '" x2="' + (cx + s * r2).toFixed(1) + '" y2="' + (cy + c * r2).toFixed(1) + '"/>';
+ }).join("");
+ if (d === "alpen") {
+  const w = UT_WEG.map(p => p.join(",")).join(" L");
+  return '<path class="ut-fern" d="M0,166 L52,120 L84,142 L130,96 L168,128 L300,84 V210 H0 Z"/><path class="ut-berg" d="M0,204 L' + w + ' L262,92 L276,86 L300,128 V210 H0 Z"/>' + '<path class="ut-schnee" d="M236,44 L214,77 L226,72 L236,82 L246,71 L256,81 Z"/><path class="ut-spur" d="M' + w + '"/><path class="ut-weg" pathLength="1" d="M' + w + '"/>' + '<path class="ut-fahne" d="M236,44 V20 L254,26 L236,33"/><g class="ut-ich"><circle class="ut-hof" r="13"/><circle r="6.5"/></g>' + z(12, 92, "start");
+ }
+ if (d === "samt") return '<rect class="ut-gold" x="142" y="14" width="16" height="16" rx="2"/><circle class="ut-buegel" cx="150" cy="11" r="9"/><circle class="ut-gold" cx="150" cy="122" r="97"/><circle class="ut-blatt" cx="150" cy="122" r="89"/>' + '<g transform="rotate(-90 150 122)"><circle class="ut-rest" cx="150" cy="122" r="33" pathLength="1"/></g>' + strich(150, 122, 78, 85, 60, i => i % 5 ? "ut-min" : "ut-std") + '<g class="ut-zeiger"><path d="M147,64 L150,40 L153,64 Z"/><circle cx="150" cy="68" r="3.4"/></g>' + z(150, 141);
+ if (d === "stube") {
+  const glas = "M28,32 H122 C122,78 84,92 80,110 C84,128 122,142 122,188 H28 C28,142 66,128 70,110 C66,92 28,78 28,32 Z", k = "ut-k-" + id;
+  return '<clipPath id="' + k + '"><path d="' + glas + '"/></clipPath><path class="ut-glas" d="' + glas + '"/><g clip-path="url(#' + k + ')"><path class="ut-sand ut-oben" d="M20,44 Q75,54 130,44 V110 H20 Z"/><g class="ut-sperre"><rect class="ut-glas" x="20" y="110" width="110" height="80"/></g>' + '<path class="ut-sand ut-unten" d="M20,142 Q75,118 130,142 V260 H20 Z"/><rect class="ut-sand ut-fall" x="73.8" y="106" width="2.4" height="84"/></g><path class="ut-rand" d="' + glas + '"/>' + '<rect class="ut-holz" x="16" y="18" width="118" height="14" rx="5"/><rect class="ut-holz" x="16" y="188" width="118" height="14" rx="5"/><rect class="ut-saeule" x="20" y="32" width="6" height="156"/><rect class="ut-saeule" x="124" y="32" width="6" height="156"/>' + z(222, 128);
+ }
+ if (d === "it") return '<circle class="ut-innen" cx="150" cy="112" r="74"/>' + strich(150, 112, 84, 101, 48, () => "ut-seg") + z(150, 122) + (klein ? "" : '<text class="ut-proz" x="150" y="150" text-anchor="middle"></text>');
+ const k = "ut-k-" + id, welle = "M-100,0 " + Array.from({
+  length: 5
+ }, (_, i) => "Q" + (-75 + i * 100) + ",-9 " + (-50 + i * 100) + ",0 T" + i * 100 + ",0").join(" ") + " V220 H-100 Z";
+ return '<clipPath id="' + k + '"><circle cx="150" cy="112" r="92"/></clipPath><circle class="ut-kugel" cx="150" cy="112" r="98"/><g clip-path="url(#' + k + ')"><g class="ut-stand"><path class="ut-w ut-w2" d="' + welle + '"/><path class="ut-w" d="' + welle + '"/></g></g>' + '<circle class="ut-kante" cx="150" cy="112" r="92"/><path class="ut-glanz" d="M84,82 A74,74 0 0 1 136,40"/>' + z(150, 131);
+}
+
+function utHtml(id) {
+ const d = dsWahl();
+ return '<div class="ut ut-' + d + '" data-ut="' + id + '"><svg viewBox="0 0 300 220" role="timer" aria-live="off">' + utBild(d, id) + "</svg></div>";
+}
+
+function utKlein(id, anteil, rechts) {
+ const d = dsWahl();
+ setTimeout(() => utSetzen(id, null, anteil));
+ return '<div class="ut-reihe"><div class="ut klein ut-' + d + '" data-ut="' + id + '"><svg viewBox="' + UT_AUS[d] + '" aria-hidden="true">' + utBild(d, id, true) + "</svg></div>" + rechts + "</div>";
+}
+
+function utSetzen(id, rest, anteil) {
+ const u = document.querySelector('[data-ut="' + id + '"]');
+ if (!u) return;
+ const a = Math.min(1, Math.max(0, anteil || 0));
+ u.style.setProperty("--a", a.toFixed(4));
+ if (rest != null) {
+  const z = document.getElementById(id), t = utText(rest);
+  if (z && z.textContent !== t) z.textContent = t;
+  u.classList.toggle("knapp", rest > 0 && rest <= 3);
+  u.classList.toggle("lang", t.length > 4);
+ }
+ const ich = u.querySelector(".ut-ich");
+ if (ich) {
+  const p = utPunkt(a);
+  ich.style.transform = "translate(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px)";
+ }
+ const s = u.querySelectorAll(".ut-seg");
+ if (s.length) {
+  const n = Math.round(a * s.length);
+  s.forEach((x, i) => {
+   x.classList.toggle("an", i >= n);
+   x.classList.toggle("jetzt", i === n);
+  });
+ }
+ const p = u.querySelector(".ut-proz");
+ if (p) p.textContent = Math.round((1 - a) * 100) + " %";
+}
+
 function mobPlayerZeit() {
  const L = mobState.lauf;
  if (!L) return;
  const s = L.schritte[L.i], rest = Math.max(0, (L.pause != null ? L.pause : L.ende - Date.now()) / 1e3);
  const ges = L.phase === "vor" ? s.vor : s.sek;
- const z = $("#mob-p-zeit");
- if (z) z.textContent = Math.floor(Math.ceil(rest) / 60) + ":" + String(Math.ceil(rest) % 60).padStart(2, "0");
- const b = $("#mob-p-bar");
- if (b) b.style.width = Math.min(100, Math.max(0, (1 - rest / ges) * 100)).toFixed(1) + "%";
+ utSetzen("mob-p-zeit", rest, 1 - rest / ges);
 }
 
 function mobPlayerRender() {
@@ -56136,7 +56217,7 @@ function mobPlayerRender() {
  const s = L.schritte[L.i], n = L.schritte[L.i + 1];
  const anz = mobPlanEintraege(L.p).length;
  const restSek = L.schritte.slice(L.i + 1).reduce((a, x) => a + x.sek + x.vor, 0);
- w.innerHTML = '<div class="mob-play' + (L.phase === "vor" ? " vor" : "") + '">' + '<div class="mob-p-kopf"><span>' + esc(L.p.t) + (s.o.ph ? ' <em class="mob-p-ph">· ' + esc(s.o.ph) + "</em>" : "") + "</span><span>Übung " + (s.nr + 1) + "/" + anz + (s.seite ? " · " + s.seite : "") + "</span></div>" + '<div class="mob-p-phase">' + (L.phase === "vor" ? s.seite === "Rechts" ? "Seitenwechsel" : "Gleich:" : s.o.wt ? s.o.wt : s.o.w || s.e.d[2] ? (s.o.w || s.e.d[2]) + " Wdh. langsam" : s.e.m ? "Im Fluss bewegen" : "Halten und atmen") + "</div>" + '<div class="mob-p-name">' + esc(s.e.n) + "</div>" + '<div class="mob-p-zeit" id="mob-p-zeit" aria-live="off">0:00</div>' + '<div class="zg-bar mob-p-bar"><i id="mob-p-bar"></i></div>' + '<p class="mob-p-txt">' + esc(s.e.a) + '</p><p class="mob-ex-h">Tipp: ' + esc(s.e.h) + "</p>" + mobVideoHtml(s.e) + '<div class="mob-p-btns">' + '<button type="button" class="lx-tap" data-mobp="zurueck" aria-label="Zurück">⏮</button>' + '<button type="button" class="lx-tap on" data-mobp="pause">' + (L.pause != null ? "▶ Weiter" : "⏸ Pause") + "</button>" + '<button type="button" class="lx-tap" data-mobp="weiter" aria-label="Nächste">⏭</button>' + '<button type="button" class="lx-tap" data-mobp="stop">Beenden</button></div>' + '<div class="mob-p-fuss"><span>' + (n ? "Danach: " + esc(n.e.n) + (n.seite ? " · " + n.seite : "") : "Letzte Übung") + "</span><span>noch ca. " + mobMin(restSek + Math.max(0, (L.ende - Date.now()) / 1e3)) + " Min</span>" + '<label class="mob-ton"><input type="checkbox" id="mob-ton"' + (mobState.ton ? " checked" : "") + "> Ton</label></div></div>";
+ w.innerHTML = '<div class="mob-play' + (L.phase === "vor" ? " vor" : "") + '">' + '<div class="mob-p-kopf"><span>' + esc(L.p.t) + (s.o.ph ? ' <em class="mob-p-ph">· ' + esc(s.o.ph) + "</em>" : "") + "</span><span>Übung " + (s.nr + 1) + "/" + anz + (s.seite ? " · " + s.seite : "") + "</span></div>" + '<div class="mob-p-phase">' + (L.phase === "vor" ? s.seite === "Rechts" ? "Seitenwechsel" : "Gleich:" : s.o.wt ? s.o.wt : s.o.w || s.e.d[2] ? (s.o.w || s.e.d[2]) + " Wdh. langsam" : s.e.m ? "Im Fluss bewegen" : "Halten und atmen") + "</div>" + '<div class="mob-p-name">' + esc(s.e.n) + "</div>" + utHtml("mob-p-zeit") + '<p class="mob-p-txt">' + esc(s.e.a) + '</p><p class="mob-ex-h">Tipp: ' + esc(s.e.h) + "</p>" + mobVideoHtml(s.e) + '<div class="mob-p-btns">' + '<button type="button" class="lx-tap" data-mobp="zurueck" aria-label="Zurück">⏮</button>' + '<button type="button" class="lx-tap on" data-mobp="pause">' + (L.pause != null ? "▶ Weiter" : "⏸ Pause") + "</button>" + '<button type="button" class="lx-tap" data-mobp="weiter" aria-label="Nächste">⏭</button>' + '<button type="button" class="lx-tap" data-mobp="stop">Beenden</button></div>' + '<div class="mob-p-fuss"><span>' + (n ? "Danach: " + esc(n.e.n) + (n.seite ? " · " + n.seite : "") : "Letzte Übung") + "</span><span>noch ca. " + mobMin(restSek + Math.max(0, (L.ende - Date.now()) / 1e3)) + " Min</span>" + '<label class="mob-ton"><input type="checkbox" id="mob-ton"' + (mobState.ton ? " checked" : "") + "> Ton</label></div></div>";
  mobPlayerZeit();
  w.querySelectorAll("[data-mobp]").forEach(b => b.addEventListener("click", () => mobSteuer(b.dataset.mobp)));
  const t = $("#mob-ton");
@@ -57440,10 +57521,7 @@ function trsPlayerZeit() {
  if (!L) return;
  const rest = Math.max(0, (L.pause != null ? L.pause : L.ende - Date.now()) / 1e3), s = L.schritte[L.i];
  const ges = L.phase === "vor" ? TRS_VOR : L.phase === "pause" ? L.pauseGes || 60 : s.ziel || 20;
- const z = $("#trs-p-zeit");
- if (z) z.textContent = Math.floor(Math.ceil(rest) / 60) + ":" + String(Math.ceil(rest) % 60).padStart(2, "0");
- const b = $("#trs-p-bar");
- if (b) b.style.width = Math.min(100, Math.max(0, (1 - rest / ges) * 100)).toFixed(1) + "%";
+ utSetzen("trs-p-zeit", rest, 1 - rest / ges);
 }
 
 function trsPlayerRender() {
@@ -57465,16 +57543,16 @@ function trsPlayerRender() {
  if (L.phase === "pause") {
   const n = L.schritte[L.i + 1];
   phaseTxt = n && n.nr === s.nr ? n.seite === "Rechts" && s.seite === "Links" ? "Seitenwechsel" : "Pause" : n && s.ssKey && n.ssKey === s.ssKey ? n.runde === s.runde ? "Superset · direkt weiter" : "Pause · nächste Runde" : "Pause · nächste Übung";
-  mitte = '<div class="mob-p-zeit" id="trs-p-zeit">0:00</div><div class="zg-bar mob-p-bar"><i id="trs-p-bar"></i></div>' + '<p class="mob-p-txt">Gerade: ' + esc(u.titel) + " · " + (L.log.length ? esc(String(L.log[L.log.length - 1].ist)) + (s.halten ? " s" : " Wdh.") : "") + "</p>" + (n ? '<p class="mob-ex-h">Danach: ' + esc(n.it.u.titel) + (n.n ? " · Satz " + n.satz + "/" + n.n : "") + (n.seite ? " · " + n.seite : "") + "</p>" : "");
+  mitte = utHtml("trs-p-zeit") + '<p class="mob-p-txt">Gerade: ' + esc(u.titel) + " · " + (L.log.length ? esc(String(L.log[L.log.length - 1].ist)) + (s.halten ? " s" : " Wdh.") : "") + "</p>" + (n ? '<p class="mob-ex-h">Danach: ' + esc(n.it.u.titel) + (n.n ? " · Satz " + n.satz + "/" + n.n : "") + (n.seite ? " · " + n.seite : "") + "</p>" : "");
   knoepfe = '<button type="button" class="lx-tap" data-trsp="zurueck" aria-label="Zurück">⏮</button>' + '<button type="button" class="lx-tap" data-trsp="plus">+15 s</button>' + '<button type="button" class="lx-tap on" data-trsp="weiter">Weiter ⏭</button>' + '<button type="button" class="lx-tap" data-trsp="stop">Beenden</button>';
  } else if (s.halten) {
   phaseTxt = L.phase === "vor" ? s.seite === "Rechts" ? "Seitenwechsel" : "In Position" : "Halten" + (s.seite ? " · " + s.seite : "");
-  mitte = '<div class="mob-p-zeit" id="trs-p-zeit">0:00</div><div class="zg-bar mob-p-bar"><i id="trs-p-bar"></i></div>' + '<p class="mob-p-txt">Ziel ' + (s.ziel || 20) + " s</p>" + trsKgZeile(L, s);
+  mitte = utHtml("trs-p-zeit") + '<p class="mob-p-txt">Ziel ' + (s.ziel || 20) + " s</p>" + trsKgZeile(L, s);
   knoepfe = '<button type="button" class="lx-tap" data-trsp="zurueck" aria-label="Zurück">⏮</button>' + '<button type="button" class="lx-tap on" data-trsp="pause">' + (L.pause != null ? "▶ Weiter" : "⏸ Pause") + "</button>" + '<button type="button" class="lx-tap" data-trsp="frueh">' + (L.phase === "vor" ? "Los" : "Fertig") + "</button>" + '<button type="button" class="lx-tap" data-trsp="stop">Beenden</button>';
  } else {
   if (L.ist == null) L.ist = ziel;
   phaseTxt = trsFrei(u) ? "Einheit" : "Wiederholungen";
-  mitte = '<div class="mob-p-zeit trs-ziel">' + ziel + "<small>" + (trsFrei(u) ? u.metrik === "Kilometer" ? " km" : " min" : " Wdh.") + (u.einseitig ? " je Seite" : "") + "</small></div>" + trsKgZeile(L, s) + '<div class="trs-ist"><span>Geschafft</span><button type="button" class="lx-tap" data-trsp="minus" aria-label="Eine weniger">−</button>' + '<b id="trs-ist">' + L.ist + '</b><button type="button" class="lx-tap" data-trsp="mehr" aria-label="Eine mehr">+</button></div>' + (s.it.gesamt ? '<p class="mob-p-txt">Stand ' + trsGesamtStand(L, s.nr) + "/" + s.it.reps[0] + " · noch " + restG + "</p>" : "") + (!trsFrei(u) && s.it.ph === "Strength" ? '<div class="trs-rir"><span>Noch drin? (RIR, optional)</span>' + [ "0", "1", "2", "3" ].map(k => '<button type="button" class="lx-tap' + (L.rir === +k ? " on" : "") + '" data-trsp="rir' + k + '" aria-pressed="' + (L.rir === +k) + '">' + (k === "3" ? "3+" : k) + "</button>").join("") + "</div>" : "");
+  mitte = utKlein("trs-p-satz", s.n ? (s.satz - 1) / s.n : trsGesamtStand(L, s.nr) / s.it.reps[0], '<div class="mob-p-zeit trs-ziel">' + ziel + "<small>" + (trsFrei(u) ? u.metrik === "Kilometer" ? " km" : " min" : " Wdh.") + (u.einseitig ? " je Seite" : "") + "</small></div>") + trsKgZeile(L, s) + '<div class="trs-ist"><span>Geschafft</span><button type="button" class="lx-tap" data-trsp="minus" aria-label="Eine weniger">−</button>' + '<b id="trs-ist">' + L.ist + '</b><button type="button" class="lx-tap" data-trsp="mehr" aria-label="Eine mehr">+</button></div>' + (s.it.gesamt ? '<p class="mob-p-txt">Stand ' + trsGesamtStand(L, s.nr) + "/" + s.it.reps[0] + " · noch " + restG + "</p>" : "") + (!trsFrei(u) && s.it.ph === "Strength" ? '<div class="trs-rir"><span>Noch drin? (RIR, optional)</span>' + [ "0", "1", "2", "3" ].map(k => '<button type="button" class="lx-tap' + (L.rir === +k ? " on" : "") + '" data-trsp="rir' + k + '" aria-pressed="' + (L.rir === +k) + '">' + (k === "3" ? "3+" : k) + "</button>").join("") + "</div>" : "");
   knoepfe = '<button type="button" class="lx-tap" data-trsp="zurueck" aria-label="Zurück">⏮</button>' + '<button type="button" class="lx-tap on trs-fertig-btn" data-trsp="satz">✓ Satz fertig</button>' + '<button type="button" class="lx-tap" data-trsp="skip">Auslassen</button>' + '<button type="button" class="lx-tap" data-trsp="stop">Beenden</button>';
  }
  w.innerHTML = '<div class="mob-play' + (L.phase !== "satz" ? " vor" : "") + '">' + '<div class="mob-p-kopf"><span>' + esc(L.p.t) + (s.it.ph !== "Strength" ? " · " + esc(s.it.ph) : "") + "</span><span>Übung " + (s.nr + 1) + "/" + anz + " · " + satzTxt + "</span></div>" + '<div class="mob-p-phase">' + phaseTxt + "</div>" + '<div class="mob-p-name">' + (s.it.ssLbl ? '<span class="trs-ss">' + esc(s.it.ssLbl) + "</span>" : "") + esc(u.titel) + "</div>" + mitte + (L.phase !== "pause" && u.technik ? '<p class="mob-ex-h">Technik: ' + esc(u.technik) + "</p>" : "") + (L.phase !== "pause" && l ? '<p class="mob-ex-h">Letztes Mal (' + esc(trsDatum(l.d)) + "): " + esc(l.reps.join("/")) + "</p>" : "") + '<div class="mob-p-btns">' + knoepfe + "</div>" + '<div class="mob-p-fuss"><span>' + L.log.length + " Sätze erledigt</span><span>noch ca. " + trsMin(restSek) + " Min</span>" + '<label class="mob-ton"><input type="checkbox" id="trs-ton"' + (mobState.ton ? " checked" : "") + "> Ton</label></div></div>";
@@ -58504,10 +58582,7 @@ function bbZeit() {
  const L = bbState.lauf;
  if (!L) return;
  const rest = Math.max(0, (L.pause != null ? L.pause : L.ende - Date.now()) / 1e3);
- const z = $("#bb-zeit");
- if (z) z.textContent = Math.floor(Math.ceil(rest) / 60) + ":" + String(Math.ceil(rest) % 60).padStart(2, "0");
- const b = $("#bb-bar");
- if (b) b.style.width = Math.min(100, Math.max(0, (1 - rest / (L.min * 60)) * 100)).toFixed(1) + "%";
+ utSetzen("bb-zeit", rest, 1 - rest / (L.min * 60));
 }
 
 function bbStopAudio(L) {
@@ -58566,7 +58641,7 @@ function bbPlayerRender() {
   });
   return;
  }
- w.innerHTML = '<div class="mob-play' + (L.pause != null ? " vor" : "") + '"><div class="mob-p-kopf"><span>' + esc(L.p.t) + "</span><span>" + esc(L.p.band) + " · Träger " + L.p.c + " Hz</span></div>" + '<div class="mob-p-phase">' + (L.pause != null ? "Pausiert" : "Läuft — Kopfhörer auf, Augen zu") + "</div>" + '<div class="mob-p-zeit" id="bb-zeit">0:00</div><div class="zg-bar mob-p-bar"><i id="bb-bar"></i></div>' + '<label class="bb-laut">Lautstärke<input type="range" min="0.05" max="1" step="0.05" value="' + bbState.laut + '" id="bb-laut"></label>' + '<div class="mob-p-btns" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" class="lx-tap on" data-bbp="pause">' + (L.pause != null ? "▶ Weiter" : "⏸ Pause") + "</button>" + '<button type="button" class="lx-tap" data-bbp="stop">Beenden</button></div>' + '<p class="mob-ex-h">Links ' + L.p.c + " Hz, rechts " + (L.p.c + L.p.b) + " Hz — dein Gehirn hört die Differenz von " + L.p.b + " Hz. Bildschirm bleibt an; am Ende wird ausgeblendet.</p></div>";
+ w.innerHTML = '<div class="mob-play' + (L.pause != null ? " vor" : "") + '"><div class="mob-p-kopf"><span>' + esc(L.p.t) + "</span><span>" + esc(L.p.band) + " · Träger " + L.p.c + " Hz</span></div>" + '<div class="mob-p-phase">' + (L.pause != null ? "Pausiert" : "Läuft — Kopfhörer auf, Augen zu") + "</div>" + utHtml("bb-zeit") + '<label class="bb-laut">Lautstärke<input type="range" min="0.05" max="1" step="0.05" value="' + bbState.laut + '" id="bb-laut"></label>' + '<div class="mob-p-btns" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" class="lx-tap on" data-bbp="pause">' + (L.pause != null ? "▶ Weiter" : "⏸ Pause") + "</button>" + '<button type="button" class="lx-tap" data-bbp="stop">Beenden</button></div>' + '<p class="mob-ex-h">Links ' + L.p.c + " Hz, rechts " + (L.p.c + L.p.b) + " Hz — dein Gehirn hört die Differenz von " + L.p.b + " Hz. Bildschirm bleibt an; am Ende wird ausgeblendet.</p></div>";
  bbZeit();
  w.querySelector('[data-bbp="pause"]').addEventListener("click", () => {
   if (L.pause != null) {
@@ -62091,6 +62166,11 @@ function dsSetz(d) {
  uekAn();
  try {
   g3Neu();
+ } catch (e) {}
+ try {
+  [ [ trsState, trsPlayerRender ], [ mobState, mobPlayerRender ], [ bbState, bbPlayerRender ] ].forEach(([z, neu]) => {
+   if (z.lauf && !z.lauf.fertig) neu();
+  });
  } catch (e) {}
  if (typeof zsToast === "function" && !UEB.offen) zsToast(esc("Design: " + ((DESIGNS.find(x => x[0] === d) || [])[1] || d)));
 }
@@ -68165,6 +68245,48 @@ html[data-design="samt"] .s8-wo .tpk-woche.tpk-wo2 button{ border-radius:2px !im
 .mk-paar .s8-knopf{ display:grid !important; grid-template-columns:auto auto minmax(0,1fr); align-items:center !important; gap:2px 14px !important; } .mk-paar .s8-knopf .rsb-mini{ margin:0; grid-column:1/-1; } .mk-paar .s8-knopf .tk-punkte{ margin:0 !important; }
 @media (min-width:1024px){ .mk-paar{ grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); } .mk-links{ display:grid; gap:16px; min-width:0; } .mk-paar > .tpk .tpk-ex{ grid-template-columns:minmax(0,1fr) !important; } }
 .s8-train .tpk-titel{ padding-bottom:.14em; }   /* Unterlängen waren abgeschnitten */
+</style>
+<style id="teil420">/* Teil 420: Timer je Design. --a = Anteil vorbei, --ut = Farbe (Pause und Vorlauf warm) */
+.ut{ --a:0; --ut:var(--accent); display:block; width:100%; max-width:360px; margin:2px auto 0; }
+.mob-play.vor .ut{ --ut:hsl(38 90% 62%); }
+.ut svg{ display:block; width:100%; height:auto; overflow:visible; }
+.ut-zeit{ font:700 60px/1 Inter,system-ui,sans-serif; font-variant-numeric:tabular-nums; fill:var(--ink); letter-spacing:-.02em; }
+.ut.lang .ut-zeit{ font-size:48px; }
+.ut.knapp .ut-zeit{ animation:utPuls 1s ease-in-out infinite; } @keyframes utPuls{ 50%{ opacity:.55; } }
+.mob-play:has(> .ut) > *{ order:3; } .mob-play:has(> .ut) > :is(.mob-p-kopf,.mob-p-phase,.mob-p-name){ order:0; } .mob-play > .ut{ order:1; } .mob-play:has(> .ut) > .mob-p-btns{ order:2; }
+.mob-play:has(> .ut) > :is(.mob-p-phase,.mob-p-name){ text-align:center; }
+.mob-play:has(> .ut-reihe) > .mob-ex-h{ order:1; } .mob-play:has(> .ut-reihe) > .mob-p-fuss{ order:2; }   /* „Satz fertig“ vor die Technikhinweise */
+.ut-reihe{ display:grid; grid-template-columns:104px minmax(0,1fr); gap:16px; align-items:center; } .ut.klein{ max-width:104px; margin:0; } .ut.klein svg{ max-height:104px; }
+/* Alpenglühen: Route zum Gipfel */
+.ut-fern{ fill:hsl(208 45% 34% / .45); } .ut-berg{ fill:hsl(210 48% 20%); } .ut-schnee{ fill:hsl(200 60% 94% / .92); }
+.ut-spur{ fill:none; stroke:hsl(200 60% 88% / .3); stroke-width:3; stroke-dasharray:2 7; stroke-linecap:round; }
+.ut-weg{ fill:none; stroke:var(--ut); stroke-width:5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1 1.1; stroke-dashoffset:calc(1px - var(--a) * 1px); transition:stroke-dashoffset .25s linear; }
+.ut-fahne{ fill:var(--ut); stroke:hsl(200 60% 92%); stroke-width:2; stroke-linejoin:round; } .ut-ich{ fill:hsl(0 0% 100%); transition:transform .25s linear; } .ut-hof{ fill:var(--ut); opacity:.45; }
+/* Liquid Glass: Kugel läuft leer */
+.ut-kugel{ fill:hsl(0 0% 100% / .05); stroke:hsl(0 0% 100% / .16); stroke-width:1; } .ut-kante{ fill:none; stroke:hsl(0 0% 100% / .34); stroke-width:2; } .ut-glanz{ fill:none; stroke:hsl(0 0% 100% / .55); stroke-width:6; stroke-linecap:round; }
+.ut-stand{ transform:translateY(calc(18px + var(--a) * 188px)); transition:transform .3s linear; } .ut-w{ fill:var(--ut); opacity:.72; animation:utWelle 5s linear infinite; } .ut-w2{ opacity:.35; animation-duration:8s; animation-direction:reverse; } @keyframes utWelle{ to{ transform:translateX(100px); } }
+.ut-glas .ut-zeit{ fill:hsl(0 0% 100%); paint-order:stroke; stroke:hsl(0 0% 5% / .35); stroke-width:5px; }
+/* Samt & Gold: Taschenuhr */
+.ut-gold{ fill:hsl(39 47% 61%); } .ut-buegel{ fill:none; stroke:hsl(39 47% 61%); stroke-width:4; } .ut-blatt{ fill:hsl(345 30% 8%); }
+.ut-rest{ fill:none; stroke:hsl(348 62% 27%); stroke-width:66; stroke-dasharray:1 1; stroke-dashoffset:calc(var(--a) * -1px); transition:stroke-dashoffset .25s linear; } .mob-play.vor .ut-rest{ stroke:hsl(36 34% 27%); }
+.ut-min{ stroke:hsl(39 40% 62% / .5); stroke-width:1; } .ut-std{ stroke:hsl(40 55% 74%); stroke-width:3; }
+.ut-zeiger{ fill:hsl(42 70% 84%); transform-origin:150px 122px; transform:rotate(calc(var(--a) * 360deg)); transition:transform .25s linear; }
+html:root[data-lx="lifeos"] section[id] .ut-samt svg text.ut-zeit{ font:600 60px/1 "Cormorant Garamond",Georgia,serif !important; fill:hsl(38 45% 92%); font-variant-numeric:lining-nums tabular-nums !important; }
+/* Bergstube: Sanduhr */
+.ut-stube .ut-glas,.ut-stube .ut-sperre .ut-glas{ fill:hsl(36 40% 90%); } .ut-rand{ fill:none; stroke:hsl(28 28% 52%); stroke-width:2.5; } .ut-holz{ fill:hsl(25 42% 38%); } .ut-saeule{ fill:hsl(25 36% 48%); }
+.ut-sand{ fill:hsl(33 72% 55%); } .mob-play.vor .ut-sand{ fill:hsl(150 24% 46%); }
+.ut-oben{ transform:translateY(calc(var(--a) * 62px)); transition:transform .25s linear; } .ut-unten{ transform:translateY(calc(62px - var(--a) * 58px)); transition:transform .25s linear; } .ut-fall{ opacity:.9; }
+html[data-stil="stube"][data-hd="dunkel"] .ut-stube :is(.ut-glas){ fill:hsl(28 18% 24%); } html[data-stil="stube"][data-hd="dunkel"] .ut-rand{ stroke:hsl(32 32% 62%); }
+.ut-stube .ut-zeit{ font-size:64px; } .ut-stube.lang .ut-zeit{ font-size:48px; }
+/* Business IT: Segmentring */
+.ut-innen{ fill:none; stroke:hsl(215 40% 60% / .3); stroke-width:1.5; stroke-dasharray:2 5; } .ut-seg{ stroke:hsl(215 35% 60% / .24); stroke-width:7; stroke-linecap:butt; transition:stroke .2s; } .ut-seg.an{ stroke:var(--ut); } .ut-seg.jetzt{ stroke:hsl(24 90% 55%); }
+html:root[data-lx="lifeos"] section[id] .ut-it svg text.ut-zeit{ font:700 46px/1 "IBM Plex Mono",ui-monospace,Consolas,monospace !important; } html:root[data-lx="lifeos"] section[id] .ut-it.lang svg text.ut-zeit{ font-size:38px !important; } html:root[data-lx="lifeos"] section[id] .ut-samt.lang svg text.ut-zeit{ font-size:50px !important; } .ut-proz{ font:600 15px/1 "IBM Plex Mono",ui-monospace,Consolas,monospace; fill:var(--ink-soft); }
+@media (min-width:900px){ .ut:not(.klein){ max-width:460px; } }
+@media (max-width:340px){ .ut-reihe{ grid-template-columns:84px minmax(0,1fr); gap:12px; } }
+@media (prefers-reduced-motion:reduce){ .ut *{ animation:none !important; transition:none !important; } .ut.knapp .ut-zeit{ animation:none; } }
+@media (max-width:560px){ html:root[data-lx="lifeos"] .mob-play:not(.mob-fertig) .mob-p-btns .lx-tap{ font-size:.75rem !important; letter-spacing:0 !important; padding-left:2px !important; padding-right:2px !important; } }   /* „Auslassen“ lief über */
+.mob-play{ grid-template-columns:minmax(0,1fr); }
+@media (max-width:360px){ .mob-play .trs-ist:not(.trs-kg){ grid-template-columns:minmax(0,1fr) 2.7rem 2.4rem 2.7rem; gap:.35rem; } .mob-play .trs-ist .lx-tap{ min-width:0 !important; padding:0 !important; } html:root[data-lx="lifeos"] .mob-play:not(.mob-fertig) .mob-p-btns .lx-tap{ font-size:.66rem !important; } }
 </style>
 <style id="stube-licht">/* erzeugt von demo-build/licht.py, nicht von Hand ändern */
 html[data-stil="stube"]:not([data-hd="dunkel"]){--lb-000000:#fff9f4;--lb-000000008:rgba(122,84,50,0.018);--lb-00000010:rgba(122,84,50,0.022);--lb-00000018:rgba(122,84,50,0.04);--lb-00000020:rgba(122,84,50,0.044);--lb-00000025:rgba(122,84,50,0.055);--lb-00000028:rgba(122,84,50,0.062);--lb-00000032:rgba(122,84,50,0.07);--lb-00000035:rgba(122,84,50,0.077);--lb-00000040:rgba(122,84,50,0.088);--lb-00000042:rgba(122,84,50,0.092);--lb-00000045:rgba(122,84,50,0.099);--lb-00000050:rgba(255,249,244,0.65);--lb-00000055:rgba(255,249,244,0.7);--lb-00000060:rgba(255,249,244,0.75);--lb-00000092:#fff9f4;--lb-0093e7:#2d7db9;--lb-0093e716:rgba(45,125,185,0.16);--lb-0093e720:rgba(45,125,185,0.2);--lb-04101388:#fcf1eb;--lb-05060855:rgba(252,243,238,0.7);--lb-05070e:#fdf3ec;--lb-05141897:#fbf1ea;--lb-06140c:#fcf1e9;--lb-061518:#fbf0ea;--lb-070708:#fbf3ee;--lb-070a11:#fcf2ec;--lb-070a1190:#fcf2ec;--lb-070b12:#fcf2ec;--lb-071a1e82:rgba(251,239,232,0.97);--lb-080e1e50:rgba(238,243,255,0.65);--lb-08181870:rgba(251,240,233,0.85);--lb-08202595:#fbeee7;--lb-08222a:#fbeee6;--lb-09111a:#fcf1ea;--lb-0a080688:#fbf3ee;--lb-0a090994:#faf3ee;--lb-0a0a0c:#faf3ed;--lb-0a0a0c82:rgba(250,243,237,0.97);--lb-0a0c1472:rgba(252,242,235,0.87);--lb-0a0e13:#fbf2ec;--lb-0a0e1470:rgba(251,242,235,0.85);--lb-0a0f16:#fbf1eb;--lb-0a140e70:rgba(251,241,234,0.85);--lb-0a142860:rgba(235,243,255,0.75);--lb-0a142862:rgba(235,243,255,0.77);--lb-0a142888:#ebf3ff;--lb-0a84ff:#4479bd;--lb-0b1018:#fbf1ea;--lb-0b1118:#fbf1eb;--lb-0c0c10:#fbf2ec;--lb-0c1520:#fbf0e9;--lb-0e0d0d:#faf2ed;--lb-0e0e1493:#fbf1ec;--lb-0e101650:rgba(250,241,235,0.65);--lb-0e111855:rgba(251,241,235,0.7);--lb-0e121a55:rgba(251,241,234,0.7);--lb-0e141e:#fbf0e9;--lb-0e1520:#fbf0e9;--lb-0f1320:#fcf0e9;--lb-0f766e45:rgba(15,118,110,0.45);--lb-100a1a75:rgba(254,241,233,0.9);--lb-110c2075:rgba(243,241,255,0.9);--lb-111111:#f9f1ed;--lb-111114:#f9f1ec;--lb-120c2642:rgba(122,84,50,0.092);--lb-120c2672:rgba(243,241,255,0.87);--lb-120e16:#fbf1eb;--lb-12101260:rgba(249,241,236,0.75);--lb-12161e62:rgba(250,240,234,0.77);--lb-121926:#fbefe8;--lb-121a30:#ebf1ff;--lb-12414a:#ddf0f5;--lb-130a0e:#fcf2eb;--lb-140a0c50:rgba(252,242,235,0.65);--lb-140a0c55:rgba(252,242,235,0.7);--lb-141313:#f8f1ec;--lb-14141428:rgba(122,84,50,0.062);--lb-141417:#f9f1eb;--lb-14141882:rgba(249,241,235,0.97);--lb-14244280:rgba(231,240,255,0.95);--lb-14532d50:rgba(224,239,227,0.65);--lb-151e2c:#faeee6;--lb-161a22:#f9efe9;--lb-16224a:#e9efff;--lb-16ec06:#4a8944;--lb-18081a60:rgba(250,239,251,0.75);--lb-18081a62:rgba(250,239,251,0.77);--lb-18141655:rgba(249,240,235,0.7);--lb-18161a50:rgba(249,240,235,0.65);--lb-18181e45:rgba(122,84,50,0.099);--lb-18263f:#e8f0fe;--lb-1a0e14:#fbf0e9;--lb-1a1319:#faf0ea;--lb-1a1524:#fbefe7;--lb-1a1a1a:#f7f0eb;--lb-1b1a19:#f7f0eb;--lb-1b1b1f:#f8efea;--lb-1b1b20:#f8efea;--lb-1b2433:#f9ede5;--lb-1b2a3a:#e6f0fb;--lb-1baf7a:#148d61;--lb-1c100a70:rgba(251,240,233,0.85);--lb-1c1200:#f8f2e5;--lb-1c120018:rgba(122,84,50,0.04);--lb-1c120030:rgba(122,84,50,0.066);--lb-1c1c22:#f8efe9;--lb-1c1c2242:rgba(122,84,50,0.092);--lb-1c1c2285:#f8efe9;--lb-1c2532:#f9ede6;--lb-1d3f73:#e2ecfb;--lb-1e243070:rgba(248,237,230,0.85);--lb-1e2939:#f9ece4;--lb-22c55e:#3a8b4f;--lb-24123450:rgba(245,237,254,0.65);--lb-24123462:rgba(245,237,254,0.77);--lb-24123482:rgba(245,237,254,0.97);--lb-24130e:#fbefe7;--lb-241a3b:#f1edff;--lb-26262b:#f6ede8;--lb-27272a:#f5ede8;--lb-27466f:#e1ecfa;--lb-28142c70:rgba(248,236,250,0.85);--lb-2a1030:#f8ecfb;--lb-2a3646:#f7eae2;--lb-2a3750:#e5edfb;--lb-2a3954:#e5edfb;--lb-2b3a55:#e4edfb;--lb-2d5677:#2d5677;--lb-2e2350:#eeecfd;--lb-2f4766:#e0ecfa;--lb-2fa9dc:#0083b1;--lb-31154a60:rgba(243,236,252,0.75);--lb-331400:#feede3;--lb-33160f:#feece7;--lb-33264f:#efebfc;--lb-33475c:#e1ecf8;--lb-369a47:#418a4b;--lb-3a2119:#fbebe6;--lb-3a2622:#f8ece4;--lb-3a2e3e:#f7ebe3;--lb-3a3d42:#f3eae4;--lb-3a3d4220:rgba(122,84,50,0.044);--lb-3a3d4222:rgba(122,84,50,0.048);--lb-3a9d6a:#268c5b;--lb-3b1440:#f7eaf8;--lb-3b2a2430:rgba(122,84,50,0.066);--lb-3b7bd4:#4778bd;--lb-3f6f63:#3f6f63;--lb-3f7f7a:#3f7f7a;--lb-3fc1b0:#008d7d;--lb-3fc1b035:rgba(0,141,125,0.35);--lb-3fcf97:#108d62;--lb-42567c:#42567c;--lb-48b0f5:#237fb7;--lb-4a2430:#fce7ec;--lb-4a5c72:#4a5c72;--lb-4ade4a:#488946;--lb-4b8fe8:#4578bd;--lb-4c1d9555:rgba(235,232,250,0.7);--lb-4c6888:#4c6888;--lb-4cc38a:#208c5d;--lb-4d739c:#4d739c;--lb-4da3ff:#3d7abc;--lb-4f6d8f:#4f6d8f;--lb-4f7bf0:#5574be;--lb-5a5550:#5a5550;--lb-5aa9ff:#3d7abc;--lb-5b8def:#5075be;--lb-5d1f3c:#fae6ed;--lb-5dd16b:#428a4a;--lb-5e7f4e:#5e7f4e;--lb-5e9e78:#478762;--lb-5e9e7860:rgba(71,135,98,0.6);--lb-5eead4:#008d7b;--lb-5eead413:rgba(0,141,123,0.13);--lb-5fc4ff:#1280b5;--lb-63c48c:#298c59;--lb-64d2ff:#0084ae;--lb-65a30d:#5d8634;--lb-69727e:#69727e;--lb-6b4a63:#6b4a63;--lb-6c5a92:#6c5a92;--lb-6c5ce7:#6e6cbb;--lb-6c5ce730:rgba(110,108,187,0.3);--lb-6c9bd2:#4c7aaf;--lb-6d1a2a:#fbe6e7;--lb-6d1a2a18:rgba(122,84,50,0.04);--lb-6d1a2a50:rgba(251,230,231,0.65);--lb-6d1a2a55:rgba(251,230,231,0.7);--lb-6d8a88:#617e7c;--lb-6fa8ff:#4977bd;--lb-6fd3f5:#0584a4;--lb-6fd3f540:rgba(5,132,164,0.4);--lb-71717a:#71717a;--lb-7487a6:#667897;--lb-78350f35:rgba(122,84,50,0.077);--lb-7a2e3b:#f9e4e5;--lb-7a2e3b50:rgba(249,228,229,0.65);--lb-7a5c2a:#7a5c2a;--lb-7a6a3a:#7a6a3a;--lb-7aa5ff:#5275be;--lb-7b61ff14:rgba(113,107,187,0.14);--lb-7b61ff18:rgba(113,107,187,0.18);--lb-7ba1bb:#587c95;--lb-7c5cf0:#756aba;--lb-7c8592:#6f7885;--lb-7dd3fc:#2582a8;--lb-7dd3fc008:rgba(37,130,168,0.08);--lb-7f8fd6:#6372b6;--lb-7fb59a:#50846b;--lb-7fb59a50:rgba(80,132,107,0.5);--lb-7fd0a0:#388a5e;--lb-7fd9a4:#2d8b5b;--lb-836ac5:#7c68b6;--lb-86a0bd:#617a95;--lb-86e3b0:#298c5e;--lb-86e3b012:rgba(41,140,94,0.12);--lb-86e3b020:rgba(41,140,94,0.2);--lb-86e3b050:rgba(41,140,94,0.5);--lb-86efac:#2e8c56;--lb-8a4b4b:#8a4b4b;--lb-8a5a3c:#8a5a3c;--lb-8bcb6a:#56873b;--lb-8cc4ff:#457bb1;--lb-8e223670:rgba(134,46,58,0.7);--lb-8e7cf0:#756aba;--lb-8f7ccf:#7b68b7;--lb-8fd3f5:#3d809f;--lb-8fd968:#55873b;--lb-93c9a8:#518566;--lb-9cc3ea:#567b9f;--lb-9e2b3e:#933a44;--lb-9e2b3e22:rgba(147,58,68,0.22);--lb-9e2b3e30:rgba(147,58,68,0.3);--lb-9e2b3e35:rgba(147,58,68,0.35);--lb-9e2b3e55:rgba(147,58,68,0.55);--lb-9ec5f4:#567aa5;--lb-a0cdff50:rgba(81,123,168,0.5);--lb-a1a1aa:#76767f;--lb-a3182a:#90383a;--lb-a3e63570:rgba(97,133,48,0.7);--lb-a78bfa:#7b68b7;--lb-a8874f:#927239;--lb-a8c0d4:#647a8d;--lb-a9a9b4:#767680;--lb-a9b8cf:#6a788e;--lb-a9c8ff:#5b77aa;--lb-a9dcff:#4d7d9d;--lb-b18cff:#7f67b5;--lb-b4f25c16:rgba(97,133,48,0.16);--lb-b7793a:#a46826;--lb-b98f5a:#976f3a;--lb-b9a8e6:#7d6ca6;--lb-bca9ee:#7d6aab;--lb-c4475c:#b25662;--lb-c58bff:#8963af;--lb-c83126:#ac5347;--lb-c8ffe655:rgba(81,132,110,0.55);--lb-c9a227:#937300;--lb-c9a96e:#907238;--lb-c9a96e008:rgba(144,114,56,0.08);--lb-c9a96e12:rgba(144,114,56,0.12);--lb-c9a96e15:rgba(144,114,56,0.15);--lb-c9a96e16:rgba(144,114,56,0.16);--lb-c9a96e22:rgba(144,114,56,0.22);--lb-c9a96e28:rgba(144,114,56,0.28);--lb-c9a96e30:rgba(144,114,56,0.3);--lb-c9a96e35:rgba(144,114,56,0.35);--lb-c9a96e40:rgba(144,114,56,0.4);--lb-c9a96e45:rgba(144,114,56,0.45);--lb-c9a96e50:rgba(144,114,56,0.5);--lb-c9a96e55:rgba(144,114,56,0.55);--lb-c9a96e60:rgba(144,114,56,0.6);--lb-c9ced6:#5d402d;--lb-c9d6e2:#5d402d;--lb-cccccc:#5d402d;--lb-d8a0f0:#9260a7;--lb-d9586c:#b25662;--lb-d9586c14:rgba(178,86,98,0.14);--lb-d9586c40:rgba(178,86,98,0.4);--lb-d9586c45:rgba(178,86,98,0.45);--lb-d9586c55:rgba(178,86,98,0.55);--lb-d99a86:#a16654;--lb-d9b45a:#957200;--lb-e0609e:#ac577e;--lb-e27a66:#b35949;--lb-e27a6655:rgba(179,89,73,0.55);--lb-e2c48a:#8f733b;--lb-e2e6ff:#5d402d;--lb-e5484d:#b35755;--lb-e6edf3:#5d402d;--lb-e87a3c:#af5f32;--lb-e9c46a:#957200;--lb-e9ff70:#73801d;--lb-eba155:#a76617;--lb-ebc94a:#8f7500;--lb-ef4444:#b35852;--lb-f0564b:#b3584f;--lb-f08a3c:#ac6128;--lb-f0954d:#ab6224;--lb-f15a0c28:rgba(177,92,60,0.28);--lb-f2b230:#9c6e00;--lb-f2c14e:#977100;--lb-f3e0b0:#877649;--lb-f4551e:#b25b41;--lb-f4f6f8:#5d402d;--lb-f59ac6:#ab5782;--lb-f59e0b:#a4690c;--lb-f5b83d:#9b6e00;--lb-f5c842:#937300;--lb-f5e6c8:#83765b;--lb-f6a592:#aa604f;--lb-f6b26b:#a66717;--lb-f6b26b18:rgba(166,103,23,0.18);--lb-f7e8b5:#857748;--lb-f7ebd2:#817660;--lb-f87171006:rgba(179,87,86,0.06);--lb-f8cb8a:#986f2d;--lb-facc15:#917400;--lb-fbbf2412:rgba(152,112,0,0.12);--lb-fbbf2435:rgba(152,112,0,0.35);--lb-fca5a5:#ac5d5e;--lb-fdba74:#a5681a;--lb-fde68a:#8c7608;--lb-ff0026:#b35851;--lb-ff4b3e:#b3594e;--lb-ff6a55:#b3594b;--lb-ff6b5e:#b3584f;--lb-ff6f91:#b1566a;--lb-ff6f9116:rgba(177,86,106,0.16);--lb-ff7a59:#b25a44;--lb-ff7f5c:#b25b43;--lb-ff8a66:#b25b40;--lb-ff8f8a:#b35855;--lb-ff8fa8:#b1566c;--lb-ff9d4d:#ab6324;--lb-ff9ec4:#ad567b;--lb-ffa97e:#ae5f35;--lb-ffa97e32:rgba(174,95,53,0.32);--lb-ffb08a:#aa623e;--lb-ffb35c:#a56711;--lb-ffb547:#a16a04;--lb-ffc27a:#a16a1b;--lb-ffc94d:#987000;--lb-ffc977:#9e6c08;--lb-ffd23f:#927300;--lb-ffd34d:#927300;--lb-ffd36e:#977100;--lb-ffd36e20:rgba(151,113,0,0.2);--lb-ffd9a8:#927042;--lb-ffde00:#8a7700;--lb-ffe08a:#907413;--lb-ffe2a6:#8e733a;--lb-ffe7a8:#8b7539;--lb-fff0cd60:rgba(131,118,87,0.6);--lb-fff6c9:#80784f;--lb-ffffff:#5d402d;--lb-ffffff0:rgba(108,74,44,0);--lb-ffffff001:rgba(108,74,44,0.009);--lb-ffffff0015:rgba(108,74,44,0.013);--lb-ffffff002:rgba(108,74,44,0.017);--lb-ffffff0025:rgba(108,74,44,0.021);--lb-ffffff0028:rgba(108,74,44,0.024);--lb-ffffff003:rgba(108,74,44,0.025);--lb-ffffff0035:rgba(108,74,44,0.03);--lb-ffffff004:rgba(108,74,44,0.034);--lb-ffffff0045:rgba(108,74,44,0.038);--lb-ffffff005:rgba(108,74,44,0.043);--lb-ffffff006:rgba(108,74,44,0.051);--lb-ffffff007:rgba(108,74,44,0.06);--lb-ffffff0075:rgba(108,74,44,0.064);--lb-ffffff008:rgba(108,74,44,0.068);--lb-ffffff009:rgba(108,74,44,0.076);--lb-ffffff10:rgba(108,74,44,0.085);--lb-ffffff11:rgba(108,74,44,0.093);--lb-ffffff12:rgba(108,74,44,0.102);--lb-ffffff13:rgba(108,74,44,0.111);--lb-ffffff14:rgba(108,74,44,0.119);--lb-ffffff15:rgba(108,74,44,0.128);--lb-ffffff16:rgba(108,74,44,0.136);--lb-ffffff17:rgba(108,74,44,0.145);--lb-ffffff18:rgba(108,74,44,0.153);--lb-ffffff20:rgba(108,74,44,0.17);--lb-ffffff22:rgba(108,74,44,0.187);--lb-ffffff24:rgba(108,74,44,0.204);--lb-ffffff25:rgba(108,74,44,0.212);--lb-ffffff26:rgba(108,74,44,0.221);--lb-ffffff30:rgba(108,74,44,0.255);--lb-ffffff35:rgba(108,74,44,0.297);--lb-ffffff55:rgba(108,74,44,0.468);--lb-ffffff60:rgba(93,64,45,0.6);--ls-000000:rgba(92,58,34,0.26);--ls-00000025:rgba(92,58,34,0.065);--ls-00000035:rgba(92,58,34,0.091);--ls-00000040:rgba(92,58,34,0.104);--ls-00000045:rgba(92,58,34,0.117);--ls-00000050:rgba(92,58,34,0.13);--ls-00000055:rgba(92,58,34,0.143);--ls-00000060:rgba(92,58,34,0.156);--ls-00000070:rgba(92,58,34,0.182);--ls-00000080:rgba(92,58,34,0.208);--ls-00000085:rgba(92,58,34,0.221);--ls-00000090:rgba(92,58,34,0.234);--ls-00081840:rgba(92,58,34,0.104);--ls-04121655:rgba(92,58,34,0.143);--ls-0a041e65:rgba(92,58,34,0.169);--ls-0a0a0c:rgba(92,58,34,0.26);--ls-161a22:rgba(92,58,34,0.26);--ls-1e0a2860:rgba(92,58,34,0.156);--ls-22c55e15:rgba(34,197,94,0.052);--ls-22c55e55:rgba(34,197,94,0.193);--ls-3fc1b0:rgba(63,193,176,0.35);--ls-5dd16b:rgba(93,209,107,0.35);--ls-806e6e40:rgba(92,58,34,0.104);--ls-86e3b045:rgba(134,227,176,0.158);--ls-9e2b3e70:rgba(92,58,34,0.182);--ls-a78bfa:rgba(167,139,250,0.35);--ls-a78bfa25:rgba(167,139,250,0.087);--ls-b18cff:rgba(177,140,255,0.35);--ls-b3beff35:rgba(179,190,255,0.122);--ls-b4f25c55:rgba(180,242,92,0.193);--ls-bef26460:rgba(190,242,100,0.21);--ls-c9a96e45:rgba(201,169,110,0.158);--ls-e27a66:rgba(226,122,102,0.35);--ls-ef444415:rgba(239,68,68,0.052);--ls-ef444450:rgba(239,68,68,0.175);--ls-f15a0c28:rgba(241,90,12,0.098);--ls-f15a0c30:rgba(241,90,12,0.105);--ls-f15a0c40:rgba(241,90,12,0.14);--ls-f59e0b15:rgba(245,158,11,0.052);--ls-f59e0b50:rgba(245,158,11,0.175);--ls-f6a57f50:rgba(246,165,127,0.175);--ls-facc15:rgba(250,204,21,0.35);--ls-facc1545:rgba(250,204,21,0.158);--ls-ff4b3e:rgba(255,75,62,0.35);--ls-ff7a59:rgba(255,122,89,0.35);--ls-ffb547:rgba(255,181,71,0.35);--ls-ffc94d:rgba(255,201,77,0.35);--ls-ffd23f50:rgba(255,210,63,0.175);--ls-ffffff:rgba(255,255,255,0.8);--ls-ffffff004:rgba(255,255,255,0.032);--ls-ffffff005:rgba(255,255,255,0.04);--ls-ffffff006:rgba(255,255,255,0.048);--ls-ffffff008:rgba(255,255,255,0.064);--ls-ffffff10:rgba(255,255,255,0.08);--ls-ffffff12:rgba(255,255,255,0.096);--ls-ffffff14:rgba(255,255,255,0.112);--ls-ffffff18:rgba(255,255,255,0.144);--ls-ffffff20:rgba(255,255,255,0.16);--ls-ffffff25:rgba(255,255,255,0.2);--ls-ffffff26:rgba(255,255,255,0.208);--ls-ffffff35:rgba(255,255,255,0.28);--ls-ffffff40:rgba(255,255,255,0.32);--ls-ffffff50:rgba(255,255,255,0.4);--ls-ffffff55:rgba(255,255,255,0.44);--ls-ffffff70:rgba(255,255,255,0.56);--lt-00000022:rgba(255,248,243,0.22);--lt-00000032:rgba(255,248,243,0.32);--lt-006622:#062;--lt-04182b:#fff8f3;--lt-05140a:#fff8f3;--lt-070a11:#fff8f3;--lt-0a0614:#fff8f3;--lt-0a0a0c:#fff8f3;--lt-0a2227:#fff8f3;--lt-0b0a0a:#fff8f3;--lt-0b0b0d:#fff8f3;--lt-0b0d12:#fff8f3;--lt-0b1220:#fff8f3;--lt-0b1513:#fff8f3;--lt-0c090b:#fff8f3;--lt-0f2e2b:#fff8f3;--lt-10151b:#fff8f3;--lt-111111:#fff8f3;--lt-132a38:#fff8f3;--lt-140a08:#fff8f3;--lt-141414:#fff8f3;--lt-141417:#fff8f3;--lt-141c26:#fff8f3;--lt-15110f:#fff8f3;--lt-17130c:#fff8f3;--lt-17160a:#fff8f3;--lt-172d24:#fff8f3;--lt-1a0a03:#fff8f3;--lt-1a0a0e:#fff8f3;--lt-1a1319:#fff8f3;--lt-1a1612:#fff8f3;--lt-1a1f3a:#fff8f3;--lt-1b1206:#fff8f3;--lt-1baf7a:#089063;--lt-1c0d02:#fff8f3;--lt-1c1418:#fff8f3;--lt-1f2434:#fff8f3;--lt-1f2c29:#fff8f3;--lt-1f2c34:#fff8f3;--lt-1f3557:#fff8f3;--lt-1f6b2a:#1f6b2a;--lt-222936:#fff8f3;--lt-223027:#fff8f3;--lt-252136:#fff8f3;--lt-262b36:#fff8f3;--lt-28312a:#fff8f3;--lt-292536:#fff8f3;--lt-2a1205:#fff8f3;--lt-2a1700:#fff8f3;--lt-2a2c32:#fff8f3;--lt-2a2e21:#fff8f3;--lt-2b2e30:#fff8f3;--lt-2d2e30:#fff8f3;--lt-30301e:#fff8f3;--lt-312733:#fff8f3;--lt-312b24:#fff8f3;--lt-32222f:#fff8f3;--lt-331400:#fff8f3;--lt-332a1f:#fff8f3;--lt-332e27:#fff8f3;--lt-333333:#fff8f3;--lt-342d1b:#fff8f3;--lt-352427:#fff8f3;--lt-352832:#fff8f3;--lt-352d18:#fff8f3;--lt-353229:#fff8f3;--lt-35322b:#fff8f3;--lt-369a47:#4d9956;--lt-371e1b:#fff8f3;--lt-382e1e:#fff8f3;--lt-39311e:#fff8f3;--lt-3a1810:#fff8f3;--lt-3a2420:#fff8f3;--lt-3b2a24:#fff8f3;--lt-3f3f46:#fff8f3;--lt-3fbf8f:#00865c;--lt-3fbf8f28:rgba(0,134,92,0.35);--lt-454c55:#454C55;--lt-4a2a30:#fff8f3;--lt-4ade80:#11753c;--lt-4cc36a:#2e8244;--lt-4cc3ff:#0070a3;--lt-52525b:#52525B;--lt-5b6878:#5B6878;--lt-5dd16b:#2d7a38;--lt-5e9e78:#4e8e69;--lt-5eead4:#006d5c;--lt-674438:#674438;--lt-6b625c:#6b625c;--lt-6c8ae8:#5e78c7;--lt-6c8ae828:rgba(94,120,199,0.35);--lt-6fb8a8:#337d6f;--lt-6fb8a828:rgba(51,125,111,0.35);--lt-71717a:#948072;--lt-7a5c2a:#7A5C2A;--lt-7c8592:#877366;--lt-7cc8ee:#176b8e;--lt-7dd3fc:#00668b;--lt-7fa6f0:#4a6db3;--lt-7fa6f028:rgba(74,109,179,0.35);--lt-7fbf7f:#3e7c40;--lt-7fc8f0:#1c6a8e;--lt-7fc8f028:rgba(28,106,142,0.35);--lt-7fd0a0:#1f754a;--lt-7fd0a028:rgba(31,117,74,0.35);--lt-82d5b6:#137156;--lt-857a74:#8d786b;--lt-86d0f2:#156786;--lt-86d0f228:rgba(21,103,134,0.35);--lt-86e3b0:#006d41;--lt-8a3b00:#8a3b00;--lt-8a4a22:#8A4A22;--lt-8b7fe8:#786fc3;--lt-8c99a9:#7a6659;--lt-8cc4ff:#2f6499;--lt-8e7cf0:#7a6ec2;--lt-8e7cf028:rgba(122,110,194,0.35);--lt-8fa6a3:#746054;--lt-93b3f2:#4a67a0;--lt-93b3f228:rgba(74,103,160,0.35);--lt-9aa4b2:#725f52;--lt-9fb3f0:#53639b;--lt-9fd3b0:#3a6b4c;--lt-9fd3b028:rgba(58,107,76,0.35);--lt-a1a1aa:#735f53;--lt-a1d1c6:#3b685f;--lt-a3182a:#a3182a;--lt-a3e635:#436600;--lt-a3e63555:rgba(67,102,0,0.688);--lt-a493f2:#7262b4;--lt-a493f228:rgba(114,98,180,0.35);--lt-a4abb4:#6d5a4d;--lt-a78bfa:#7762b4;--lt-a7c77e:#536f28;--lt-a7c77e28:rgba(83,111,40,0.35);--lt-a8b8d8:#576582;--lt-a8b8d828:rgba(87,101,130,0.35);--lt-a9b6ff:#545d9e;--lt-aab5c8:#675447;--lt-acc5f5:#485e88;--lt-acdcf5:#2f5c72;--lt-ace0c1:#326349;--lt-afc6d0:#5e4c40;--lt-afc6d028:rgba(94,76,64,0.35);--lt-b08d4f:#977536;--lt-b3beff:#525993;--lt-b3beff26:rgba(82,89,147,0.325);--lt-b3c4de:#516077;--lt-b6aaf5:#675a9e;--lt-b9aea6:#69564a;--lt-b9c2cf:#5f4c40;--lt-b9c2cf28:rgba(95,76,64,0.35);--lt-b9ccc8:#5b483c;--lt-b9cef7:#47597c;--lt-c1e2cc:#3e5b49;--lt-c4b8a1:#645144;--lt-c4b9f7:#61558c;--lt-c6d1e6:#554337;--lt-c6dbab:#4d5e33;--lt-c9a96e:#84662b;--lt-c9a96e55:rgba(132,102,43,0.688);--lt-c9b5c2:#624f43;--lt-c9cf6a:#606300;--lt-c9cf6a28:rgba(96,99,0,0.35);--lt-cbd8ec:#513f33;--lt-cbdae0:#513f33;--lt-cccccc:#584639;--lt-cde7d9:#4c3b2f;--lt-cfa0e0:#7f538e;--lt-cfa0e028:rgba(127,83,142,0.35);--lt-cfe5ff:#3d5065;--lt-d2b48c:#7a5f3a;--lt-d2b48c28:rgba(122,95,58,0.35);--lt-d2d7e0:#523f34;--lt-d3ecf8:#48362b;--lt-d46a7e:#ba5a6c;--lt-d4d4d8:#534135;--lt-d67fc9:#9b5391;--lt-d67fc928:rgba(155,83,145,0.35);--lt-d8c7a6:#695a3c;--lt-d8ccc0:#574438;--lt-d9b070:#835e1a;--lt-d9b07028:rgba(131,94,26,0.35);--lt-d9c4a0:#6d5a39;--lt-d9c4a028:rgba(109,90,57,0.35);--lt-d9cbc4:#574438;--lt-dc5711:#c06642;--lt-dccbd4:#554337;--lt-dce09e:#555715;--lt-dfe5ef:#49382c;--lt-e0c1eb:#684d72;--lt-e27a66:#b35645;--lt-e2ceb4:#65543d;--lt-e2e6ff:#48362a;--lt-e3b341:#845c00;--lt-e3c15a:#795a00;--lt-e3c15a28:rgba(121,90,0,0.35);--lt-e4acdc:#7e4c77;--lt-e4e4e7:#4a382c;--lt-e5484d:#c1605e;--lt-e5a3da:#854a7d;--lt-e5a3da28:rgba(133,74,125,0.35);--lt-e5c88e:#70561c;--lt-e6cca2:#6b542d;--lt-e6d9c1:#5c513c;--lt-e6edf3:#453428;--lt-e88aa0:#a44d64;--lt-e88aa028:rgba(164,77,100,0.35);--lt-e8c04a:#7a5900;--lt-e8c04a28:rgba(122,89,0,0.35);--lt-e8d5ae:#62522f;--lt-e8d9a8:#605225;--lt-e8d9a828:rgba(96,82,37,0.35);--lt-e8ffe5:#374a35;--lt-e9d8b4:#605131;--lt-e9d8b428:rgba(96,81,49,0.35);--lt-eadfd6:#4b3a2e;--lt-eba155:#985500;--lt-ebddc2:#5b4f38;--lt-ebf0fa62:rgba(67,50,38,0.775);--lt-ebf0fa78:rgba(67,50,38,0.975);--lt-edd794:#655105;--lt-ede3d0:#4a382c;--lt-eec3e7:#6d4868;--lt-eef2fa:#423125;--lt-ef9e23:#955900;--lt-f06a5a:#b5564a;--lt-f06a5a28:rgba(181,86,74,0.35);--lt-f0b3c1:#804b59;--lt-f0d689:#685100;--lt-f0e6c6:#554c31;--lt-f15a0c:#b85f3d;--lt-f15a0c28:rgba(184,95,61,0.35);--lt-f1707a:#b15159;--lt-f1e6ce:#48362b;--lt-f2a07b:#984f2b;--lt-f2b230:#865700;--lt-f2eee8:#443227;--lt-f2eee842:rgba(68,50,39,0.525);--lt-f2eee866:rgba(68,50,39,0.825);--lt-f2eee870:rgba(68,50,39,0.875);--lt-f2f5fa:#402f23;--lt-f2f7ff:#3f2e23;--lt-f3e0b0:#5d4d20;--lt-f3e6cc:#554a34;--lt-f4f4f5:#412f24;--lt-f4f6f8:#402e23;--lt-f59e94:#984a43;--lt-f5b83d:#825500;--lt-f5c46a:#7c5000;--lt-f5c46a28:rgba(124,80,0,0.35);--lt-f5c542:#775400;--lt-f6a57f:#954d28;--lt-f6a57f10:rgba(149,77,40,0.125);--lt-f6a57f30:rgba(149,77,40,0.375);--lt-f6c9d0:#6e494f;--lt-f7b48e:#874d29;--lt-f87171:#af5050;--lt-f8d3b0:#6a4b2c;--lt-f8d99e:#674c0e;--lt-f9dde2:#49372c;--lt-facc15:#715300;--lt-fafafa:#3d2c21;--lt-fb7185:#ad4e5b;--lt-fbbf24:#7c5300;--lt-fdf3e1:#412f24;--lt-ff4b3e:#b8594e;--lt-ff4d6a:#b6565f;--lt-ff6b6b:#af504f;--lt-ff7a59:#ab5039;--lt-ff8160:#a84e36;--lt-ff816032:rgba(168,78,54,0.4);--lt-ff8a66:#a54c30;--lt-ff9d4d:#994f00;--lt-ff9d8a:#9d4535;--lt-ffb45e:#8a4c00;--lt-ffb547:#874f00;--lt-ffb896:#854829;--lt-ffc27a:#804a00;--lt-ffc94d:#774f00;--lt-ffd36e:#714b00;--lt-ffd36e28:rgba(113,75,0,0.35);--lt-ffd77a:#6e4b00;--lt-ffd9a8:#684919;--lt-ffe2a1:#624900;--lt-ffe2c0:#5f4729;--lt-fff4e8:#402e23;--lt-fff6ea:#3f2e22;--lt-ffffff:#3b2a1e;--lt-ffffff005:rgba(59,42,30,0.062);--lt-ffffff0055:rgba(59,42,30,0.069);--lt-ffffff006:rgba(59,42,30,0.075);--lt-ffffff007:rgba(59,42,30,0.088);--lt-ffffff008:rgba(59,42,30,0.1);--lt-ffffff10:rgba(59,42,30,0.125);--lt-ffffff12:rgba(59,42,30,0.15);--lt-ffffff28:rgba(59,42,30,0.35);--lt-ffffff35:rgba(59,42,30,0.438);--lt-ffffff40:rgba(59,42,30,0.5);--lt-ffffff78:rgba(59,42,30,0.975);--lt-ffffff92:#3b2a1e}
