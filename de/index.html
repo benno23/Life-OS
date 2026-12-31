@@ -60207,7 +60207,7 @@ const BW = (() => {
    const p = P[n], A = [];
    for (let t = 0; t < 1; t += still ? 1 : .1) {
     const q = punkte(vorn(n, pose(n, t)));
-    A.push(q.hu, q.sch, jo(q.ko, q.kw, 8), ...q.arm.flat(), ...q.bein.flat(), ...[ 0, 1 ].map(i => jo(q.bein[i][2], p.f && q.p.f[i] != null ? q.p.f[i] : p.v ? -90 : 0, p.f && q.p.f[i] != null ? 12 : 0)));
+    A.push(q.hu, q.sch, q.rm, jo(q.ko, q.kw, 14), jo(jo(q.ko, q.kw, 10), q.kw + 90, 8), jo(jo(q.ko, q.kw, 10), q.kw - 90, 8), ...q.arm.flat(), ...q.bein.flat(), ...[ 0, 1 ].map(i => jo(q.bein[i][2], p.f && q.p.f[i] != null ? q.p.f[i] : p.v ? -90 : 0, p.f && q.p.f[i] != null ? 12 : 0)));
    }
    (p.g || []).forEach(([a, x, y, u, w]) => {
     if (a === "ski") A.push([ x, y ], [ u, w ]); else if (a === "kreis") A.push([ x - u + 14, y ], [ x + u - 14, y + u - 10 ]); else if (a === "stange") A.push([ -46, x ], [ 46, x ]); else if (a === "bank" || a === "block") A.push([ x, 0 ]); else if (a === "wand") A.push([ x, 0 ]);
@@ -60224,7 +60224,7 @@ const BW = (() => {
   };
   const innen = (n, t, b, kit) => {
    const q = punkte(vorn(n, pose(n, t))), p = P[n];
-   return (LUFT(p) ? "" : '<ellipse class="fb" cx="' + (b[0] + b[2] / 2).toFixed(0) + '" cy="1" rx="' + (b[2] * .44).toFixed(0) + '" ry="5"/>') + geraet(p, q) + SPO.mensch(q, SPO.S[kit || "kraft"].K) + geraet(p, q, 1);
+   return (LUFT(p) ? "" : '<ellipse class="fb" cx="' + (b[0] + b[2] / 2).toFixed(0) + '" cy="1" rx="' + (b[2] * .44).toFixed(0) + '" ry="5"/>') + SPO.tusche(geraet(p, q)) + SPO.mensch(q, SPO.S[kit || "kraft"].K) + SPO.tusche(geraet(p, q, 1));
   };
   const kamera = n => {
    const b = box(n), w = Math.max(b[2], 190), h = Math.max(b[3], 168);
@@ -60242,7 +60242,7 @@ const BW = (() => {
    if (!dsThemen() || kit !== "sport" && !P[n]) return "";
    if (kit === "sport") return LAND.bild(n, SPO.KAM.join(" "), ort);
    const st = (P[n].g || []).find(g => g[0] === "stange");
-   return LAND.bild(kit === "mob" ? "mobility" : "kraft", kamera(n).map(x => x.toFixed(0)).join(" "), ort, st ? [ -138, 138 ].map(x => '<path d="M' + x + " 4V" + -st[1] + '" stroke="#ff7a3d" stroke-width="8"/>').join("") + '<path d="M-142 ' + -st[1] + 'H142" stroke="#dfe9f0" stroke-width="5"/>' : "");
+   return LAND.bild(kit === "mob" ? "mobility" : "park", kamera(n).map(x => x.toFixed(0)).join(" "), ort, st ? [ -138, 138 ].map(x => '<path d="M' + x + " 4V" + -st[1] + '" stroke="#24140d" stroke-width="11"/><path d="M' + x + " 4V" + -st[1] + '" stroke="#2c5c8f" stroke-width="8"/>').join("") + '<path d="M-142 ' + -st[1] + 'H142" stroke="#dfe9f0" stroke-width="5"/>' : "");
   };
   const zieh = (e, dt) => {
    const m = e.closest(".bwmitte");
@@ -60445,14 +60445,14 @@ const BW = (() => {
    return W.misch(k[0], k[1], (1 - Math.cos(t * 2 * Math.PI)) / 2);
   };
   const HAUT = {
-   h: "#e2a67c",
-   hd: "#bd7d57",
-   r: "#6b4630"
+   h: "#f3b272",
+   hd: "#cf8445",
+   r: "#35261d"
   }, HH = {
-   h: "#b57a55",
-   hd: "#935d3f"
+   h: "#d9934f",
+   hd: "#b06c33"
   };
-  const dick = (D, f) => D.map(d => [ d[0], d[1] * f, d[2] * f ]), halb = D => D.map(d => [ d[0], -d[2] * .12, d[2] ]), vonBis = (D, a, b) => {
+  const dick = (D, f) => D.map(d => [ d[0], d[1] * f, d[2] * f ]), vonBis = (D, a, b) => {
    const g = t => {
     let i = D.findIndex(d => d[0] >= t);
     if (i < 1) i = i < 0 ? D.length - 1 : 1;
@@ -60461,86 +60461,142 @@ const BW = (() => {
    };
    return [ g(a), ...D.filter(d => d[0] > a && d[0] < b), g(b) ];
   };
+  const INK = "#24140d", ink = (s, w = 2.8) => '<g fill="' + INK + '" stroke="' + INK + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round">' + s.replace(/<[a-z]+ [^>]*(opacity|rgba)[^>]*>/g, "").replace(/<text.*?<\/text>/g, "").replace(/ class="fg"/g, ' fill="none"').replace(/ class="[^"]*"/g, "").replace(/ stroke-width="([\d.]+)"/g, (m, x) => ' stroke-width="' + (+x + w).toFixed(1) + '"').replace(/ (fill|stroke)="#[^"]*"/g, "") + "</g>", mitInk = (s, w) => s ? ink(s, w) + s : "";
+  const strich = (P, w = 1.1, f = INK) => '<path d="M' + P.map(z).join("L") + '" fill="none" stroke="' + f + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>', bogen = (a, m, b, w = 1.1, f = INK) => '<path d="M' + z(a) + "Q" + z(m) + " " + z(b) + '" fill="none" stroke="' + f + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+  const amGlied = (a, b) => {
+   const w = wi(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+   return (t, x) => jo(jo(a, w, l * t), w + 90, x);
+  };
   function mensch(q, K, vor = {}) {
-   const v = q.v, stoff = (a, b, D, f, fd, k = .5) => pf(seg(a, b, D, k), f) + pf(seg(a, b, halb(D), k), fd);
+   const v = q.v, S = (a, b, D, f, fd, k = .5) => [ pf(seg(a, b, D, k), f), pf(seg(a, b, D.map(d => [ d[0], -d[2] * .3, d[2] ]), k), fd) ];
+   const lage = (...L) => {
+    const g = L.filter(Boolean);
+    return ink(g.map(l => l[0]).join("")) + g.map(l => l.join("")).join("");
+   };
    const bein = (i, h) => {
     const c = h ? K.hin : K.vorn, [a, k, f] = q.bein[i], ff = q.p.f && q.p.f[i], w = ff != null ? ff : v ? i ? 215 : -35 : 0, sp = (k[0] - f[0]) * -sin(w) + (k[1] - f[1]) * cos(w) >= 0 ? 1 : -1, kurz = Q => v && ff == null ? Q.map(([x, y]) => [ x * .72, y ]) : Q;
-    const o = v ? aus(M.osV, i) : M.osS, n = v ? aus(M.usV, i) : M.usS, B = K.bein, weit = B === "weit" ? 1.22 : B === "lang" ? 1.05 : 1;
-    let s = "";
-    if (K.fuss === "bar") s += pf(lok(f, w, sp, kurz(W.SCHUH).map(([x, y]) => [ x * .92, y * .8 ])), c.h); else s += pf(lok(f, w, sp, kurz(W.SCHUH)), c.s) + pf(lok(f, w, sp, kurz(W.SOHLE)), c.w);
+    const o = dick(v ? aus(M.osV, i) : M.osS, 1.05), n = dick(v ? aus(M.usV, i) : M.usS, 1.08), B = K.bein, weit = B === "weit" ? 1.22 : B === "lang" ? 1.05 : 1, U = amGlied(k, f), O = amGlied(a, k), L = [];
+    let d = "";
+    if (K.fuss === "bar") L.push([ pf(lok(f, w, sp, kurz(W.SCHUH).map(([x, y]) => [ x * .95, y * .85 ])), c.h) ]); else L.push([ pf(lok(f, w, sp, kurz(W.SCHUH).map(([x, y]) => [ x * 1.08, y * 1.08 ])), c.s), pf(lok(f, w, sp, kurz(W.SOHLE).map(([x, y]) => [ x * 1.08, y * 1.08 ])), c.w) ]);
     if (B === "kurz" || B === "knie") {
-     s += stoff(k, f, n, c.h, c.hd, 1) + stoff(a, k, o, c.h, c.hd, 1);
-     if (K.stutzen) s += stoff(k, f, vonBis(dick(n, 1.05), .14, 1), c.stutzen, c.stutzend, .2) + pf(seg(k, f, vonBis(dick(n, 1.08), .16, .26), .2), c.x); else if (K.fuss !== "bar") s += pf(seg(k, f, [ [ .8, 4.6, 4.6 ], [ 1, 4.4, 4.4 ] ], .3), c.w);
-     const e = B === "knie" ? .8 : K.hose || .52, D = B === "knie" ? vonBis(dick(o, 1.05), 0, e) : (v ? aus(M.hoV, i) : M.hoS).map(d => [ d[0] / .52 * e, d[1], d[2] ]);
-     s += stoff(a, k, D, c.o, c.od, .2);
-     if (K.streif) s += pf(seg(a, k, vonBis(D, .06, e).map(d => [ d[0], d[1] * .1 + 1.4, -d[1] * .1 + 1.4 ]), .2), c.x);
+     L.push(S(k, f, n, c.h, c.hd, 1), S(a, k, o, c.h, c.hd, .1));
+     if (K.stutzen) L.push(S(k, f, vonBis(dick(n, 1.05), .14, 1), c.stutzen, c.stutzend, .2), [ pf(seg(k, f, vonBis(dick(n, 1.08), .16, .26), .2), c.x) ]); else {
+      if (K.fuss !== "bar") L.push([ pf(seg(k, f, [ [ .8, 4.8, 4.8 ], [ 1, 4.6, 4.6 ] ], .3), c.w) ]);
+      d += bogen(U(.2, 2.2), U(.4, 3.6), U(.58, 1.6), .9);
+     }
+     d += bogen(O(.97, 3), U(.08, 0), O(.97, -3), .9);
+     const e = B === "knie" ? .8 : K.hose || .52, D = B === "knie" ? vonBis(dick(o, 1.05), 0, e) : (v ? aus(M.hoV, i) : M.hoS).map(x => [ x[0] / .52 * e, x[1] * 1.05, x[2] * 1.05 ]), ho = S(a, k, D, c.o, c.od, .2);
+     d += ink(ho[0]) + ho.join("");
+     if (K.streif) d += pf(seg(a, k, vonBis(D, .06, e).map(x => [ x[0], x[1] * .1 + 1.4, -x[1] * .1 + 1.4 ]), .2), c.x);
+     if (B === "kurz") d += strich([ O(e * .95, 5), O(e * .55, 2.6) ], 1) + strich([ O(e * .96, 0), O(e * .72, -1.4) ], 1) + strich([ O(e * .2, 6), O(e * .42, 1) ], 1);
     } else {
-     const U = B === "weit" ? [ [ 0, 9, 9 ], [ .4, 9, 10.4 ], [ .8, 8, 8.6 ], [ .97, 7.4, 7.6 ] ] : dick(n, weit), O = B === "weit" ? dick(o, 1.1).map((d, j, A) => j > A.length - 3 ? [ d[0], 9.4, 9.4 ] : d) : dick(o, weit);
-     s += stoff(k, f, U, c.o, c.od, B === "weit" ? .25 : 1) + stoff(a, k, O, c.o, c.od, 1);
-     if (K.streif) s += pf(seg(a, k, [ [ .04, 2.2, 2.2 ], [ 1, 2, 2 ] ].map(d => [ d[0], d[1] + 1, d[2] - 1 ]), .5), c.x) + pf(seg(k, f, [ [ 0, 3, 1 ], [ .86, 2.4, .8 ] ], .5), c.x);
-     if (K.stiefel) s += stoff(k, f, [ [ .7, 5.8, 6.4 ], [ .85, 5.4, 5.8 ], [ 1.02, 5, 5.6 ] ], c.s, c.sd || c.s, .25) + pf(seg(k, f, [ [ .68, 6.4, 7 ], [ .73, 6.4, 7 ] ], .2), c.w);
+     const UU = B === "weit" ? [ [ 0, 9, 9 ], [ .4, 9, 10.4 ], [ .8, 8, 8.6 ], [ .97, 7.4, 7.6 ] ] : dick(n, weit), OO = B === "weit" ? dick(o, 1.1).map((x, j, A) => j > A.length - 3 ? [ x[0], 9.4, 9.4 ] : x) : dick(o, weit);
+     L.push(S(k, f, UU, c.o, c.od, B === "weit" ? .25 : 1), S(a, k, OO, c.o, c.od, 1));
+     if (K.streif) d += pf(seg(a, k, [ [ .04, 3.2, 1.2 ], [ 1, 3, 1 ] ], .5), c.x) + pf(seg(k, f, [ [ 0, 3, 1 ], [ .86, 2.4, .8 ] ], .5), c.x);
+     d += strich([ O(.99, 6), U(.03, 1), U(.09, -1) ], 1) + strich([ O(.9, 5), O(.96, 1) ], 1);
+     if (B === "weit") d += strich([ U(.8, 6), U(.72, 1) ], 1) + strich([ U(.88, -6), U(.82, -1) ], 1);
+     if (K.stiefel) {
+      const st = S(k, f, [ [ .7, 5.8, 6.4 ], [ .85, 5.4, 5.8 ], [ 1.02, 5, 5.6 ] ], c.s, c.sd || c.s, .25);
+      d += ink(st[0]) + st.join("") + pf(seg(k, f, [ [ .68, 6.4, 7 ], [ .73, 6.4, 7 ] ], .2), c.w);
+     }
     }
-    return s;
+    return lage(...L) + d;
    };
    const arm = (i, h) => {
-    const c = h ? K.hin : K.vorn, [s, e, d] = q.arm[i], A = K.arm, f = A === "weit" ? 1.32 : A === "lang" ? 1.07 : 1, hand = K.hand ? c.g : c.h;
-    let r = pf(lok(d, wi(e, d), 1, K.hand === "dick" ? W.FAUST.map(p => [ p[0] * 1.15, p[1] * 1.3 ]) : W.FAUST), hand);
+    const c = h ? K.hin : K.vorn, [s, e, d] = q.arm[i], A = K.arm, f = A === "weit" ? 1.32 : A === "lang" ? 1.07 : 1, hand = K.hand ? c.g : c.h, U = amGlied(e, d), O = amGlied(s, e), w = wi(e, d), L = [ [ pf(lok(d, w, 1, W.FAUST.map(p => K.hand === "dick" ? [ p[0] * 1.15, p[1] * 1.3 ] : [ p[0] * 1.12, p[1] * 1.15 ])), hand) ] ];
+    let x = "";
+    const finger = [ -1.8, .3, 2.4 ].map(y => strich([ jo(jo(d, w, 5.6), w + 90, y), jo(jo(d, w, 2.6), w + 90, y) ], .9)).join("");
     if (A === "lang" || A === "weit") {
-     r += stoff(e, d, dick(M.ua, f), c.t, c.td, .7) + stoff(s, e, dick(M.oa, f), c.t, c.td, 1);
-     if (K.hand) r += pf(seg(e, d, [ [ .82, 4.6 * f, 4.6 * f ], [ 1, 4.2 * f, 4.2 * f ] ], .3), c.g);
-     if (K.streif) r += pf(seg(s, e, [ [ .1, 1.6, 1.4 ], [ 1, 1.4, 1.2 ] ], .4), c.x) + pf(seg(e, d, [ [ 0, 1.4, 1.2 ], [ .78, 1.2, 1 ] ], .4), c.x);
+     L.push(S(e, d, dick(M.ua, f), c.t, c.td, .7), S(s, e, dick(M.oa, f), c.t, c.td, 1));
+     if (K.hand) x += pf(seg(e, d, [ [ .82, 4.6 * f, 4.6 * f ], [ 1, 4.2 * f, 4.2 * f ] ], .3), c.g);
+     if (K.streif) x += pf(seg(s, e, [ [ .1, 1.6, 1.4 ], [ 1, 1.4, 1.2 ] ], .4), c.x) + pf(seg(e, d, [ [ 0, 1.4, 1.2 ], [ .78, 1.2, 1 ] ], .4), c.x);
+     x += strich([ O(.94, 4.4), U(.06, 0) ], 1) + strich([ O(.84, 4), O(.9, .5) ], 1);
     } else {
-     r += stoff(e, d, M.ua, c.h, c.hd, 1) + stoff(s, e, M.oa, c.h, c.hd, 1);
-     if (A === "kurz") r += stoff(s, e, [ [ -.06, 7.8, 7.8 ], [ .25, 9.2, 8.8 ], [ .66, 8.8, 8.4 ] ], c.t, c.td, .5) + pf(seg(s, e, [ [ .6, 8.9, 8.5 ], [ .68, 8.8, 8.4 ] ], .15), c.x);
-     if (K.band) r += pf(seg(e, d, [ [ .8, 4, 4 ], [ .94, 3.7, 3.7 ] ], .3), c.x);
-     if (K.hand) r += pf(seg(e, d, [ [ .86, 4, 4 ], [ 1, 3.8, 3.8 ] ], .3), c.g);
+     L.push(S(e, d, dick(M.ua, 1.1), c.h, c.hd, 1), S(s, e, dick(M.oa, 1.1), c.h, c.hd, 1));
+     x += bogen(O(.42, 2), O(.66, 5), O(.86, 1.4), .95) + strich([ U(.22, 1.6), U(.46, .6) ], .85) + bogen(O(.98, 2), U(.06, 0), O(1, -2.4), .85);
+     if (A === "kurz") {
+      const ar = S(s, e, [ [ -.06, 7.8, 7.8 ], [ .25, 9.4, 9 ], [ .66, 9.4, 9 ] ], c.t, c.td, .5);
+      x += ink(ar[0]) + ar.join("") + pf(seg(s, e, [ [ .6, 9.3, 8.9 ], [ .67, 9.2, 8.8 ] ], .15), c.x) + strich([ O(.62, 3), O(.4, 1) ], 1);
+     } else x += bogen(O(.34, 6.4), O(.42, 0), O(.26, -5), .95);
+     if (K.band) x += pf(seg(e, d, [ [ .8, 4.4, 4.4 ], [ .94, 4.1, 4.1 ] ], .3), c.x);
+     if (K.hand) x += pf(seg(e, d, [ [ .86, 4.2, 4.2 ], [ 1, 4, 4 ] ], .3), c.g);
     }
-    return r;
+    return lage(...L) + x + finger;
+   };
+   const bund = () => {
+    const f = rueck(q), T = (x, t) => {
+     const [p, w] = f(t);
+     return jo(p, w - 90, x);
+    }, b = v ? M.buV : M.buS, e = b[b.length - 1];
+    return strich([ T(-e[1] * .98, e[0] - .03), T(0, e[0] - .045), T(e[2] * .98, e[0] - .03) ], 1);
    };
    const rumpf = () => {
-    const c = K.vorn, f = rueck(q), tor = (E, k) => band(E.map(d => f(d[0])), E, k), D0 = v ? M.toV : M.toS, D = K.ober === "weit" ? dick(D0, 1.17) : D0, hx = K.ober === "weit" ? 1.12 : 1;
-    let s = "";
-    const t = K.ober === "ohne" ? c.h : c.t, td = K.ober === "ohne" ? c.hd : c.td;
-    s += pf(tor(D, .2), t) + pf(tor(D.map(d => [ d[0], d[1], -d[1] * (v ? .45 : .1) ]), .15), td);
+    const c = K.vorn, f = rueck(q), tor = (E, k) => band(E.map(d => f(d[0])), E, k), D0 = v ? M.toV : M.toS, D = K.ober === "weit" ? dick(D0, 1.17) : D0, hx = K.ober === "weit" ? 1.12 : 1, nackt = K.ober === "ohne", T = (x, t) => {
+     const [p, w] = f(t);
+     return jo(p, w - 90, x);
+    };
+    let s = "", l = "";
+    const t = nackt ? c.h : c.t, td = nackt ? c.hd : c.td;
+    s += pf(tor(D, .2), t);
+    const bu = pf(tor(dick(v ? M.buV : M.buS, hx), .4), K.saum ? t : c.o);
+    const sil = s + bu;
+    s += pf(tor(D.map(d => [ d[0], d[1], -d[1] * (v ? .62 : .3) ]), .15), td);
     if (K.brust && !v) s += pf(tor(vonBis(D, K.brust[0], K.brust[1]), .1), c.x);
     if (K.brust && v) s += pf(tor(vonBis(D, .5, .58), .1), c.x);
-    s += pf(tor(dick(v ? M.buV : M.buS, hx), .4), K.saum ? t : c.o);
-    if (K.saum) s += pf(tor(vonBis(dick(v ? M.buV : M.buS, hx), -.03, .02), .2), td);
-    if (v) s += pf(glatt([ [ -6.4, 1.05 ], [ -4.6, .96 ], [ 0, .9 ], [ 4.6, .96 ], [ 6.4, 1.05 ], [ 0, 1.08 ] ].map(([x, y]) => {
+    if (nackt && v) {
+     l += [ -1, 1 ].map(r => bogen(T(r * 1, .67), T(r * 9, .56), T(r * 15.5, .72), 1.2) + bogen(T(r * 2.4, .98), T(r * 8, 1), T(r * 13, .95), 1.1) + '<circle cx="' + n1(T(r * 9.6, .7)[0]) + '" cy="' + n1(-T(r * 9.6, .7)[1]) + '" r="1.1" fill="' + c.hd + '" stroke="' + INK + '" stroke-width=".5"/>' + bogen(T(r * 1.2, .52), T(r * 7.4, .53), T(r * 6.4, .44), 1) + bogen(T(r * 1.2, .4), T(r * 7, .4), T(r * 6, .32), 1) + strich([ T(r * 9.5, .5), T(r * 11.5, .56) ], .9) + strich([ T(r * 9, .4), T(r * 11, .46) ], .9) + strich([ T(r * 9.4, .16), T(r * 5.6, .06) ], 1)).join("") + strich([ T(0, .84), T(0, .68) ], 1) + strich([ T(0, .58), T(0, .24) ], 1) + strich([ T(-.8, .17), T(.8, .17) ], 1.2);
+    } else if (nackt) l += bogen(T(1, .66), T(8, .58), T(12.4, .69), 1.2) + strich([ T(8.4, .52), T(4, .5) ], 1) + strich([ T(8, .41), T(3.6, .39) ], 1) + strich([ T(8, .3), T(3.8, .28) ], 1) + bogen(T(3.4, .54), T(2.6, .4), T(3.6, .22), .9) + bogen(T(-6, .76), T(-4, .6), T(-5, .46), 1) + strich([ T(-2, .5), T(1, .56) ], .9) + strich([ T(-2.4, .42), T(.6, .48) ], .9); else l += strich([ T(v ? 9 : 7, .2), T(v ? 4 : 2, .28) ], 1) + strich([ T(v ? -9 : -6, .24), T(v ? -5 : -1, .32) ], 1) + strich([ T(v ? 13 : 8, .74), T(v ? 8 : 4, .66) ], 1);
+    s += bu + (K.saum ? pf(tor(vonBis(dick(v ? M.buV : M.buS, hx), -.03, .02), .2), td) : "");
+    if (!K.saum) l += bund();
+    if (v && !nackt) s += pf(glatt([ [ -6.4, 1.05 ], [ -4.6, .96 ], [ 0, .9 ], [ 4.6, .96 ], [ 6.4, 1.05 ], [ 0, 1.08 ] ].map(([x, y]) => {
      const p = f(y)[0];
      return [ p[0] + q.n[0] * x, p[1] + q.n[1] * x ];
     })), c.h);
     if (K.nr && !v) {
      const p = f(.6);
-     s += '<text transform="translate(' + z(p[0]) + ") rotate(" + n1(90 - p[1]) + ')" text-anchor="middle" y="4" font-family="Urbanist,sans-serif" font-weight="600" font-size="13" fill="' + c.x + '">' + K.nr + "</text>";
+     s += '<text transform="translate(' + z(p[0]) + ") rotate(" + n1(90 - p[1]) + ')" text-anchor="middle" y="4" font-family="Urbanist,sans-serif" font-weight="700" font-size="14" fill="' + c.x + '">' + K.nr + "</text>";
     }
     if (K.ruck) {
-     const o = q.hu, w = wi(q.hu, q.sch);
-     s = pf(lok(o, w, 1, [ [ 10, 8 ], [ 12, 21 ], [ 24, 27 ], [ 42, 25 ], [ 54, 18 ], [ 55, 8 ] ]), K.ruck[0]) + pf(lok(o, w, 1, [ [ 14, 19 ], [ 16, 26 ], [ 28, 28 ], [ 32, 22 ], [ 24, 17 ] ]), K.ruck[1]) + pf(lok(o, w, 1, [ [ 50, 6 ], [ 54, 19 ], [ 59, 17 ], [ 58, 5 ] ]), K.ruck[1]) + s + '<path d="M' + z(jo(jo(o, w, 53), w + 90, 5)) + "Q" + z(jo(jo(o, w, 42), w - 90, 13)) + " " + z(jo(jo(o, w, 20), w + 90, 8)) + '" fill="none" stroke="' + K.ruck[1] + '" stroke-width="3.4" stroke-linecap="round"/>' + '<path d="M' + z(jo(jo(o, w, 9), w + 90, 11)) + "L" + z(jo(jo(o, w, 8), w - 90, 11)) + '" stroke="' + K.ruck[1] + '" stroke-width="2.6"/>';
+     const o = q.hu, w = wi(q.hu, q.sch), R = pf(lok(o, w, 1, [ [ 10, 8 ], [ 12, 21 ], [ 24, 27 ], [ 42, 25 ], [ 54, 18 ], [ 55, 8 ] ]), K.ruck[0]) + pf(lok(o, w, 1, [ [ 14, 19 ], [ 16, 26 ], [ 28, 28 ], [ 32, 22 ], [ 24, 17 ] ]), K.ruck[1]) + pf(lok(o, w, 1, [ [ 50, 6 ], [ 54, 19 ], [ 59, 17 ], [ 58, 5 ] ]), K.ruck[1]);
+     return mitInk(R) + ink(sil) + s + l + mitInk('<path d="M' + z(jo(jo(o, w, 53), w + 90, 5)) + "Q" + z(jo(jo(o, w, 42), w - 90, 13)) + " " + z(jo(jo(o, w, 20), w + 90, 8)) + '" fill="none" stroke="' + K.ruck[1] + '" stroke-width="3.4"/><path d="M' + z(jo(jo(o, w, 9), w + 90, 11)) + "L" + z(jo(jo(o, w, 8), w - 90, 11)) + '" fill="none" stroke="' + K.ruck[1] + '" stroke-width="2.6"/>', 1.6);
     }
-    return s;
+    return ink(sil) + s + l;
+   };
+   const huefte = () => {
+    const f = rueck(q), g = dick(v ? M.buV : M.buS, .93), E = v ? g : g.map(d => [ d[0], d[1], d[2] ]);
+    return pf(band(E.map(d => f(d[0])), E, .3), K.vorn.o) + pf(band(E.map(d => f(d[0])), E.map(d => [ d[0], d[1], -d[1] * .45 ]), .2), K.vorn.od) + bund();
    };
    const kopf = () => {
-    const d = q.p.kopf || (v ? 0 : 1), c = K.vorn, kk = K.kopf || {}, warm = K.kragen;
-    let s = pf(seg(q.sch, q.ko, [ [ -.05, 6.8, 6.8 ], [ .3, 5, 5 ], [ .8, 5, 5 ] ]), c.hd);
-    if (warm) s += pf(seg(q.sch, q.ko, [ [ -.05, 7.4, 7.4 ], [ .42, 6.4, 6.4 ] ], .2), c.td);
-    const HA = kk.art && !/band|kappe/.test(kk.art) ? "" : pf(d ? W.HAAR_S : W.HAAR_V, c.r), T = (dd, f, x) => '<path d="' + dd + '" fill="' + f + '"' + (x || "") + "/>", st = (dd, f, w) => '<path d="' + dd + '" fill="none" stroke="' + f + '" stroke-width="' + w + '" stroke-linecap="round"/>';
-    const nack = kk.art && !/band|kappe/.test(kk.art) && kk.art !== "bade" ? T("M-8 -3C-8.4 .8 -7.4 3.4 -5.6 4L-3 1.4L-2.4 -3Z", c.r) : "";
-    const brille = kk.brille ? st("M-8 -3.6L4 -3", kk.gurt || "#0d2233", 1.5) + T("M2.6 -5.2C5 -6.2 8 -6.2 9.4 -5.4L9.9 -2.2C8.4 .2 5.2 .6 3.4 -1.2Z", kk.brille) + st("M4.4 -4.2L7.2 -4.5", "rgba(255,255,255,.7)", 1) : "";
-    const ART = {
-     muetze: T("M-9 -3C-10 -10.6 -5.4 -15.6 1 -15.6C7.4 -15.6 10 -11 9.4 -6Z", kk.f) + T("M-9.4 -2.2L-9.2 -6.6C-3 -8.4 4 -9.4 9.5 -9.2L9.7 -5.2C4 -5.2 -3 -4 -9.4 -2.2Z", kk.f2),
-     helm: T("M-10.4 2.4C-12 -8 -7.4 -17 1 -17C8.4 -17 11.6 -12 10.8 -6.4L2.6 -5.8C1.6 -2 .4 1.4 -1 3.8L-7 5Z", kk.f) + T("M-10.4 2.4C-12 -8 -7.4 -17 1 -17C-4 -13 -6 -6 -4.4 4.6L-7 5Z", kk.f2) + st("M-1 4L4 9", "#0d2233", 1.4) + st("M-9 -5L4 -4", "#0d2233", 3) + T("M2.4 -7.2C5 -8.2 9 -8.2 11 -7.2L11.7 -2C9.8 1.4 5.4 1.8 3 -.6Z", kk.glas) + st("M5 -5.4L8.8 -5.7", "rgba(255,255,255,.75)", 1.3),
-     rad: T("M-13 -4.6C-12.4 -12.4 -5 -16.8 2.6 -16C9 -15.2 11.8 -10.6 10.8 -6.8C4 -8 -5 -7 -13 -4.6Z", kk.f) + st("M-9 -8.6C-5 -12 0 -13.4 4 -13.2M-6 -7.6C-2 -9.8 3 -10.6 7.4 -10.2", kk.f2, 1.9) + st("M-6 -6L-1.4 6.6L3 -7", "#0d2233", 1.1) + brille,
-     bade: T("M-8.8 1.4C-10 -9 -5.6 -14.2 1.2 -14C7.4 -13.8 9.6 -10 9 -6.4C5 -6.6 .4 -5.4 -1.6 -1.6L-4 3.4Z", kk.f) + st("M-6.6 -11C-3.4 -13 0 -13.4 3.6 -12.8", "rgba(255,255,255,.45)", 1.4) + st("M-8.6 -3.4L4 -3", "#0d2233", 1.4) + T("M4 -5C6 -5.8 8.4 -5.6 9.2 -4.8L9.4 -2C8 -.6 5.8 -.6 4.6 -1.8Z", kk.brille),
-     kappe: T("M-8.6 -5C-9 -11.6 -4.4 -15.4 1 -15.4C6.4 -15.4 9 -12 8.8 -7.8C3 -8 -3 -7 -8.6 -5Z", kk.f) + T("M5.6 -8.9C10 -9.4 14.6 -8 17 -5.8C13.4 -6.2 9 -6.6 5.8 -6.2Z", kk.f2) + brille,
-     hut: T("M-7.6 -7C-7.6 -14.4 -3.4 -17 1.2 -17C5.8 -17 8 -14 8.2 -8.4Z", kk.f) + T("M-15 -4.2C-9 -7.6 8 -10 16 -8.2C12 -5 -8 -2.6 -15 -4.2Z", kk.f2) + st("M-7.4 -7.4C-2 -8.8 4 -9.6 8 -9.4", kk.f3, 2),
-     band: T("M-8.8 -4.4L-8.8 -8.4C-3 -10 4 -10.8 8.7 -10.4L8.6 -6.6C3 -7 -3 -6.2 -8.8 -4.4Z", kk.f)
+    const d = q.p.kopf || (v ? 0 : 1), c = K.vorn, kk = K.kopf || {}, art = kk.art, mim = K.mimik || "lacht", Hz = '" stroke="' + INK + '" stroke-width="1" stroke-linejoin="round" stroke-linecap="round', T = (dd, f, x) => '<path d="' + dd + '" fill="' + f + (x === 0 ? '"' : Hz + '"') + "/>", st = (dd, w = .9, f = INK) => '<path d="' + dd + '" fill="none" stroke="' + f + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>';
+    const hals = mitInk(pf(seg(q.sch, q.ko, [ [ -.05, 8.4, 8.4 ], [ .3, 7, 7 ], [ .8, 6.8, 6.8 ] ]), c.hd)) + (K.kragen ? mitInk(pf(seg(q.sch, q.ko, [ [ -.05, 7.8, 7.8 ], [ .36, 6.8, 6.8 ] ], .2), c.td)) : ""), hut = art && !/band/.test(art), zu = kk.brille || art === "helm";
+    const auge = (x, y, r, p) => mim === "ruhig" ? st("M" + (x - r) + " " + y + "Q" + x + " " + (y + 1.8) + " " + (x + r) + " " + y, 1.1) : '<ellipse cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="2.1" fill="#f6efe2" stroke="' + INK + '" stroke-width=".8"/><circle cx="' + (x + p) + '" cy="' + (y - .1) + '" r="1" fill="' + INK + '"/><circle cx="' + (x + p + .35) + '" cy="' + (y - .5) + '" r=".35" fill="#fff"/>';
+    const mund = (l, r, y) => {
+     const m = (l + r) / 2, b = r - l;
+     return mim === "biss" ? T("M" + l + " " + y + "Q" + m + " " + (y + .5) + " " + r + " " + (y - .5) + "L" + (r - .8) + " " + (y + 2.4) + "Q" + m + " " + (y + 3.2) + " " + (l + .8) + " " + (y + 2.6) + "Z", "#fbf5ea") + st([ .25, .5, .75 ].map(k => "M" + n1(l + b * k) + " " + (y + .3) + "V" + (y + 2.7)).join("") + "M" + (l + .4) + " " + (y + 1.5) + "H" + (r - .5), .45) : mim === "ruhig" ? st("M" + (l + .8) + " " + (y + .6) + "Q" + m + " " + (y + 2.6) + " " + (r - .6) + " " + (y + .1), 1.1) : T("M" + l + " " + y + "Q" + m + " " + (y + .9) + " " + r + " " + (y - .8) + "Q" + (r - .6) + " " + (y + 3.6) + " " + m + " " + (y + 3.7) + "Q" + (l + 1) + " " + (y + 3.4) + " " + l + " " + y + "Z", "#4a1a14") + T("M" + (l + .4) + " " + (y + .25) + "Q" + m + " " + (y + 1.1) + " " + (r - .3) + " " + (y - .5) + "L" + (r - .7) + " " + (y + .9) + "Q" + m + " " + (y + 2.2) + " " + (l + .9) + " " + (y + 1.4) + "Z", "#fbf5ea", 0) + '<ellipse cx="' + m + '" cy="' + (y + 3) + '" rx="' + n1(b * .24) + '" ry=".7" fill="#d9695a"/>';
     };
-    return s + '<g transform="translate(' + z(q.ko) + ") rotate(" + n1(90 - q.kw) + ") scale(" + .94 * (d || 1) + ' .94)">' + (d ? T(W.KOPF_S, c.h) + nack + HA + (ART[kk.art] || "") : T(W.KOPF_V, c.h) + T(W.LICHT_V, c.hd, ' opacity=".55"') + pf(W.HAAR_V, c.r)) + "</g>";
+    const stop = (L, x) => st(L.map(([a, b]) => "M" + a + " " + b + "l" + x + " 1.1").join(""), .5);
+    let g;
+    if (d) {
+     const HO = "M-9 1.6L-9.6 -2.2L-11.2 -4L-9.9 -6L-11 -9.2L-9 -10.4L-9.4 -13L-6.4 -13.2L-6.2 -15.2L-2.6 -14.6L1.4 -14.8L1.8 -16L5.6 -13.6L6.6 -14.4L8.6 -11.2L10.2 -10.4L9.6 -7.6L8.9 -5.6L7.8 -8.4L6.9 -6.6L5.4 -9.4L3.9 -7L2.2 -9.8L.4 -7.2L-1.4 -9.6L-2.8 -5.6L-3.6 -6.4L-4 -1L-6 -2.4Z";
+     g = T("M-7.8 -8L-8 2.4C-7 5.4 -3.6 8.4 .2 9.9C2.4 11 5.6 10.8 6.8 8.6C8 7 8.6 5 8.9 2.4L9.4 .2L8.8 -8C4 -12 -4 -12 -7.8 -8Z", c.h) + T("M-7.7 2.6C-7 5.4 -3.6 8.4 .2 9.9C2.4 11 5.6 10.8 6.8 8.6C3.6 9 -1.6 7 -3.4 3L-4 -4H-7.8Z", c.hd, 0) + st("M-7.9 2.4C-7 5.4 -3.6 8.4 .2 9.9C2.4 11 5.6 10.8 6.8 8.6C8 7 8.6 5 8.9 2.4") + (hut ? T("M-9 2.2L-9.4 -5L-3 -6L-3.8 -.6L-5.6 -1.6Z", c.r) : "") + (zu ? "" : auge(1.6, -1.9, 2.1, .7) + auge(7, -2, 1.55, .3) + (hut ? "" : st(mim === "ruhig" ? "M-.8 -4.4Q1.4 -6 3.6 -4.9M5.6 -5Q7.4 -5.9 8.8 -4.6" : "M-1 -4.6L1 -5.9L3.6 -4.4M5.4 -4.2L7.4 -5.8L8.8 -4.6", 1.4))) + st("M5 -2.2L5.9 .2L4.6 1.2L5.4 1.7", .8) + mund(.8, 8.2, 3.4) + stop([ [ -4.6, 5 ], [ -3, 6.2 ], [ -1.2, 7.2 ], [ .8, 8 ], [ 2.8, 8.6 ], [ 4.8, 8.6 ], [ 6.6, 7.4 ], [ -5.6, 3.6 ] ], .3) + T("M-4.6 -1.6C-6 -3 -7.8 -2 -7.6 .4C-7.4 2.6 -6 4.2 -4.6 3.4Z", c.h) + st("M-5 -.6C-6.2 -1.2 -6.6 .4 -5.6 1.6", .7) + (hut ? "" : T(HO, c.r));
+    } else g = T("M-7.2 -8L-6.9 3.7L-4.8 6.9C-2.6 9 -1.4 9.9 -.2 9.9C1.4 9.9 3 8.8 4.4 7.4L6.7 3.5L6.9 -8C3 -12 -3.4 -12 -7.2 -8Z", c.h) + [ -1, 1 ].map(r => T("M" + r * 6.9 + " -1.6C" + r * 8.4 + " -3 " + r * 9.6 + " -1.8 " + r * 9.2 + " .6C" + r * 8.8 + " 2.8 " + r * 7.8 + " 4 " + r * 6.8 + " 3.6Z", c.h) + st("M" + r * 7.4 + " -.8C" + r * 8.4 + " -1.4 " + r * 8.5 + " .6 " + r * 7.6 + " 1.6", .7)).join("") + T("M6.9 -8L6.7 3.5L4.4 7.4C3 8.8 1.4 9.9 -.2 9.9C2.6 8 5 4 5.2 -8Z", c.hd, 0) + st("M6.7 3.5L4.4 7.4C3 8.8 1.4 9.9 -.2 9.9") + (zu ? "" : auge(-3.7, -1.9, 2.1, .6) + auge(3.3, -1.9, 2.1, 0) + (hut ? "" : st(mim === "ruhig" ? "M-6.2 -4.4Q-4 -6 -1.8 -4.9M1.6 -4.9Q3.8 -6 5.8 -4.4" : "M-6.4 -4.4L-4.4 -6L-2 -4.4M1 -4L4.2 -6L5.9 -4.4", 1.4))) + st("M-1 -2.8L-.7 -.4L-1.7 .9L-1 1.5", .8) + mund(-4.2, 4.2, 3.3) + stop([ [ -5.4, 4.6 ], [ -4.4, 6 ], [ -3, 7.2 ], [ -1.6, 8 ], [ 0, 8.2 ], [ 1.6, 7.8 ], [ 3, 6.8 ], [ 4.4, 5.4 ] ], 0) + (hut ? "" : T("M-7.6 -1.6L-8.6 -4.6L-8.8 -7.5L-10.2 -9.3L-8 -10.4L-8.6 -12.4L-4.9 -12.8L-5.7 -14.5L-2.7 -14L1.7 -14L1.4 -15.4L4.9 -12.8L4.6 -14.2L7.5 -11.2L9 -8L9.1 -4.6L7.4 -1.8L6.8 -7L6 -8.6L5.4 -6.6L4.2 -9.4L2.9 -7.2L1.3 -9.6L-.6 -7.4L-2.1 -9.9L-3.4 -7L-5 -9L-6.2 -6.6L-7 -4.8Z", c.r));
+    const br = f => st("M-8 -2.8L1 -2.6", 1.6, kk.gurt || "#1a2c3c") + T("M-1.2 -4.8C2 -5.8 7 -5.8 9.6 -4.8L9.8 -1.4C8.6 .8 6.6 .6 5.4 -.8C4 1.2 .4 1 -.8 -1.2Z", f) + st("M1 -3.4L3.6 -3.7M7 -3.7L8 -3.6", 1, "#ffffffc0");
+    const H = {
+     muetze: T("M-10 -5C-11.6 -13 -6.4 -18 1 -18C8.4 -18 11.4 -13.4 10.4 -7.4Z", kk.f) + T("M-10.4 -3.6L-10.2 -8.6C-3 -10.4 4.4 -11.2 10.6 -10.8L10.8 -5.6C4 -6 -3.6 -5.2 -10.4 -3.6Z", kk.f2) + st("M-6 -9V-5.4M-1.6 -9.8V-6.2M3 -10.2V-6.4M7.2 -10.4V-6.2", .7) + '<circle cx="0" cy="-19" r="2.8" fill="' + kk.f2 + Hz + '"/>',
+     helm: T("M-11.4 2.4C-13 -9 -8 -18.6 1 -18.6C9.4 -18.6 12.4 -12.6 11.4 -7L-1 -6.4C-2.6 -2.6 -3 1 -3.4 4.4L-8 5.4Z", kk.f) + T("M-11.4 2.4C-13 -9 -8 -18.6 1 -18.6C-5 -14 -7 -6 -5.4 4.8L-8 5.4Z", kk.f2) + st("M-10.6 -4L0 -3.4", 2.6, "#0d2233") + T("M-1.6 -6.8C3 -8 9 -8 11 -6.8L11.4 -1.6C9.6 1.6 7 .8 5.6 -.4C4 1.4 .2 1.6 -1.4 -1Z", kk.glas) + st("M1.4 -4.8L4.8 -5.2M7.4 -5.2L8.8 -5.1", 1.2, "#ffffffd0"),
+     rad: T("M-13.4 -6.4C-13 -14.6 -5 -19.4 2.6 -18.6C9.6 -17.8 12.8 -12.6 11.6 -8.4C4 -9.8 -5 -8.8 -13.4 -6.4Z", kk.f) + st("M-9.6 -10.4C-5 -14 0 -15.8 4 -15.6M-6 -9.4C-2 -11.8 3 -12.6 8 -12", 2, kk.f2) + st("M-7 -7.4L-3 5.6", 1),
+     bade: T("M-9.4 .6C-10.8 -10 -6 -16 1.2 -15.8C8 -15.6 10.4 -11 9.6 -6.4C5 -7 -1 -6.4 -3.4 -3.4L-5.4 2.4Z", kk.f) + st("M-6.6 -12.4C-3.4 -14.4 0 -14.8 3.6 -14.2", 1.3, "#ffffff90"),
+     kappe: T("M-9.8 -5.8C-10.4 -13.4 -5 -18 1 -18C7.4 -18 10.2 -14 9.8 -8.6C3 -9 -4 -8 -9.8 -5.8Z", kk.f) + T("M3 -9.6C9 -10.8 16 -9.4 18.6 -6.4C14 -6.8 8 -7 3.4 -6.6Z", kk.f2),
+     hut: T("M-8.4 -8C-8.6 -16 -4 -19.4 1.2 -19.4C6.6 -19.4 9.4 -16 9.4 -9.4Z", kk.f) + st("M-8 -8.8C-2 -10.2 4 -11 9 -10.8", 2.4, kk.f3) + T("M-16 -4.6C-9 -8.6 9 -11 17.4 -8.8C13 -5 -8 -2.6 -16 -4.6Z", kk.f2),
+     band: T("M-9.4 -5.6L-9.2 -9C-3 -10.4 4 -10.8 9.6 -10.2L9.4 -6.8C3 -7.4 -3 -7 -9.4 -5.6Z", kk.f)
+    }[art] || "", o = jo(q.ko, q.kw, v ? .6 : 1.4);
+    return hals + '<g transform="translate(' + z(o) + ") rotate(" + n1(90 - q.kw) + ") scale(" + n1(1.4 * (d || 1)) + ' 1.4)">' + g + (kk.brille ? (art === "bade" ? H : "") + br(kk.brille) + (art === "bade" ? "" : H) : H) + "</g>";
    };
-   if (!v) return (vor.a || "") + arm(1, 1) + bein(1, 1) + (vor.m || "") + kopf() + bein(0, 0) + rumpf() + (vor.v || "") + arm(0, 0) + (vor.z || "");
+   const V = {};
+   for (const k in vor) V[k] = typeof vor[k] === "string" ? mitInk(vor[k], 2) : vor[k];
+   if (!v) return (V.a || "") + arm(1, 1) + bein(1, 1) + (V.m || "") + rumpf() + bein(0, 0) + (K.saum ? "" : huefte()) + kopf() + (V.v || "") + arm(0, 0) + (V.z || "");
    const vo = i => q.p.vorn[i], tief = q.hu[1] < 40, BB = bein(1, 0) + bein(0, 0);
-   return (vor.a || "") + [ 1, 0 ].map(i => vo(i) ? "" : arm(i, 0)).join("") + (tief ? "" : BB) + rumpf() + (tief ? BB : "") + kopf() + [ 1, 0 ].map(i => vo(i) ? arm(i, 0) : "").join("") + (vor.z || "");
+   return (V.a || "") + [ 1, 0 ].map(i => vo(i) ? "" : arm(i, 0)).join("") + rumpf() + BB + (K.saum || tief ? "" : huefte()) + kopf() + [ 1, 0 ].map(i => vo(i) ? arm(i, 0) : "").join("") + (V.z || "");
   }
   const kl = (v, h, r) => Object.assign({
    vorn: Object.assign({}, HAUT, v),
@@ -60905,12 +60961,12 @@ const BW = (() => {
     hoch: 41,
     m: 1.18,
     K: kl({
-     t: "#e2a67c",
-     td: "#bd7d57",
+     t: "#f3b272",
+     td: "#cf8445",
      o: "#ff7a3d",
      od: "#c94f1f",
-     s: "#e2a67c",
-     w: "#e2a67c",
+     s: "#f3b272",
+     w: "#f3b272",
      x: "#ffffff"
     }, {
      o: "#b04a20",
@@ -60939,7 +60995,7 @@ const BW = (() => {
      td: "#c3d3df",
      o: "#c23a3f",
      od: "#8f262b",
-     s: "#e2a67c",
+     s: "#f3b272",
      w: "#ffffff",
      x: "#c23a3f"
     }, {
@@ -60947,7 +61003,7 @@ const BW = (() => {
      td: "#93a8b8",
      o: "#8c282c",
      od: "#6b1c20",
-     s: "#b57a55",
+     s: "#d9934f",
      w: "#c9d6e0",
      x: "#8c282c"
     }, {
@@ -60973,23 +61029,23 @@ const BW = (() => {
     d: 3200,
     m: .92,
     K: kl({
-     t: "#f2f8fc",
-     td: "#b9d2e2",
-     o: "#2385bd",
-     od: "#17658f",
-     s: "#ff9a5c",
-     w: "#ffffff",
-     x: "#ff9a5c"
+     o: "#8a3226",
+     od: "#54201b",
+     s: "#f4efe6",
+     w: "#8a3226",
+     x: "#b5493a"
     }, {
-     o: "#155a86",
-     od: "#0f466a",
-     s: "#d9713a",
-     w: "#c9d6e0",
-     x: "#d9713a"
+     o: "#5f241d",
+     od: "#421814",
+     s: "#cfc6b8",
+     w: "#5f241d",
+     x: "#7d2f26"
     }, {
      bein: "kurz",
+     hose: .6,
      arm: "ohne",
-     band: 1
+     ober: "ohne",
+     mimik: "biss"
     }),
     vor: () => ({
      a: linie([ -150, 216 ], [ 150, 216 ], "#dfe9f0", 5) + linie([ -150, 217.2 ], [ 150, 217.2 ], "#ffffff", 1.4)
@@ -60999,25 +61055,24 @@ const BW = (() => {
     p: "ausfall",
     d: 5200,
     K: kl({
-     t: "#a9d8c4",
-     td: "#76ab95",
-     o: "#3d5a6c",
-     od: "#2a4150",
-     s: "#e2a67c",
-     w: "#e2a67c",
-     x: "#ffffff"
+     o: "#8a3226",
+     od: "#54201b",
+     s: "#f4efe6",
+     w: "#8a3226",
+     x: "#b5493a"
     }, {
-     t: "#7aa593",
-     td: "#5d8674",
-     o: "#2b4353",
-     od: "#1f3240",
-     s: "#b57a55",
-     w: "#b57a55",
-     x: "#c9d6e0"
+     o: "#5f241d",
+     od: "#421814",
+     s: "#cfc6b8",
+     w: "#5f241d",
+     x: "#7d2f26"
     }, {
-     bein: "lang",
-     arm: "kurz",
-     fuss: "bar"
+     bein: "kurz",
+     hose: .6,
+     arm: "ohne",
+     ober: "ohne",
+     fuss: "bar",
+     mimik: "ruhig"
     }),
     vor: () => ({})
    }
@@ -61063,7 +61118,7 @@ const BW = (() => {
    tennis: [ "#e59a86", "#c25a35", "-88 -205 224 224" ],
    schwimmen: [ "#7cc4e4", "#1a86b0", "-128 -200 256 256" ],
    rudern: [ "#8c97c4", "#5a6ea0", "-128 -200 256 256" ],
-   kraft: [ "#3a4a94", "#34435a" ],
+   kraft: [ "#4fa3c8", "#c9973c" ],
    mobility: [ "#e6b09a", "#9a6640" ]
   }, fertig = {};
   function mini(id, fig) {
@@ -61094,6 +61149,7 @@ const BW = (() => {
   }, aus1 = n => AUS[n] || "lauf";
   const KAM = [ -120, -196, 240, 206 ], gross = id => '<svg class="figur athlet" data-sport="' + id + '" viewBox="' + KAM.join(" ") + '" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' + innen(id, 0) + "</svg>";
   return {
+   tusche: s => mitInk(s, 2),
    S: S,
    innen: innen,
    mensch: mensch,
@@ -61179,6 +61235,27 @@ const BW = (() => {
    return s;
   };
   const SZ = {
+   park: {
+    def: V("ph", [ 0, "#1f6ea8" ], [ .6, "#4fa3c8" ], [ 1, "#a8d8d4" ]) + V("pb", [ 0, "#8f9c2c" ], [ .4, "#71852a" ], [ 1, "#4f6322" ]),
+    himmel: "ph",
+    e: () => {
+     const T = "#24140d", wo = (x, y, s) => '<g transform="translate(' + x + " " + y + ") scale(" + s + ')">' + weg("M-60 6C-66 -6 -50 -14 -42 -10C-40 -26 -18 -30 -10 -20C-2 -36 26 -34 28 -16C42 -22 58 -10 52 2C62 4 60 12 50 12H-52C-60 12 -62 8 -60 6Z", "#f8e6bd") + weg("M-60 6C-40 2 -30 6 -16 0C0 6 20 -4 30 2C40 -2 48 4 52 2C62 4 60 12 50 12H-52C-60 12 -62 8 -60 6Z", "#e3bd84") + "</g>";
+     const baum = (y, n, r1, r2, F, seed) => {
+      saat(seed);
+      const A = Array.from({
+       length: n
+      }, (_, i) => [ -700 + i * 1400 / n + zw(-12, 12), y + zw(-14, 14), zw(r1, r2) ]);
+      return A.map(([x, yy, r]) => kreis(x, yy, r, F[0])).join("") + re(-700, y, 1400, 60, F[0]) + A.map(([x, yy, r]) => kreis(x - r * .18, yy - r * .24, r * .72, F[1])).join("") + A.map(([x, yy, r]) => kreis(x - r * .36, yy - r * .46, r * .36, F[2]) + kreis(x + r * .16, yy - r * .56, r * .2, F[2])).join("");
+     };
+     const rohr = (a, b, w, f, f2) => li("M" + a + "L" + b, T, w + 3) + li("M" + a + "L" + b, f, w) + li("M" + a.replace(/^(\S+)/, m => +m + w * .22) + "L" + b.replace(/^(\S+)/, m => +m + w * .22), f2, w * .4);
+     return [ E(wo(-190, -232, 1.1) + wo(70, -262, 1.35) + wo(250, -214, .9) + wo(-420, -250, 1.2) + wo(480, -240, 1.1)), E(baum(-74, 26, 34, 58, [ "#2f5a34", "#4c7a35", "#6d9238" ], 19)), E(baum(-40, 34, 20, 36, [ "#3f6a2c", "#6f8f2e", "#97a93a" ], 43)), E(fl(-22, 120, "pb")), E(weg("M-90 -22C-40 -10 150 -10 60 4C-40 16 -240 22 -260 98H330C300 60 250 30 190 12C120 -2 40 -16 -20 -22Z", "#d9a044") + weg("M60 4C-40 16 -240 22 -260 98H-120C-100 40 40 26 120 6Z", "#c4872f")), E((saat(5), 
+     R(46, i => {
+      const x = -690 + i * 30 + zw(0, 20), y = zw(-14, 60);
+      return Math.abs(x) < 210 && y > -6 ? "" : li("M" + f1(x) + " " + f1(y) + "l-4 -8M" + f1(x + 3) + " " + f1(y) + "l0 -10M" + f1(x + 6) + " " + f1(y) + "l4 -8", i % 3 ? "#4f6322" : "#b4b545", 1.8);
+     }))), E(rohr("330 -14", "330 -150", 8, "#2c5c8f", "#1c3f66") + rohr("196 -10", "196 -150", 8, "#2c5c8f", "#1c3f66") + rohr("196 -146", "330 -146", 5, "#d8532c", "#a33a1c") + rohr("250 -168", "384 -168", 5, "#d8532c", "#a33a1c") + R(5, i => rohr(206 + i * 28 + " -147", 258 + i * 28 + " -167", 3.4, "#d8532c", "#a33a1c")) + rohr("384 -20", "384 -170", 7, "#2c5c8f", "#1c3f66")), E(rohr("-226 0", "-226 -230", 9, "#efe0bb", "#c9ae7c") + rohr("-226 -226", "-330 -226", 6, "#efe0bb", "#c9ae7c") + li("M-262 -224V-176M-296 -224V-176", T, 3.6) + li("M-262 -224V-176M-296 -224V-176", "#2f7fb4", 2) + [ -262, -296 ].map((x, i) => '<circle cx="' + x + '" cy="-162" r="12" fill="none" stroke="' + T + '" stroke-width="7"/><circle cx="' + x + '" cy="-162" r="12" fill="none" stroke="' + (i ? "#2f7fb4" : "#e9b13a") + '" stroke-width="4"/>').join("") + rohr("-330 -2", "-330 -230", 9, "#efe0bb", "#c9ae7c")) ];
+    },
+    vorn: () => []
+   },
    langlauf: {
     def: V("lh", [ 0, "#0b2a4c" ], [ .45, "#2f6fa3" ], [ .75, "#f0a27c" ], [ 1, "#ffd9b0" ]) + V("lb", [ 0, "#ffffff" ], [ .35, "#dcecf8" ], [ 1, "#8fb9da" ]) + V("ln", [ 0, "#fff", 0 ], [ 1, "#ffe9d4", .85 ]) + G("ls", "#ffd9a8"),
     himmel: "lh",
@@ -61300,6 +61377,7 @@ const BW = (() => {
    }
   };
   const TIEF = {
+   park: "#4f6322",
    langlauf: "#8fb9da",
    skitour: "#86b3d8",
    snowboard: "#7fb0d9",
