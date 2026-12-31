@@ -60188,54 +60188,7 @@ const BW = (() => {
   };
   const SCHUH = [ [ -6, 3 ], [ -6.6, -2 ], [ -4, -4.6 ], [ 6, -4.8 ], [ 15, -4.6 ], [ 16.6, -2.4 ], [ 13, .4 ], [ 6, 2.6 ], [ 3.6, 5 ], [ -3, 5.6 ] ], SOHLE = [ [ -6.4, -2.6 ], [ -4, -5 ], [ 6, -5.2 ], [ 15.4, -5 ], [ 16.6, -3 ], [ 6, -3.2 ], [ -3, -2.8 ] ], FAUST = [ [ -1.5, 3 ], [ 4, 3.9 ], [ 7.6, 2.4 ], [ 8, -1.6 ], [ 5, -3.7 ], [ -1.5, -2.9 ] ];
   const KOPF_S = "M-7.6 -2C-7.8 -9 -3.5 -12.4 1.2 -12.3C6 -12.2 8.3 -8.6 8.3 -5.2L8.7 -1.6L10.4 1.3C10.7 2 10.2 2.4 9.2 2.5L9.2 5.4C9.2 7.7 7.6 8.5 5 8.3L1.6 8.6L-4.6 8.2C-6.5 5.8 -7.5 2 -7.6 -2Z", KOPF_V = "M-7.7 -4C-7.7 -10 -4.5 -12.2 0 -12.2S7.7 -10 7.7 -4C7.7 2 5.6 6.3 2.9 8.6C1.2 10 -1.2 10 -2.9 8.6C-5.6 6.3 -7.7 2 -7.7 -4Z", HAAR_S = "M-8 1.6C-9.4 -4 -8.6 -10 -4.6 -13C-.6 -15.6 6.6 -15 9 -10.6C9.6 -9 8.8 -8 7.4 -8.2C4.4 -8.6 2.4 -7.6 1.6 -5C1.2 -3 .4 -2 -1 -2.4C-2.6 -2.6 -3 -.6 -2.6 1.4C-4 2.6 -6.4 2.8 -8 1.6Z", HAAR_V = "M-8 -2.6C-9.6 -10.6 -5.6 -15 1.4 -14.8C7.6 -14.6 9.6 -9.4 8 -2.6C7.4 -5.4 6.8 -6.8 5.6 -8.2C1.8 -8.8 -2 -8.6 -5.6 -7.8C-6.8 -6.4 -7.6 -4.8 -8 -2.6Z", LICHT_V = "M0 -12C5 -12 7.7 -10 7.7 -4C7.7 2 5.6 6.3 2.9 8.6C1.8 9.4 .8 9.6 1.4 9C4 4 4 -6 0 -12Z";
-  const VORN = {
-   h: "#e2a67c",
-   hd: "#bd7d57",
-   t: "#f2f8fc",
-   td: "#b9d2e2",
-   o: "#2385bd",
-   od: "#17658f",
-   s: "#ff9a5c",
-   w: "#ffffff",
-   b: "#ff9a5c",
-   r: "#6b4630"
-  }, HIN = {
-   h: "#b57a55",
-   hd: "#935d3f",
-   o: "#155a86",
-   od: "#0f466a",
-   s: "#d9713a",
-   w: "#c9d6e0",
-   b: "#d9713a"
-  };
-  const pf = (d, f, x = "") => '<path d="' + d + '" fill="' + f + '"' + x + "/>", schatten = (a, b, D, f) => pf(seg(a, b, D.map(d => [ d[0], -d[2] * .12, d[2] ]), .55), f);
-  function mensch(q) {
-   const v = q.v, T = {
-    bein(i, h) {
-     const c = h ? HIN : VORN, [a, k, f] = q.bein[i], ff = q.p.f && q.p.f[i], w = ff != null ? ff : v ? i ? 215 : -35 : 0, sp = (k[0] - f[0]) * -sin(w) + (k[1] - f[1]) * cos(w) >= 0 ? 1 : -1, kurz = Q => v && ff == null ? Q.map(([x, y]) => [ x * .72, y ]) : Q;
-     const o = v ? aus(M.osV, i) : M.osS, n = v ? aus(M.usV, i) : M.usS, ho = v ? aus(M.hoV, i) : M.hoS;
-     return pf(lok(f, w, sp, kurz(SCHUH)), c.s) + pf(lok(f, w, sp, kurz(SOHLE)), c.w) + pf(seg(k, f, n), c.h) + schatten(k, f, n, c.hd) + pf(seg(a, k, o), c.h) + schatten(a, k, o, c.hd) + pf(seg(k, f, [ [ .86, 4.3, 4.3 ], [ 1, 4.3, 4.3 ] ], .3), c.w) + pf(seg(a, k, ho, .3), c.o) + pf(seg(a, k, ho.map(d => [ d[0], -d[2] * .1, d[2] ]), .2), c.od);
-    },
-    arm(i, h) {
-     const c = h ? HIN : VORN, [s, e, d] = q.arm[i];
-     return pf(lok(d, wi(e, d), 1, FAUST), c.h) + pf(seg(e, d, M.ua), c.h) + schatten(e, d, M.ua, c.hd) + pf(seg(s, e, M.oa), c.h) + schatten(s, e, M.oa, c.hd) + pf(seg(e, d, [ [ .8, 4, 4 ], [ .94, 3.7, 3.7 ] ], .3), c.b);
-    },
-    rumpf() {
-     const c = VORN, D = v ? M.toV : M.toS, f = rueck(q), tor = (E, k) => band(E.map(d => f(d[0])), E, k);
-     return pf(tor(D, .2), c.t) + pf(tor(D.map(d => [ d[0], d[1], -d[1] * (v ? .45 : .1) ]), .15), c.td) + pf(tor(v ? M.buV : M.buS, .4), c.o) + (v ? pf(glatt([ [ -6.4, 1.05 ], [ -4.6, .96 ], [ 0, .9 ], [ 4.6, .96 ], [ 6.4, 1.05 ], [ 0, 1.08 ] ].map(([s, t]) => {
-      const p = f(t)[0];
-      return [ p[0] + q.n[0] * s, p[1] + q.n[1] * s ];
-     })), c.h) : "");
-    },
-    kopf() {
-     const d = q.p.kopf || (v ? 0 : 1), c = VORN;
-     return pf(seg(q.sch, q.ko, [ [ -.05, 6.8, 6.8 ], [ .3, 5, 5 ], [ .8, 5, 5 ] ]), c.hd) + '<g transform="translate(' + z(q.ko) + ") rotate(" + (90 - q.kw).toFixed(1) + ") scale(" + .94 * (d || 1) + ' .94)">' + (d ? pf(KOPF_S, c.h) + pf(HAAR_S, c.r) : pf(KOPF_V, c.h) + pf(LICHT_V, c.hd, ' opacity=".55"') + pf(HAAR_V, c.r)) + "</g>";
-    }
-   };
-   if (!v) return T.arm(1, 1) + T.bein(1, 1) + T.kopf() + T.bein(0, 0) + T.rumpf() + T.arm(0, 0);
-   const vor = i => q.p.vorn[i], tief = q.hu[1] < 40, B = T.bein(1, 0) + T.bein(0, 0);
-   return [ 1, 0 ].map(i => vor(i) ? "" : T.arm(i, 0)).join("") + (tief ? "" : B) + T.rumpf() + (tief ? B : "") + T.kopf() + [ 1, 0 ].map(i => vor(i) ? T.arm(i, 0) : "").join("");
-  }
+  const pf = (d, f, x = "") => '<path d="' + d + '" fill="' + f + '"' + x + "/>";
   const strich = (a, b, c, d, w) => '<path class="fg" d="M' + a.toFixed(1) + " " + (-b).toFixed(1) + "L" + c.toFixed(1) + " " + (-d).toFixed(1) + '" stroke-width="' + w + '"/>', rund = (k, x, y, r, w) => '<circle class="' + k + '" cx="' + x.toFixed(1) + '" cy="' + (-y).toFixed(1) + '" r="' + r + '"' + (w ? ' stroke-width="' + w + '"' : "") + "/>";
   const geraet = (p, q, nach) => (p.g || []).map(([a, x, y, u, w, d]) => {
    if (nach) {
@@ -60254,7 +60207,7 @@ const BW = (() => {
    const p = P[n], A = [];
    for (let t = 0; t < 1; t += still ? 1 : .1) {
     const q = punkte(vorn(n, pose(n, t)));
-    A.push(q.hu, q.sch, jo(q.ko, q.kw, 8), ...q.arm.flat(), ...q.bein.flat(), ...[ 0, 1 ].map(i => jo(q.bein[i][2], p.f && q.p.f[i] != null ? q.p.f[i] : p.v ? -90 : 0, p.f && q.p.f[i] != null ? 12 : 0)));
+    A.push(q.hu, q.sch, q.rm, jo(q.ko, q.kw, 14), jo(jo(q.ko, q.kw, 10), q.kw + 90, 8), jo(jo(q.ko, q.kw, 10), q.kw - 90, 8), ...q.arm.flat(), ...q.bein.flat(), ...[ 0, 1 ].map(i => jo(q.bein[i][2], p.f && q.p.f[i] != null ? q.p.f[i] : p.v ? -90 : 0, p.f && q.p.f[i] != null ? 12 : 0)));
    }
    (p.g || []).forEach(([a, x, y, u, w]) => {
     if (a === "ski") A.push([ x, y ], [ u, w ]); else if (a === "kreis") A.push([ x - u + 14, y ], [ x + u - 14, y + u - 10 ]); else if (a === "stange") A.push([ -46, x ], [ 46, x ]); else if (a === "bank" || a === "block") A.push([ x, 0 ]); else if (a === "wand") A.push([ x, 0 ]);
@@ -60269,18 +60222,54 @@ const BW = (() => {
    });
    return p;
   };
-  const innen = (n, t, b) => {
+  const innen = (n, t, b, kit) => {
    const q = punkte(vorn(n, pose(n, t))), p = P[n];
-   return (LUFT(p) ? "" : '<ellipse class="fb" cx="' + (b[0] + b[2] / 2).toFixed(0) + '" cy="1" rx="' + (b[2] * .44).toFixed(0) + '" ry="5"/>') + geraet(p, q) + mensch(q) + geraet(p, q, 1);
+   return (LUFT(p) ? "" : '<ellipse class="fb" cx="' + (b[0] + b[2] / 2).toFixed(0) + '" cy="1" rx="' + (b[2] * .44).toFixed(0) + '" ry="5"/>') + SPO.tusche(geraet(p, q)) + SPO.mensch(q, SPO.S[kit || "kraft"].K) + SPO.tusche(geraet(p, q, 1));
+  };
+  const kamera = n => {
+   const b = box(n), w = Math.max(b[2], 190), h = Math.max(b[3], 168);
+   return [ b[0] + b[2] / 2 - w / 2, b[1] + b[3] - h, w, h ];
   };
   const fertig = {};
   function svg(n, o = {}) {
    if (!P[n]) return "";
-   const key = n + (o.cls || "") + (o.um ? 1 : 0) + (o.gross ? 2 : 0);
+   const kit = o.kit === "mob" ? "mobility" : "kraft", key = n + (o.cls || "") + (o.um ? 1 : 0) + (o.buehne ? 2 : 0) + kit;
    if (fertig[key]) return fertig[key];
-   const b = box(n, !o.gross);
-   return fertig[key] = '<svg class="fg-' + n + " figur athlet " + (o.cls || "") + '" data-fig="' + n + '" viewBox="' + b.map(x => x.toFixed(0)).join(" ") + '" aria-hidden="true"' + (o.um ? ' style="transform:scaleX(-1)"' : "") + ">" + innen(n, 0, b) + "</svg>";
+   const b = o.buehne ? kamera(n) : box(n, true);
+   return fertig[key] = '<svg class="fg-' + n + " figur athlet " + (o.cls || "") + '" data-fig="' + n + '" data-kit="' + kit + (o.buehne ? '" data-box="1" preserveAspectRatio="xMidYMax meet' : "") + '" viewBox="' + b.map(x => x.toFixed(0)).join(" ") + '" aria-hidden="true"' + (o.um ? ' style="transform:scaleX(-1)"' : "") + ">" + innen(n, 0, b, kit) + "</svg>";
   }
+  const land = (kit, n, ort) => {
+   if (!dsThemen() || kit !== "sport" && !P[n]) return "";
+   if (kit === "sport") return LAND.bild(n, SPO.KAM.join(" "), ort);
+   const st = (P[n].g || []).find(g => g[0] === "stange");
+   return LAND.bild(kit === "mob" ? "mobility" : "park", kamera(n).map(x => x.toFixed(0)).join(" "), ort, st ? [ -138, 138 ].map(x => '<path d="M' + x + " 4V" + -st[1] + '" stroke="#24140d" stroke-width="11"/><path d="M' + x + " 4V" + -st[1] + '" stroke="#2c5c8f" stroke-width="8"/>').join("") + '<path d="M-142 ' + -st[1] + 'H142" stroke="#dfe9f0" stroke-width="5"/>' : "");
+  };
+  const zieh = (e, dt) => {
+   const m = e.closest(".bwmitte");
+   if (m) m.querySelectorAll(".bwzieh").forEach(g => {
+    const z = (uhr.get(g) || 0) + dt / 1e3, v = g.viewBox.baseVal, k = Math.min(g.clientWidth / v.width, g.clientHeight / v.height), x = -(z / g.dataset.d * 600) % 600 * k, w = +g.dataset.w || 0;
+    uhr.set(g, z);
+    g.style.transform = "translate3d(" + (x * cos(w)).toFixed(2) + "px," + (x * sin(w) + (g.dataset.fall ? 16 * k * Math.sin(z * .9) : 0)).toFixed(2) + "px,0)";
+   });
+  };
+  const probe = document.createElementNS("http://www.w3.org/2000/svg", "svg"), gleich = (a, b) => {
+   if (a.nodeName !== b.nodeName || a.childNodes.length !== b.childNodes.length || a.attributes && a.attributes.length !== b.attributes.length) return false;
+   if (a.nodeType === 3) {
+    if (a.data !== b.data) a.data = b.data;
+    return true;
+   }
+   for (const q of b.attributes) if (a.getAttribute(q.name) !== q.value) a.setAttribute(q.name, q.value);
+   for (let i = 0; i < b.childNodes.length; i++) if (!gleich(a.childNodes[i], b.childNodes[i])) a.replaceChild(b.childNodes[i].cloneNode(true), a.childNodes[i]);
+   return true;
+  };
+  const male = (e, h) => {
+   probe.innerHTML = h;
+   if (e.childNodes.length !== probe.childNodes.length) {
+    e.innerHTML = h;
+    return;
+   }
+   for (let i = 0; i < probe.childNodes.length; i++) if (!gleich(e.childNodes[i], probe.childNodes[i])) e.replaceChild(probe.childNodes[i].cloneNode(true), e.childNodes[i]);
+  };
   let raf = 0, zuletzt = 0;
   const uhr = new WeakMap, ruhig = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : {
    matches: false
@@ -60299,13 +60288,18 @@ const BW = (() => {
    l.forEach(e => {
     const r = e.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;
-    const n = e.dataset.fig, t = (uhr.get(e) || 0) + dt / dauer(n);
+    const n = e.dataset.fig, sp = e.dataset.sport, t = (uhr.get(e) || 0) + dt / (sp ? SPO.S[sp].d : dauer(n));
     uhr.set(e, t);
+    zieh(e, dt);
+    if (sp) {
+     male(e, SPO.innen(sp, t));
+     return;
+    }
     if (!e.dataset.box) {
      e.dataset.box = 1;
      e.setAttribute("viewBox", box(n).map(x => x.toFixed(0)).join(" "));
     }
-    e.innerHTML = innen(n, t, box(n));
+    male(e, innen(n, t, box(n), e.dataset.kit));
    });
   }
   const start = () => {
@@ -60320,8 +60314,1115 @@ const BW = (() => {
    start: start,
    innen: innen,
    box: box,
+   land: land,
    GEGEN: GEGEN,
-   KREIS: KREIS
+   KREIS: KREIS,
+   W: {
+    G: G,
+    cos: cos,
+    sin: sin,
+    lerp: lerp,
+    wi: wi,
+    jo: jo,
+    pl: pl,
+    ab: ab,
+    wl: wl,
+    sch: sch,
+    nor: nor,
+    pose: pose,
+    punkte: punkte,
+    vorn: vorn,
+    misch: misch,
+    neu: neu,
+    tausch: tausch,
+    z: z,
+    glatt: glatt,
+    band: band,
+    seg: seg,
+    lok: lok,
+    rueck: rueck,
+    aus: aus,
+    pf: pf,
+    M: M,
+    SCHUH: SCHUH,
+    SOHLE: SOHLE,
+    FAUST: FAUST,
+    KOPF_S: KOPF_S,
+    KOPF_V: KOPF_V,
+    HAAR_S: HAAR_S,
+    HAAR_V: HAAR_V,
+    LICHT_V: LICHT_V
+   }
+  };
+ })();
+ const SPO = (() => {
+  const W = AT.W, {cos: cos, sin: sin, lerp: lerp, wi: wi, jo: jo, z: z, glatt: glatt, band: band, seg: seg, lok: lok, rueck: rueck, aus: aus, pf: pf, M: M} = W, P = FG.P;
+  const n1 = x => +x.toFixed(1), linie = (a, b, f, w, x = "") => '<path d="M' + z(a) + "L" + z(b) + '" stroke="' + f + '" stroke-width="' + w + '" stroke-linecap="round" fill="none"' + x + "/>", kr = (p, r, f, x = "") => '<circle cx="' + n1(p[0]) + '" cy="' + n1(-p[1]) + '" r="' + r + '" fill="' + f + '"' + x + "/>";
+  const mit0 = (p, x) => Object.assign({}, p, x), X = {
+   langlauf: {
+    h: [ 0, 78.5 ],
+    t: 60,
+    k: 72,
+    b: [ [ -46, -96 ], [ -116, -152 ] ],
+    a: [ [ -146, -152 ], [ -16, 10 ] ],
+    f: [ 0, -48 ]
+   },
+   kraul: {
+    h: [ 0, 40 ],
+    t: 5,
+    k: 4,
+    b: [ [ 178, 186 ], [ 186, 176 ] ],
+    a: [ [ 5, 0 ], [ -185, -170 ] ],
+    f: [ 182, 182 ]
+   },
+   rad: mit0(P.radeln, {
+    a: [ {
+     z: [ 76, 90 ],
+     s: 1
+    }, {
+     z: [ 79, 89 ],
+     s: 1
+    } ]
+   }),
+   ruder: Object.assign({}, P.rudersitz, {
+    a: [ {
+     z: [ 22, 48 ],
+     s: 1
+    }, {
+     z: [ 25, 48 ],
+     s: 1
+    } ]
+   })
+  };
+  const mit = (p, x) => Object.assign({}, p, x), K = {
+   langlauf: () => {
+    const p = X.langlauf, m = mit(p, {
+     h: [ 0, 84.5 ],
+     t: 65,
+     k: 76,
+     b: [ [ -62, -104 ], [ -66, -114 ] ],
+     a: [ [ -108, -78 ], [ -74, -40 ] ],
+     f: [ 0, -8 ]
+    });
+    return [ p, m, W.tausch(p), W.tausch(m) ];
+   },
+   kraul: () => {
+    const A = [ [ 8, 2 ], [ -32, -78 ], [ -82, -118 ], [ -140, -150 ], [ -188, -172 ], [ -232, -282 ], [ -282, -352 ], [ -326, -352 ] ];
+    return A.map((a, i) => mit(X.kraul, {
+     a: [ a, A[(i + 4) % 8] ],
+     b: i % 2 ? [ [ 172, 180 ], [ 187, 190 ] ] : [ [ 187, 190 ], [ 172, 180 ] ]
+    }));
+   },
+   tennis: () => {
+    const p = P.tennis;
+    const z = mit(p, {
+     h: [ -10, 76 ],
+     t: 88,
+     a: [ [ -150, -178 ], [ -6, 14 ] ],
+     b: [ [ -44, -86 ], [ -122, -118 ] ]
+    });
+    return [ p, mit(p, {
+     h: [ -5, 78 ],
+     t: 88,
+     a: [ [ -62, 24 ], [ -70, 10 ] ]
+    }), z, mit(p, {
+     h: [ -4, 77 ],
+     t: 84,
+     a: [ [ -88, -62 ], [ -60, -20 ] ],
+     b: [ [ -48, -92 ], [ -125, -115 ] ]
+    }) ];
+   },
+   rad: () => AT.KREIS.radeln(X.rad)
+  }, bilder = {};
+  const pose = (n, t) => {
+   if (!X[n] && !K[n]) return AT.W.pose(n, t);
+   const k = bilder[n] || (bilder[n] = K[n] ? K[n]() : [ X[n], W.neu(X[n], AT.GEGEN.rudersitz) ]);
+   t = (t % 1 + 1) % 1;
+   if (k.length > 2) {
+    const x = t * k.length, i = Math.floor(x);
+    return W.misch(k[i], k[(i + 1) % k.length], x - i);
+   }
+   return W.misch(k[0], k[1], (1 - Math.cos(t * 2 * Math.PI)) / 2);
+  };
+  const HAUT = {
+   h: "#f3b272",
+   hd: "#cf8445",
+   r: "#35261d"
+  }, HH = {
+   h: "#d9934f",
+   hd: "#b06c33"
+  };
+  const dick = (D, f) => D.map(d => [ d[0], d[1] * f, d[2] * f ]), vonBis = (D, a, b) => {
+   const g = t => {
+    let i = D.findIndex(d => d[0] >= t);
+    if (i < 1) i = i < 0 ? D.length - 1 : 1;
+    const A = D[i - 1], B = D[i], k = (t - A[0]) / (B[0] - A[0]);
+    return [ t, lerp(A[1], B[1], k), lerp(A[2], B[2], k) ];
+   };
+   return [ g(a), ...D.filter(d => d[0] > a && d[0] < b), g(b) ];
+  };
+  const INK = "#24140d", ink = (s, w = 2.8) => '<g fill="' + INK + '" stroke="' + INK + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round">' + s.replace(/<[a-z]+ [^>]*(opacity|rgba)[^>]*>/g, "").replace(/<text.*?<\/text>/g, "").replace(/ class="fg"/g, ' fill="none"').replace(/ class="[^"]*"/g, "").replace(/ stroke-width="([\d.]+)"/g, (m, x) => ' stroke-width="' + (+x + w).toFixed(1) + '"').replace(/ (fill|stroke)="#[^"]*"/g, "") + "</g>", mitInk = (s, w) => s ? ink(s, w) + s : "";
+  const strich = (P, w = 1.1, f = INK) => '<path d="M' + P.map(z).join("L") + '" fill="none" stroke="' + f + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>', bogen = (a, m, b, w = 1.1, f = INK) => '<path d="M' + z(a) + "Q" + z(m) + " " + z(b) + '" fill="none" stroke="' + f + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+  const amGlied = (a, b) => {
+   const w = wi(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+   return (t, x) => jo(jo(a, w, l * t), w + 90, x);
+  };
+  function mensch(q, K, vor = {}) {
+   const v = q.v, S = (a, b, D, f, fd, k = .5) => [ pf(seg(a, b, D, k), f), pf(seg(a, b, D.map(d => [ d[0], -d[2] * .3, d[2] ]), k), fd) ];
+   const lage = (...L) => {
+    const g = L.filter(Boolean);
+    return ink(g.map(l => l[0]).join("")) + g.map(l => l.join("")).join("");
+   };
+   const bein = (i, h) => {
+    const c = h ? K.hin : K.vorn, [a, k, f] = q.bein[i], ff = q.p.f && q.p.f[i], w = ff != null ? ff : v ? i ? 215 : -35 : 0, sp = (k[0] - f[0]) * -sin(w) + (k[1] - f[1]) * cos(w) >= 0 ? 1 : -1, kurz = Q => v && ff == null ? Q.map(([x, y]) => [ x * .72, y ]) : Q;
+    const o = dick(v ? aus(M.osV, i) : M.osS, 1.05), n = dick(v ? aus(M.usV, i) : M.usS, 1.08), B = K.bein, weit = B === "weit" ? 1.22 : B === "lang" ? 1.05 : 1, U = amGlied(k, f), O = amGlied(a, k), L = [];
+    let d = "";
+    if (K.fuss === "bar") L.push([ pf(lok(f, w, sp, kurz(W.SCHUH).map(([x, y]) => [ x * .95, y * .85 ])), c.h) ]); else L.push([ pf(lok(f, w, sp, kurz(W.SCHUH).map(([x, y]) => [ x * 1.08, y * 1.08 ])), c.s), pf(lok(f, w, sp, kurz(W.SOHLE).map(([x, y]) => [ x * 1.08, y * 1.08 ])), c.w) ]);
+    if (B === "kurz" || B === "knie") {
+     L.push(S(k, f, n, c.h, c.hd, 1), S(a, k, o, c.h, c.hd, .1));
+     if (K.stutzen) L.push(S(k, f, vonBis(dick(n, 1.05), .14, 1), c.stutzen, c.stutzend, .2), [ pf(seg(k, f, vonBis(dick(n, 1.08), .16, .26), .2), c.x) ]); else {
+      if (K.fuss !== "bar") L.push([ pf(seg(k, f, [ [ .8, 4.8, 4.8 ], [ 1, 4.6, 4.6 ] ], .3), c.w) ]);
+      d += bogen(U(.2, 2.2), U(.4, 3.6), U(.58, 1.6), .9);
+     }
+     d += bogen(O(.97, 3), U(.08, 0), O(.97, -3), .9);
+     const e = B === "knie" ? .8 : K.hose || .52, D = B === "knie" ? vonBis(dick(o, 1.05), 0, e) : (v ? aus(M.hoV, i) : M.hoS).map(x => [ x[0] / .52 * e, x[1] * 1.05, x[2] * 1.05 ]), ho = S(a, k, D, c.o, c.od, .2);
+     d += ink(ho[0]) + ho.join("");
+     if (K.streif) d += pf(seg(a, k, vonBis(D, .06, e).map(x => [ x[0], x[1] * .1 + 1.4, -x[1] * .1 + 1.4 ]), .2), c.x);
+     if (B === "kurz") d += strich([ O(e * .95, 5), O(e * .55, 2.6) ], 1) + strich([ O(e * .96, 0), O(e * .72, -1.4) ], 1) + strich([ O(e * .2, 6), O(e * .42, 1) ], 1);
+    } else {
+     const UU = B === "weit" ? [ [ 0, 9, 9 ], [ .4, 9, 10.4 ], [ .8, 8, 8.6 ], [ .97, 7.4, 7.6 ] ] : dick(n, weit), OO = B === "weit" ? dick(o, 1.1).map((x, j, A) => j > A.length - 3 ? [ x[0], 9.4, 9.4 ] : x) : dick(o, weit);
+     L.push(S(k, f, UU, c.o, c.od, B === "weit" ? .25 : 1), S(a, k, OO, c.o, c.od, 1));
+     if (K.streif) d += pf(seg(a, k, [ [ .04, 3.2, 1.2 ], [ 1, 3, 1 ] ], .5), c.x) + pf(seg(k, f, [ [ 0, 3, 1 ], [ .86, 2.4, .8 ] ], .5), c.x);
+     d += strich([ O(.99, 6), U(.03, 1), U(.09, -1) ], 1) + strich([ O(.9, 5), O(.96, 1) ], 1);
+     if (B === "weit") d += strich([ U(.8, 6), U(.72, 1) ], 1) + strich([ U(.88, -6), U(.82, -1) ], 1);
+     if (K.stiefel) {
+      const st = S(k, f, [ [ .7, 5.8, 6.4 ], [ .85, 5.4, 5.8 ], [ 1.02, 5, 5.6 ] ], c.s, c.sd || c.s, .25);
+      d += ink(st[0]) + st.join("") + pf(seg(k, f, [ [ .68, 6.4, 7 ], [ .73, 6.4, 7 ] ], .2), c.w);
+     }
+    }
+    return lage(...L) + d;
+   };
+   const arm = (i, h) => {
+    const c = h ? K.hin : K.vorn, [s, e, d] = q.arm[i], A = K.arm, f = A === "weit" ? 1.32 : A === "lang" ? 1.07 : 1, hand = K.hand ? c.g : c.h, U = amGlied(e, d), O = amGlied(s, e), w = wi(e, d), L = [ [ pf(lok(d, w, 1, W.FAUST.map(p => K.hand === "dick" ? [ p[0] * 1.15, p[1] * 1.3 ] : [ p[0] * 1.12, p[1] * 1.15 ])), hand) ] ];
+    let x = "";
+    const finger = [ -1.8, .3, 2.4 ].map(y => strich([ jo(jo(d, w, 5.6), w + 90, y), jo(jo(d, w, 2.6), w + 90, y) ], .9)).join("");
+    if (A === "lang" || A === "weit") {
+     L.push(S(e, d, dick(M.ua, f), c.t, c.td, .7), S(s, e, dick(M.oa, f), c.t, c.td, 1));
+     if (K.hand) x += pf(seg(e, d, [ [ .82, 4.6 * f, 4.6 * f ], [ 1, 4.2 * f, 4.2 * f ] ], .3), c.g);
+     if (K.streif) x += pf(seg(s, e, [ [ .1, 1.6, 1.4 ], [ 1, 1.4, 1.2 ] ], .4), c.x) + pf(seg(e, d, [ [ 0, 1.4, 1.2 ], [ .78, 1.2, 1 ] ], .4), c.x);
+     x += strich([ O(.94, 4.4), U(.06, 0) ], 1) + strich([ O(.84, 4), O(.9, .5) ], 1);
+    } else {
+     L.push(S(e, d, dick(M.ua, 1.1), c.h, c.hd, 1), S(s, e, dick(M.oa, 1.1), c.h, c.hd, 1));
+     x += bogen(O(.42, 2), O(.66, 5), O(.86, 1.4), .95) + strich([ U(.22, 1.6), U(.46, .6) ], .85) + bogen(O(.98, 2), U(.06, 0), O(1, -2.4), .85);
+     if (A === "kurz") {
+      const ar = S(s, e, [ [ -.06, 7.8, 7.8 ], [ .25, 9.4, 9 ], [ .66, 9.4, 9 ] ], c.t, c.td, .5);
+      x += ink(ar[0]) + ar.join("") + pf(seg(s, e, [ [ .6, 9.3, 8.9 ], [ .67, 9.2, 8.8 ] ], .15), c.x) + strich([ O(.62, 3), O(.4, 1) ], 1);
+     } else x += bogen(O(.34, 6.4), O(.42, 0), O(.26, -5), .95);
+     if (K.band) x += pf(seg(e, d, [ [ .8, 4.4, 4.4 ], [ .94, 4.1, 4.1 ] ], .3), c.x);
+     if (K.hand) x += pf(seg(e, d, [ [ .86, 4.2, 4.2 ], [ 1, 4, 4 ] ], .3), c.g);
+    }
+    return lage(...L) + x + finger;
+   };
+   const bund = () => {
+    const f = rueck(q), T = (x, t) => {
+     const [p, w] = f(t);
+     return jo(p, w - 90, x);
+    }, b = v ? M.buV : M.buS, e = b[b.length - 1];
+    return strich([ T(-e[1] * .98, e[0] - .03), T(0, e[0] - .045), T(e[2] * .98, e[0] - .03) ], 1);
+   };
+   const rumpf = () => {
+    const c = K.vorn, f = rueck(q), tor = (E, k) => band(E.map(d => f(d[0])), E, k), D0 = v ? M.toV : M.toS, D = K.ober === "weit" ? dick(D0, 1.17) : D0, hx = K.ober === "weit" ? 1.12 : 1, nackt = K.ober === "ohne", T = (x, t) => {
+     const [p, w] = f(t);
+     return jo(p, w - 90, x);
+    };
+    let s = "", l = "";
+    const t = nackt ? c.h : c.t, td = nackt ? c.hd : c.td;
+    s += pf(tor(D, .2), t);
+    const bu = pf(tor(dick(v ? M.buV : M.buS, hx), .4), K.saum ? t : c.o);
+    const sil = s + bu;
+    s += pf(tor(D.map(d => [ d[0], d[1], -d[1] * (v ? .62 : .3) ]), .15), td);
+    if (K.brust && !v) s += pf(tor(vonBis(D, K.brust[0], K.brust[1]), .1), c.x);
+    if (K.brust && v) s += pf(tor(vonBis(D, .5, .58), .1), c.x);
+    if (nackt && v) {
+     l += [ -1, 1 ].map(r => bogen(T(r * 1, .67), T(r * 9, .56), T(r * 15.5, .72), 1.2) + bogen(T(r * 2.4, .98), T(r * 8, 1), T(r * 13, .95), 1.1) + '<circle cx="' + n1(T(r * 9.6, .7)[0]) + '" cy="' + n1(-T(r * 9.6, .7)[1]) + '" r="1.1" fill="' + c.hd + '" stroke="' + INK + '" stroke-width=".5"/>' + bogen(T(r * 1.2, .52), T(r * 7.4, .53), T(r * 6.4, .44), 1) + bogen(T(r * 1.2, .4), T(r * 7, .4), T(r * 6, .32), 1) + strich([ T(r * 9.5, .5), T(r * 11.5, .56) ], .9) + strich([ T(r * 9, .4), T(r * 11, .46) ], .9) + strich([ T(r * 9.4, .16), T(r * 5.6, .06) ], 1)).join("") + strich([ T(0, .84), T(0, .68) ], 1) + strich([ T(0, .58), T(0, .24) ], 1) + strich([ T(-.8, .17), T(.8, .17) ], 1.2);
+    } else if (nackt) l += bogen(T(1, .66), T(8, .58), T(12.4, .69), 1.2) + strich([ T(8.4, .52), T(4, .5) ], 1) + strich([ T(8, .41), T(3.6, .39) ], 1) + strich([ T(8, .3), T(3.8, .28) ], 1) + bogen(T(3.4, .54), T(2.6, .4), T(3.6, .22), .9) + bogen(T(-6, .76), T(-4, .6), T(-5, .46), 1) + strich([ T(-2, .5), T(1, .56) ], .9) + strich([ T(-2.4, .42), T(.6, .48) ], .9); else l += strich([ T(v ? 9 : 7, .2), T(v ? 4 : 2, .28) ], 1) + strich([ T(v ? -9 : -6, .24), T(v ? -5 : -1, .32) ], 1) + strich([ T(v ? 13 : 8, .74), T(v ? 8 : 4, .66) ], 1);
+    s += bu + (K.saum ? pf(tor(vonBis(dick(v ? M.buV : M.buS, hx), -.03, .02), .2), td) : "");
+    if (!K.saum) l += bund();
+    if (v && !nackt) s += pf(glatt([ [ -6.4, 1.05 ], [ -4.6, .96 ], [ 0, .9 ], [ 4.6, .96 ], [ 6.4, 1.05 ], [ 0, 1.08 ] ].map(([x, y]) => {
+     const p = f(y)[0];
+     return [ p[0] + q.n[0] * x, p[1] + q.n[1] * x ];
+    })), c.h);
+    if (K.nr && !v) {
+     const p = f(.6);
+     s += '<text transform="translate(' + z(p[0]) + ") rotate(" + n1(90 - p[1]) + ')" text-anchor="middle" y="4" font-family="Urbanist,sans-serif" font-weight="700" font-size="14" fill="' + c.x + '">' + K.nr + "</text>";
+    }
+    if (K.ruck) {
+     const o = q.hu, w = wi(q.hu, q.sch), R = pf(lok(o, w, 1, [ [ 10, 8 ], [ 12, 21 ], [ 24, 27 ], [ 42, 25 ], [ 54, 18 ], [ 55, 8 ] ]), K.ruck[0]) + pf(lok(o, w, 1, [ [ 14, 19 ], [ 16, 26 ], [ 28, 28 ], [ 32, 22 ], [ 24, 17 ] ]), K.ruck[1]) + pf(lok(o, w, 1, [ [ 50, 6 ], [ 54, 19 ], [ 59, 17 ], [ 58, 5 ] ]), K.ruck[1]);
+     return mitInk(R) + ink(sil) + s + l + mitInk('<path d="M' + z(jo(jo(o, w, 53), w + 90, 5)) + "Q" + z(jo(jo(o, w, 42), w - 90, 13)) + " " + z(jo(jo(o, w, 20), w + 90, 8)) + '" fill="none" stroke="' + K.ruck[1] + '" stroke-width="3.4"/><path d="M' + z(jo(jo(o, w, 9), w + 90, 11)) + "L" + z(jo(jo(o, w, 8), w - 90, 11)) + '" fill="none" stroke="' + K.ruck[1] + '" stroke-width="2.6"/>', 1.6);
+    }
+    return ink(sil) + s + l;
+   };
+   const huefte = () => {
+    const f = rueck(q), g = dick(v ? M.buV : M.buS, .93), E = v ? g : g.map(d => [ d[0], d[1], d[2] ]);
+    return pf(band(E.map(d => f(d[0])), E, .3), K.vorn.o) + pf(band(E.map(d => f(d[0])), E.map(d => [ d[0], d[1], -d[1] * .45 ]), .2), K.vorn.od) + bund();
+   };
+   const kopf = () => {
+    const d = q.p.kopf || (v ? 0 : 1), c = K.vorn, kk = K.kopf || {}, art = kk.art, mim = K.mimik || "lacht", Hz = '" stroke="' + INK + '" stroke-width="1" stroke-linejoin="round" stroke-linecap="round', T = (dd, f, x) => '<path d="' + dd + '" fill="' + f + (x === 0 ? '"' : Hz + '"') + "/>", st = (dd, w = .9, f = INK) => '<path d="' + dd + '" fill="none" stroke="' + f + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>';
+    const hals = mitInk(pf(seg(q.sch, q.ko, [ [ -.05, 8.4, 8.4 ], [ .3, 7, 7 ], [ .8, 6.8, 6.8 ] ]), c.hd)) + (K.kragen ? mitInk(pf(seg(q.sch, q.ko, [ [ -.05, 7.8, 7.8 ], [ .36, 6.8, 6.8 ] ], .2), c.td)) : ""), hut = art && !/band/.test(art), zu = kk.brille || art === "helm";
+    const auge = (x, y, r, p) => mim === "ruhig" ? st("M" + (x - r) + " " + y + "Q" + x + " " + (y + 1.8) + " " + (x + r) + " " + y, 1.1) : '<ellipse cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="2.1" fill="#f6efe2" stroke="' + INK + '" stroke-width=".8"/><circle cx="' + (x + p) + '" cy="' + (y - .1) + '" r="1" fill="' + INK + '"/><circle cx="' + (x + p + .35) + '" cy="' + (y - .5) + '" r=".35" fill="#fff"/>';
+    const mund = (l, r, y) => {
+     const m = (l + r) / 2, b = r - l;
+     return mim === "biss" ? T("M" + l + " " + y + "Q" + m + " " + (y + .5) + " " + r + " " + (y - .5) + "L" + (r - .8) + " " + (y + 2.4) + "Q" + m + " " + (y + 3.2) + " " + (l + .8) + " " + (y + 2.6) + "Z", "#fbf5ea") + st([ .25, .5, .75 ].map(k => "M" + n1(l + b * k) + " " + (y + .3) + "V" + (y + 2.7)).join("") + "M" + (l + .4) + " " + (y + 1.5) + "H" + (r - .5), .45) : mim === "ruhig" ? st("M" + (l + .8) + " " + (y + .6) + "Q" + m + " " + (y + 2.6) + " " + (r - .6) + " " + (y + .1), 1.1) : T("M" + l + " " + y + "Q" + m + " " + (y + .9) + " " + r + " " + (y - .8) + "Q" + (r - .6) + " " + (y + 3.6) + " " + m + " " + (y + 3.7) + "Q" + (l + 1) + " " + (y + 3.4) + " " + l + " " + y + "Z", "#4a1a14") + T("M" + (l + .4) + " " + (y + .25) + "Q" + m + " " + (y + 1.1) + " " + (r - .3) + " " + (y - .5) + "L" + (r - .7) + " " + (y + .9) + "Q" + m + " " + (y + 2.2) + " " + (l + .9) + " " + (y + 1.4) + "Z", "#fbf5ea", 0) + '<ellipse cx="' + m + '" cy="' + (y + 3) + '" rx="' + n1(b * .24) + '" ry=".7" fill="#d9695a"/>';
+    };
+    const stop = (L, x) => st(L.map(([a, b]) => "M" + a + " " + b + "l" + x + " 1.1").join(""), .5);
+    let g;
+    if (d) {
+     const HO = "M-9 1.6L-9.6 -2.2L-11.2 -4L-9.9 -6L-11 -9.2L-9 -10.4L-9.4 -13L-6.4 -13.2L-6.2 -15.2L-2.6 -14.6L1.4 -14.8L1.8 -16L5.6 -13.6L6.6 -14.4L8.6 -11.2L10.2 -10.4L9.6 -7.6L8.9 -5.6L7.8 -8.4L6.9 -6.6L5.4 -9.4L3.9 -7L2.2 -9.8L.4 -7.2L-1.4 -9.6L-2.8 -5.6L-3.6 -6.4L-4 -1L-6 -2.4Z";
+     g = T("M-7.8 -8L-8 2.4C-7 5.4 -3.6 8.4 .2 9.9C2.4 11 5.6 10.8 6.8 8.6C8 7 8.6 5 8.9 2.4L9.4 .2L8.8 -8C4 -12 -4 -12 -7.8 -8Z", c.h) + T("M-7.7 2.6C-7 5.4 -3.6 8.4 .2 9.9C2.4 11 5.6 10.8 6.8 8.6C3.6 9 -1.6 7 -3.4 3L-4 -4H-7.8Z", c.hd, 0) + st("M-7.9 2.4C-7 5.4 -3.6 8.4 .2 9.9C2.4 11 5.6 10.8 6.8 8.6C8 7 8.6 5 8.9 2.4") + (hut ? T("M-9 2.2L-9.4 -5L-3 -6L-3.8 -.6L-5.6 -1.6Z", c.r) : "") + (zu ? "" : auge(1.6, -1.9, 2.1, .7) + auge(7, -2, 1.55, .3) + (hut ? "" : st(mim === "ruhig" ? "M-.8 -4.4Q1.4 -6 3.6 -4.9M5.6 -5Q7.4 -5.9 8.8 -4.6" : "M-1 -4.6L1 -5.9L3.6 -4.4M5.4 -4.2L7.4 -5.8L8.8 -4.6", 1.4))) + st("M5 -2.2L5.9 .2L4.6 1.2L5.4 1.7", .8) + mund(.8, 8.2, 3.4) + stop([ [ -4.6, 5 ], [ -3, 6.2 ], [ -1.2, 7.2 ], [ .8, 8 ], [ 2.8, 8.6 ], [ 4.8, 8.6 ], [ 6.6, 7.4 ], [ -5.6, 3.6 ] ], .3) + T("M-4.6 -1.6C-6 -3 -7.8 -2 -7.6 .4C-7.4 2.6 -6 4.2 -4.6 3.4Z", c.h) + st("M-5 -.6C-6.2 -1.2 -6.6 .4 -5.6 1.6", .7) + (hut ? "" : T(HO, c.r));
+    } else g = T("M-7.2 -8L-6.9 3.7L-4.8 6.9C-2.6 9 -1.4 9.9 -.2 9.9C1.4 9.9 3 8.8 4.4 7.4L6.7 3.5L6.9 -8C3 -12 -3.4 -12 -7.2 -8Z", c.h) + [ -1, 1 ].map(r => T("M" + r * 6.9 + " -1.6C" + r * 8.4 + " -3 " + r * 9.6 + " -1.8 " + r * 9.2 + " .6C" + r * 8.8 + " 2.8 " + r * 7.8 + " 4 " + r * 6.8 + " 3.6Z", c.h) + st("M" + r * 7.4 + " -.8C" + r * 8.4 + " -1.4 " + r * 8.5 + " .6 " + r * 7.6 + " 1.6", .7)).join("") + T("M6.9 -8L6.7 3.5L4.4 7.4C3 8.8 1.4 9.9 -.2 9.9C2.6 8 5 4 5.2 -8Z", c.hd, 0) + st("M6.7 3.5L4.4 7.4C3 8.8 1.4 9.9 -.2 9.9") + (zu ? "" : auge(-3.7, -1.9, 2.1, .6) + auge(3.3, -1.9, 2.1, 0) + (hut ? "" : st(mim === "ruhig" ? "M-6.2 -4.4Q-4 -6 -1.8 -4.9M1.6 -4.9Q3.8 -6 5.8 -4.4" : "M-6.4 -4.4L-4.4 -6L-2 -4.4M1 -4L4.2 -6L5.9 -4.4", 1.4))) + st("M-1 -2.8L-.7 -.4L-1.7 .9L-1 1.5", .8) + mund(-4.2, 4.2, 3.3) + stop([ [ -5.4, 4.6 ], [ -4.4, 6 ], [ -3, 7.2 ], [ -1.6, 8 ], [ 0, 8.2 ], [ 1.6, 7.8 ], [ 3, 6.8 ], [ 4.4, 5.4 ] ], 0) + (hut ? "" : T("M-7.6 -1.6L-8.6 -4.6L-8.8 -7.5L-10.2 -9.3L-8 -10.4L-8.6 -12.4L-4.9 -12.8L-5.7 -14.5L-2.7 -14L1.7 -14L1.4 -15.4L4.9 -12.8L4.6 -14.2L7.5 -11.2L9 -8L9.1 -4.6L7.4 -1.8L6.8 -7L6 -8.6L5.4 -6.6L4.2 -9.4L2.9 -7.2L1.3 -9.6L-.6 -7.4L-2.1 -9.9L-3.4 -7L-5 -9L-6.2 -6.6L-7 -4.8Z", c.r));
+    const br = f => st("M-8 -2.8L1 -2.6", 1.6, kk.gurt || "#1a2c3c") + T("M-1.2 -4.8C2 -5.8 7 -5.8 9.6 -4.8L9.8 -1.4C8.6 .8 6.6 .6 5.4 -.8C4 1.2 .4 1 -.8 -1.2Z", f) + st("M1 -3.4L3.6 -3.7M7 -3.7L8 -3.6", 1, "#ffffffc0");
+    const H = {
+     muetze: T("M-10 -5C-11.6 -13 -6.4 -18 1 -18C8.4 -18 11.4 -13.4 10.4 -7.4Z", kk.f) + T("M-10.4 -3.6L-10.2 -8.6C-3 -10.4 4.4 -11.2 10.6 -10.8L10.8 -5.6C4 -6 -3.6 -5.2 -10.4 -3.6Z", kk.f2) + st("M-6 -9V-5.4M-1.6 -9.8V-6.2M3 -10.2V-6.4M7.2 -10.4V-6.2", .7) + '<circle cx="0" cy="-19" r="2.8" fill="' + kk.f2 + Hz + '"/>',
+     helm: T("M-11.4 2.4C-13 -9 -8 -18.6 1 -18.6C9.4 -18.6 12.4 -12.6 11.4 -7L-1 -6.4C-2.6 -2.6 -3 1 -3.4 4.4L-8 5.4Z", kk.f) + T("M-11.4 2.4C-13 -9 -8 -18.6 1 -18.6C-5 -14 -7 -6 -5.4 4.8L-8 5.4Z", kk.f2) + st("M-10.6 -4L0 -3.4", 2.6, "#0d2233") + T("M-1.6 -6.8C3 -8 9 -8 11 -6.8L11.4 -1.6C9.6 1.6 7 .8 5.6 -.4C4 1.4 .2 1.6 -1.4 -1Z", kk.glas) + st("M1.4 -4.8L4.8 -5.2M7.4 -5.2L8.8 -5.1", 1.2, "#ffffffd0"),
+     rad: T("M-13.4 -6.4C-13 -14.6 -5 -19.4 2.6 -18.6C9.6 -17.8 12.8 -12.6 11.6 -8.4C4 -9.8 -5 -8.8 -13.4 -6.4Z", kk.f) + st("M-9.6 -10.4C-5 -14 0 -15.8 4 -15.6M-6 -9.4C-2 -11.8 3 -12.6 8 -12", 2, kk.f2) + st("M-7 -7.4L-3 5.6", 1),
+     bade: T("M-9.4 .6C-10.8 -10 -6 -16 1.2 -15.8C8 -15.6 10.4 -11 9.6 -6.4C5 -7 -1 -6.4 -3.4 -3.4L-5.4 2.4Z", kk.f) + st("M-6.6 -12.4C-3.4 -14.4 0 -14.8 3.6 -14.2", 1.3, "#ffffff90"),
+     kappe: T("M-9.8 -5.8C-10.4 -13.4 -5 -18 1 -18C7.4 -18 10.2 -14 9.8 -8.6C3 -9 -4 -8 -9.8 -5.8Z", kk.f) + T("M3 -9.6C9 -10.8 16 -9.4 18.6 -6.4C14 -6.8 8 -7 3.4 -6.6Z", kk.f2),
+     hut: T("M-8.4 -8C-8.6 -16 -4 -19.4 1.2 -19.4C6.6 -19.4 9.4 -16 9.4 -9.4Z", kk.f) + st("M-8 -8.8C-2 -10.2 4 -11 9 -10.8", 2.4, kk.f3) + T("M-16 -4.6C-9 -8.6 9 -11 17.4 -8.8C13 -5 -8 -2.6 -16 -4.6Z", kk.f2),
+     band: T("M-9.4 -5.6L-9.2 -9C-3 -10.4 4 -10.8 9.6 -10.2L9.4 -6.8C3 -7.4 -3 -7 -9.4 -5.6Z", kk.f)
+    }[art] || "", o = jo(q.ko, q.kw, v ? .6 : 1.4);
+    return hals + '<g transform="translate(' + z(o) + ") rotate(" + n1(90 - q.kw) + ") scale(" + n1(1.4 * (d || 1)) + ' 1.4)">' + g + (kk.brille ? (art === "bade" ? H : "") + br(kk.brille) + (art === "bade" ? "" : H) : H) + "</g>";
+   };
+   const V = {};
+   for (const k in vor) V[k] = typeof vor[k] === "string" ? mitInk(vor[k], 2) : vor[k];
+   if (!v) return (V.a || "") + arm(1, 1) + bein(1, 1) + (V.m || "") + rumpf() + bein(0, 0) + (K.saum ? "" : huefte()) + kopf() + (V.v || "") + arm(0, 0) + (V.z || "");
+   const vo = i => q.p.vorn[i], tief = q.hu[1] < 40, BB = bein(1, 0) + bein(0, 0);
+   return (V.a || "") + [ 1, 0 ].map(i => vo(i) ? "" : arm(i, 0)).join("") + rumpf() + BB + (K.saum || tief ? "" : huefte()) + kopf() + [ 1, 0 ].map(i => vo(i) ? arm(i, 0) : "").join("") + (V.z || "");
+  }
+  const kl = (v, h, r) => Object.assign({
+   vorn: Object.assign({}, HAUT, v),
+   hin: Object.assign({}, HAUT, HH, h)
+  }, r);
+  const spitze = q => i => jo(q.bein[i][2], q.p.f && q.p.f[i] != null ? q.p.f[i] : 0, 13);
+  const ski = (q, i, f, f2, v = 60, h = 44, b = 4) => {
+   const s = spitze(q)(i), y = Math.max(2, s[1] - 2.5), w = y > 4 ? -Math.min(9, (y - 2) * .8) : 0, a = jo([ s[0], y ], w + 180, h), e = jo([ s[0], y ], w, v);
+   return linie(a, e, f, b) + '<path d="M' + z(e) + "q5 -.6 9 -6" + '" stroke="' + f + '" stroke-width="' + b * .85 + '" stroke-linecap="round" fill="none"/>' + linie(jo([ s[0], y ], w + 180, 8), jo([ s[0], y ], w, 14), f2, b);
+  };
+  const stock = (q, i, f, l = 118, st = "#ffb45c") => {
+   const h = q.arm[i][2], s = q.sch, k = Math.max(0, Math.min(1, (h[0] - s[0] + 48) / 96));
+   let w = lerp(-158, -106, k);
+   if (h[1] + l * sin(w) < 1) w = -180 + Math.asin(Math.min(1, Math.max(0, (h[1] - 1) / l))) / W.G;
+   const e = jo(h, w, l), g = jo(h, w + 180, 8);
+   return linie(g, e, f, 2.4) + linie(g, jo(h, w, 5), st, 4.4) + linie(jo(jo(h, w, l - 7), w + 90, 5), jo(jo(h, w, l - 7), w - 90, 5), st, 2.4);
+  };
+  const radT = (t, q) => {
+   const w = -t * 360 * 1.6, R = x => {
+    let s = '<circle cx="' + x + '" cy="-24" r="24" fill="rgba(9,20,30,.12)" stroke="#0b1620" stroke-width="4.4"/><circle cx="' + x + '" cy="-24" r="20.6" fill="none" stroke="#ff8a4a" stroke-width="2"/>';
+    for (let k = 0; k < 7; k++) s += linie([ x, 24 ], jo([ x, 24 ], w + k * 51.4, 20), "#a9bccb", .8);
+    return s + kr([ x, 24 ], 3, "#dfe9f0");
+   }, k = [ 6, 25 ], S = [ -8, 80 ], L = [ 66, 82 ], G = [ 64, 70 ], h = [ -36, 24 ], v = [ 78, 24 ], ro = (a, b, w, f = "#f4f8fb") => linie(a, b, f, w);
+   return {
+    m: R(-36) + R(78) + linie(k, spitzeP(q, 1), "#5f7384", 4) + ro(h, k, 3) + ro(h, [ -5, 70 ], 2.6) + ro(k, S, 4.4) + ro([ -6, 70 ], G, 4.6) + ro(k, G, 5.4, "#ff8a4a") + ro(G, L, 5) + linie([ 64, 74 ], v, "#f4f8fb", 4) + linie(S, [ -9, 86 ], "#26394a", 3.4) + '<path d="M-22 -88C-14 -91 -2 -90 5 -87C-2 -84 -14 -84 -22 -88Z" fill="#132330"/>' + '<path d="M66 -84L74 -87C82 -89 86 -84 83 -78C81 -73 75 -73 72 -74" fill="none" stroke="#132330" stroke-width="4" stroke-linecap="round"/>' + '<circle cx="6" cy="-25" r="9.5" fill="none" stroke="#c9d6e0" stroke-width="2.6"/>' + linie([ 6, 34 ], [ -36, 28 ], "#8fa3b2", 1) + linie([ 6, 16 ], [ -36, 20 ], "#8fa3b2", 1),
+    v: "",
+    z: "",
+    b: linie(k, spitzeP(q, 0), "#dfe9f0", 4) + linie(jo(spitzeP(q, 0), 0, -6), jo(spitzeP(q, 0), 0, 6), "#132330", 3.6)
+   };
+  };
+  const spitzeP = (q, i) => {
+   const f = q.bein[i][2];
+   return [ f[0] + 4, f[1] - 5 ];
+  };
+  const ball = (p, r, f, x = "") => kr(p, r, f, x), weg = (t, L) => {
+   t = (t % 1 + 1) % 1;
+   for (let i = 0; i < L.length; i++) {
+    const a = L[i], b = L[(i + 1) % L.length], ta = a[0], tb = i + 1 < L.length ? b[0] : b[0] + 1;
+    for (const T of [ t, t + 1 ]) if (T >= ta && T <= tb) {
+     const k = (T - ta) / (tb - ta || 1);
+     return [ lerp(a[1], b[1], k), lerp(a[2], b[2], k), L[i][3] ];
+    }
+   }
+   return [ 0, 0, 1 ];
+  };
+  const S = {
+   langlauf: {
+    p: "langlauf",
+    d: 1500,
+    K: kl({
+     t: "#ff7a3d",
+     td: "#c94f1f",
+     o: "#17385a",
+     od: "#0d2540",
+     s: "#f4f8fb",
+     w: "#1a2c3c",
+     x: "#ffffff",
+     g: "#12283c"
+    }, {
+     t: "#b04a20",
+     td: "#863512",
+     o: "#0f2742",
+     od: "#0a1c30",
+     s: "#b9cad8",
+     w: "#142330",
+     x: "#b8cbd9",
+     g: "#0c1c2b"
+    }, {
+     bein: "lang",
+     arm: "lang",
+     hand: 1,
+     streif: 1,
+     kragen: 1,
+     kopf: {
+      art: "muetze",
+      f: "#17385a",
+      f2: "#ff7a3d",
+      brille: 1
+     }
+    }),
+    vor: q => ({
+     a: stock(q, 1, "#8ea6b8"),
+     m: "",
+     z: "",
+     s0: ski(q, 1, "#c9d6e0", "#33475a", 66, 48, 3.4),
+     s1: ski(q, 0, "#ffd166", "#22384c", 66, 48, 3.6),
+     st: stock(q, 0, "#f4f8fb")
+    })
+   },
+   skitour: {
+    p: "langlauf",
+    d: 2300,
+    dreh: -9,
+    K: kl({
+     t: "#19a7a0",
+     td: "#0e736e",
+     o: "#26394a",
+     od: "#17262f",
+     s: "#ff9a5c",
+     sd: "#d9713a",
+     w: "#10202c",
+     x: "#d9fff9",
+     g: "#10202c"
+    }, {
+     t: "#117872",
+     td: "#0b5551",
+     o: "#1a2a37",
+     od: "#101c25",
+     s: "#c06a36",
+     sd: "#9d5427",
+     w: "#0c1822",
+     x: "#9fd0cb",
+     g: "#0c1822"
+    }, {
+     bein: "weit",
+     arm: "weit",
+     ober: "weit",
+     saum: 1,
+     hand: "dick",
+     stiefel: 1,
+     kragen: 1,
+     ruck: [ "#ff9a5c", "#b85f2c" ],
+     kopf: {
+      art: "muetze",
+      f: "#ffd166",
+      f2: "#d99a2b",
+      brille: 1
+     }
+    }),
+    vor: q => ({
+     a: stock(q, 1, "#8ea6b8", 112, "#19a7a0"),
+     s0: ski(q, 1, "#c9d6e0", "#33475a", 54, 42, 5.4),
+     s1: ski(q, 0, "#ff5d5d", "#22384c", 54, 42, 5.8),
+     st: stock(q, 0, "#f4f8fb", 112, "#19a7a0")
+    })
+   },
+   snowboard: {
+    p: "snowboard",
+    d: 2600,
+    dreh: 19,
+    K: kl({
+     t: "#8a5cf0",
+     td: "#6238bf",
+     o: "#e8eef4",
+     od: "#b4c4d2",
+     s: "#26394a",
+     w: "#ffd166",
+     x: "#ffd166",
+     g: "#ffd166"
+    }, {
+     t: "#603bb0",
+     td: "#472a86",
+     o: "#a9bac9",
+     od: "#8799aa",
+     s: "#1a2a37",
+     w: "#c39a45",
+     x: "#c39a45",
+     g: "#c39a45"
+    }, {
+     bein: "weit",
+     arm: "weit",
+     ober: "weit",
+     saum: 1,
+     hand: "dick",
+     stiefel: 1,
+     kragen: 1,
+     brust: [ .4, .54 ],
+     kopf: {
+      art: "helm",
+      f: "#26394a",
+      f2: "#17262f",
+      glas: "#ff9a5c"
+     }
+    }),
+    vor: q => ({
+     a: '<path d="M-74 -8Q-68 -2 -58 -1.5L56 -13.5Q70 -15 76 -23" fill="none" stroke="#10202c" stroke-width="8" stroke-linecap="round"/><path d="M-72 -9Q-67 -4 -58 -3.6L56 -15.6Q69 -17 75 -24" fill="none" stroke="#ff7a3d" stroke-width="4" stroke-linecap="round"/>'
+    })
+   },
+   lauf: {
+    p: "lauf",
+    d: 1050,
+    K: kl({
+     t: "#ffd166",
+     td: "#d99a2b",
+     o: "#1c3346",
+     od: "#101f2c",
+     s: "#ff5d5d",
+     w: "#ffffff",
+     x: "#ff7a3d"
+    }, {
+     t: "#b98a30",
+     td: "#94691b",
+     o: "#13232f",
+     od: "#0c1821",
+     s: "#c24141",
+     w: "#c9d6e0",
+     x: "#b0532a"
+    }, {
+     bein: "knie",
+     arm: "kurz",
+     band: 1,
+     streif: 1,
+     kopf: {
+      art: "kappe",
+      f: "#ffffff",
+      f2: "#ff7a3d"
+     }
+    }),
+    vor: () => ({})
+   },
+   rad: {
+    p: "rad",
+    d: 1100,
+    K: kl({
+     t: "#ff5d5d",
+     td: "#c23a3f",
+     o: "#14222d",
+     od: "#0a141b",
+     s: "#ffffff",
+     w: "#26394a",
+     x: "#ffffff",
+     g: "#14222d"
+    }, {
+     t: "#a83c40",
+     td: "#852b2f",
+     o: "#0d1820",
+     od: "#070f14",
+     s: "#b9cad8",
+     w: "#1a2a37",
+     x: "#c2cfda",
+     g: "#0d1820"
+    }, {
+     bein: "knie",
+     arm: "kurz",
+     hand: 1,
+     brust: [ .42, .55 ],
+     kopf: {
+      art: "rad",
+      f: "#ffffff",
+      f2: "#26394a",
+      brille: "#ff8a4a"
+     }
+    }),
+    vor: (q, t) => radT(t, q)
+   },
+   wandern: {
+    p: "gehen",
+    d: 1700,
+    K: kl({
+     t: "#d9584c",
+     td: "#a93c33",
+     o: "#7a6a52",
+     od: "#594c39",
+     s: "#6b3f22",
+     sd: "#4e2c16",
+     w: "#e7d7b8",
+     x: "#f3d9a4",
+     g: "#6b3f22"
+    }, {
+     t: "#96382f",
+     td: "#752821",
+     o: "#584b38",
+     od: "#403627",
+     s: "#4a2b16",
+     sd: "#38200f",
+     w: "#b3a487",
+     x: "#b8a273"
+    }, {
+     bein: "lang",
+     arm: "lang",
+     saum: 1,
+     stiefel: 1,
+     ruck: [ "#2f8f6b", "#1d644a" ],
+     kopf: {
+      art: "hut",
+      f: "#c79a5b",
+      f2: "#a87c42",
+      f3: "#d9584c"
+     }
+    }),
+    vor: q => ({
+     vst: 1
+    })
+   },
+   fussball: {
+    p: "kicken",
+    d: 1700,
+    K: kl({
+     t: "#2f7bff",
+     td: "#1b55c4",
+     o: "#ffffff",
+     od: "#c2d0dc",
+     s: "#ff7a3d",
+     w: "#0b1620",
+     x: "#ffffff",
+     stutzen: "#2f7bff",
+     stutzend: "#1b55c4"
+    }, {
+     t: "#1f55b4",
+     td: "#164089",
+     o: "#b9c7d4",
+     od: "#98a9b8",
+     s: "#c25a2c",
+     w: "#0b1620",
+     x: "#b9c7d4",
+     stutzen: "#1f55b4",
+     stutzend: "#164089"
+    }, {
+     bein: "kurz",
+     arm: "kurz",
+     stutzen: 1,
+     nr: "7"
+    }),
+    vor: (q, t) => {
+     const [x, y, a] = weg(t, [ [ 0, 104, 48, 1 ], [ .24, 330, 124, 0 ], [ .3, 330, 10, 1 ], [ .62, 68, 10, 1 ], [ .82, 68, 10, 1 ] ]);
+     return {
+      z: a ? '<g transform="translate(' + n1(x) + " " + n1(-y) + ") rotate(" + n1(x * 5) + ')"><circle r="10.5" fill="#fff"/><path d="M0 -5L4.6 -1.6L2.9 4L-2.9 4L-4.6 -1.6Z" fill="#14222d"/><path d="M0 -10.4V-5M9.6 -3.4L4.6 -1.6M6 8.4L2.9 4M-6 8.4L-2.9 4M-9.6 -3.4L-4.6 -1.6" stroke="#14222d" stroke-width="1.6"/></g>' : ""
+     };
+    }
+   },
+   tennis: {
+    p: "tennis",
+    d: 1900,
+    K: kl({
+     t: "#ffffff",
+     td: "#c3d3df",
+     o: "#f2f6f9",
+     od: "#b7c8d5",
+     s: "#ffffff",
+     w: "#2385bd",
+     x: "#2385bd"
+    }, {
+     t: "#b4c6d3",
+     td: "#93a8b8",
+     o: "#aebfcc",
+     od: "#8fa3b2",
+     s: "#c9d6e0",
+     w: "#17658f",
+     x: "#17658f"
+    }, {
+     bein: "kurz",
+     arm: "kurz",
+     band: 1,
+     streif: 1,
+     kopf: {
+      art: "band",
+      f: "#2385bd"
+     }
+    }),
+    vor: (q, t) => {
+     const sch = racket(q), tr = racket(W.punkte(pose("tennis", .92)));
+     const T = (t % 1 + 1) % 1, u = T < .6 ? T + 1 : T, L = [ [ .92, tr.k ], [ 1.2, [ 340, 196 ] ], [ 1.5, [ 340, 150 ] ], [ 1.92, tr.k ] ], i = u < 1.2 ? 0 : u < 1.5 ? 1 : 2, k = (u - L[i][0]) / (L[i + 1][0] - L[i][0]), b = k < 0 ? tr.k : W.pl(L[i][1], L[i + 1][1], k);
+     return {
+      v: sch.s,
+      z: i === 1 ? "" : ball([ b[0], b[1] + (i === 2 ? Math.sin(k * Math.PI) * -26 : 0) ], 4.6, "#d9ff4a")
+     };
+    }
+   },
+   schwimmen: {
+    p: "kraul",
+    d: 2100,
+    hoch: 41,
+    m: 1.18,
+    K: kl({
+     t: "#f3b272",
+     td: "#cf8445",
+     o: "#ff7a3d",
+     od: "#c94f1f",
+     s: "#f3b272",
+     w: "#f3b272",
+     x: "#ffffff"
+    }, {
+     o: "#b04a20",
+     od: "#863512",
+     x: "#c9d6e0"
+    }, {
+     bein: "kurz",
+     hose: .5,
+     arm: "ohne",
+     ober: "ohne",
+     fuss: "bar",
+     kopf: {
+      art: "bade",
+      f: "#ffd166",
+      brille: "#17385a"
+     }
+    }),
+    vor: () => ({})
+   },
+   rudern: {
+    p: "ruder",
+    d: 2800,
+    hoch: 8,
+    K: kl({
+     t: "#ffffff",
+     td: "#c3d3df",
+     o: "#c23a3f",
+     od: "#8f262b",
+     s: "#f3b272",
+     w: "#ffffff",
+     x: "#c23a3f"
+    }, {
+     t: "#b4c6d3",
+     td: "#93a8b8",
+     o: "#8c282c",
+     od: "#6b1c20",
+     s: "#d9934f",
+     w: "#c9d6e0",
+     x: "#8c282c"
+    }, {
+     bein: "knie",
+     arm: "ohne",
+     brust: [ .44, .6 ],
+     kopf: {
+      art: "kappe",
+      f: "#c23a3f",
+      f2: "#8f262b"
+     }
+    }),
+    vor: (q, t) => {
+     const T = (t % 1 + 1) % 1, h = q.arm[0][2], g = [ 46, 40 ], x = g[0] - (h[0] - g[0]) * 3.4, zug = T > .5, y = zug ? -3 : 9 + 5 * Math.sin(T * 2 * Math.PI), b = [ x, y ];
+     return {
+      a: '<g transform="translate(0 -8)"><path d="M-150 -13Q-60 -7 0 -7T168 -15Q120 8 60 10H-70Q-120 8 -150 -13Z" fill="#7a3f1e"/><path d="M-150 -13Q-60 -7 0 -7T168 -15Q130 -6 60 -3H-60Q-120 -5 -150 -13Z" fill="#b9693a"/></g>' + linie([ 56, 12 ], [ 70, 40 ], "#5f7384", 4),
+      z: '<g transform="translate(0 -8)"><path d="M-150 -13Q-60 -5 0 -5T168 -15Q120 8 60 10H-70Q-120 8 -150 -13Z" fill="#a35a2e"/><path d="M-138 -8Q-60 1 0 1T152 -9" fill="none" stroke="#f3d9a4" stroke-width="2"/></g>' + linie([ 40, 6 ], g, "#c9d6e0", 2.6) + linie(h, b, "#f3d9a4", 3.4) + pf(lok(b, wi(g, b), 1, [ [ -4, 2 ], [ 6, 5 ], [ 24, 5 ], [ 24, -5 ], [ 6, -5 ], [ -4, -2 ] ]), "#ffffff") + (zug ? '<ellipse cx="' + n1(b[0]) + '" cy="4" rx="22" ry="2.4" fill="#fff" opacity=".6"/>' : "")
+     };
+    }
+   },
+   kraft: {
+    p: "klimm",
+    d: 3200,
+    m: .92,
+    K: kl({
+     o: "#8a3226",
+     od: "#54201b",
+     s: "#f4efe6",
+     w: "#8a3226",
+     x: "#b5493a"
+    }, {
+     o: "#5f241d",
+     od: "#421814",
+     s: "#cfc6b8",
+     w: "#5f241d",
+     x: "#7d2f26"
+    }, {
+     bein: "kurz",
+     hose: .6,
+     arm: "ohne",
+     ober: "ohne",
+     mimik: "biss"
+    }),
+    vor: () => ({
+     a: linie([ -150, 216 ], [ 150, 216 ], "#dfe9f0", 5) + linie([ -150, 217.2 ], [ 150, 217.2 ], "#ffffff", 1.4)
+    })
+   },
+   mobility: {
+    p: "ausfall",
+    d: 5200,
+    K: kl({
+     o: "#8a3226",
+     od: "#54201b",
+     s: "#f4efe6",
+     w: "#8a3226",
+     x: "#b5493a"
+    }, {
+     o: "#5f241d",
+     od: "#421814",
+     s: "#cfc6b8",
+     w: "#5f241d",
+     x: "#7d2f26"
+    }, {
+     bein: "kurz",
+     hose: .6,
+     arm: "ohne",
+     ober: "ohne",
+     fuss: "bar",
+     mimik: "ruhig"
+    }),
+    vor: () => ({})
+   }
+  };
+  const racket = q => {
+   const [, e, h] = q.arm[0], w = wi(e, h) + 12, a = jo(h, w, 20), k = jo(h, w, 37);
+   let s = linie(jo(h, w, -5), jo(h, w, 9), "#132330", 4.4) + linie(jo(h, w, 9), a, "#ff8a4a", 3);
+   s += '<g transform="translate(' + z(k) + ") rotate(" + n1(-w) + ')"><ellipse rx="17" ry="13" fill="rgba(255,255,255,.16)" stroke="#ff8a4a" stroke-width="3"/><path d="M-10 -9V9M-4 -11.6V11.6M2 -12V12M8 -10.6V10.6M-15 -4H15M-16 1H16M-14 6H14" stroke="#fff" stroke-width=".7" opacity=".85"/></g>';
+   return {
+    s: s,
+    k: k
+   };
+  };
+  function innen(id, t) {
+   const s = S[id], p = pose(s.p, t), q = W.punkte(P[s.p] && P[s.p].v ? W.vorn(s.p, p) : p), o = s.vor(q, t);
+   let k;
+   if (o.s0) {
+    const v = {
+     a: o.a + o.s0,
+     m: "",
+     z: ""
+    };
+    k = mensch(q, s.K, v);
+    k = o.s1 + k + o.st;
+   } else if (o.vst) {
+    const h = q.arm[1][2], T = (t % 1 + 1) % 1, x = h[0] + lerp(10, -26, T < .6 ? T / .6 : (1 - T) / .4), y = T < .6 ? 1 : 8;
+    k = mensch(q, s.K, {
+     a: linie(jo(h, 90, 5), [ x, y ], "#c9d6e0", 2.6)
+    });
+   } else if (o.b != null) k = mensch(q, s.K, {
+    m: o.m + o.b
+   }); else k = mensch(q, s.K, o);
+   return '<g transform="translate(0 ' + -(s.hoch || 0) + ") scale(" + (s.m || 1) + ')"><g' + (s.dreh ? ' transform="rotate(' + s.dreh + ')"' : "") + ">" + k + "</g></g>";
+  }
+  const MINI = {
+   langlauf: [ "#3f7fb2", "#eef6fc", "-122 -198 230 230" ],
+   skitour: [ "#2f7fc0", "#eef6fc", "-114 -200 230 230", -9 ],
+   snowboard: [ "#2b7ec4", "#eef6fc", "-104 -186 216 216", 12 ],
+   lauf: [ "#3d8a80", "#7d5533", "-100 -190 212 212" ],
+   rad: [ "#c25a6c", "#38435a", "-88 -186 212 212" ],
+   wandern: [ "#5aaee0", "#6faa48", "-100 -192 212 212" ],
+   fussball: [ "#143a63", "#2f9450", "-88 -190 218 218" ],
+   tennis: [ "#e59a86", "#c25a35", "-88 -205 224 224" ],
+   schwimmen: [ "#7cc4e4", "#1a86b0", "-128 -200 256 256" ],
+   rudern: [ "#8c97c4", "#5a6ea0", "-128 -200 256 256" ],
+   kraft: [ "#4fa3c8", "#c9973c" ],
+   mobility: [ "#e6b09a", "#9a6640" ]
+  }, fertig = {};
+  function mini(id, fig) {
+   const key = id + (fig || "");
+   if (fertig[key]) return fertig[key];
+   const m = MINI[id];
+   let v = m[2], f, x = "";
+   if (v) f = innen(id, id === "schwimmen" ? .22 : 0); else {
+    const b = AT.box(fig, true), w = Math.max(b[2], b[3], 150) * 1.06, st = /stange/.test(JSON.stringify(P[fig].g || ""));
+    v = st ? "-91 -224 182 182" : [ b[0] + b[2] / 2 - w / 2, 14 - w, w, w ].map(q => q.toFixed(0)).join(" ");
+    f = AT.innen(fig, 0, b, id);
+    if (st) x = '<path d="M-92 -215V10M92 -215V10M-92 -215H92" fill="none" stroke="#ff7a3d" stroke-width="6"/>';
+   }
+   const [vx, vy, vw] = v.split(" ").map(Number), bo = id === "schwimmen" ? -98 : -4;
+   return fertig[key] = '<svg class="figur athlet bwmini" viewBox="' + v + '" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M-900 -1400H900V400H-900Z" fill="' + m[0] + '"/><circle cx="' + (vx + vw * .8).toFixed(0) + '" cy="' + (vy + vw * .24).toFixed(0) + '" r="' + (vw * .11).toFixed(0) + '" fill="#fff" opacity=".28"/><path d="M-900 ' + bo + 'H900V500H-900Z" fill="' + m[1] + '"' + (m[3] ? ' transform="rotate(' + m[3] + ')"' : "") + "/>" + x + f + (id === "schwimmen" ? '<path d="M-900 -96H900V500H-900Z" fill="#1a86b0" opacity=".3"/>' : "") + "</svg>";
+  }
+  const AUS = {
+   Langlauf: "langlauf",
+   "Fußball": "fussball",
+   Tennis: "tennis",
+   Snowboarden: "snowboard",
+   Ski: "skitour",
+   Schwimmen: "schwimmen",
+   Rudern: "rudern",
+   Radfahren: "rad",
+   Wandern: "wandern",
+   Laufen: "lauf"
+  }, aus1 = n => AUS[n] || "lauf";
+  const KAM = [ -120, -196, 240, 206 ], gross = id => '<svg class="figur athlet" data-sport="' + id + '" viewBox="' + KAM.join(" ") + '" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' + innen(id, 0) + "</svg>";
+  return {
+   tusche: s => mitInk(s, 2),
+   S: S,
+   innen: innen,
+   mensch: mensch,
+   mini: mini,
+   gross: gross,
+   aus: aus1,
+   KAM: KAM
+  };
+ })();
+ const LAND = (() => {
+  const B = 600, f1 = x => +x.toFixed(1);
+  let sa = 1;
+  const zu = () => {
+   sa = sa * 16807 % 2147483647;
+   return sa / 2147483647;
+  }, zw = (a, b) => a + zu() * (b - a), saat = n => {
+   sa = n;
+  }, R = (n, f) => Array.from({
+   length: n
+  }, (_, i) => f(i)).join("");
+  const weg = (d, f, x = "") => '<path d="' + d + '" fill="' + f + '"' + x + "/>", kreis = (x, y, r, f, o = 1) => '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r) + '" fill="' + f + '"' + (o < 1 ? ' opacity="' + o + '"' : "") + "/>", el = (x, y, a, b, f, o = 1) => '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="' + a + '" ry="' + b + '" fill="' + f + '" opacity="' + o + '"/>', re = (x, y, w, h, f, o = 1) => '<rect x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(w) + '" height="' + f1(h) + '" fill="' + f + '" opacity="' + o + '"/>', li = (d, f, w, o = 1) => '<path d="' + d + '" fill="none" stroke="' + f + '" stroke-width="' + w + '" stroke-linecap="round" opacity="' + o + '"/>';
+  const E = (s, d = 0, r = 0) => ({
+   s: s,
+   d: d,
+   r: r
+  });
+  const huegel = (y, a, k, ph, f, tief = 62) => {
+   let d = "M0 " + tief;
+   for (let x = 0; x <= B; x += 15) d += "L" + x + " " + f1(y - a * Math.sin(x / B * 2 * Math.PI * k + ph) - a * .4 * Math.sin(x / B * 2 * Math.PI * (k + 2) + ph * 2));
+   return weg(d + "L" + B + " " + tief + "Z", f);
+  };
+  const pk = A => A.map(a => f1(a[0]) + " " + f1(a[1])).join("L");
+  const turm = ([x, h, w], y, L, S, schnee) => {
+   const zack = [ [ -.62, 0 ], [ -.44, .3 ], [ -.36, .36 ], [ -.3, .72 ], [ -.22, .74 ], [ -.17, .93 ], [ -.08, .9 ], [ 0, 1 ], [ .07, .9 ], [ .13, .94 ], [ .19, .72 ], [ .27, .69 ], [ .33, .4 ], [ .43, .33 ], [ .64, 0 ] ].map(([a, b], i) => [ x + w * (a + (i && i < 14 ? zw(-.02, .02) : 0)), y - h * (b + (b && b < 1 ? zw(-.03, .03) : 0)) ]);
+   const kante = [ [ .02, .84 ], [ -.05, .66 ], [ .05, .48 ], [ -.03, .3 ], [ .06, 0 ] ].map(([a, b]) => [ x + w * a, y - h * b ]);
+   let s = weg("M" + pk(zack) + "Z", L) + weg("M" + pk([ ...zack.slice(7), ...kante.slice().reverse() ]) + "Z", S);
+   s += [ [ -.24, .6, .3 ], [ -.13, .74, .36 ], [ .2, .52, .22 ] ].map(([a, b, c]) => li("M" + f1(x + w * a) + " " + f1(y - h * b) + "L" + f1(x + w * (a - .03)) + " " + f1(y - h * c), S, 1.6, .45)).join("");
+   if (schnee) s += weg("M" + pk([ zack[5], zack[6], zack[7], zack[8], zack[9], [ x + w * .12, y - h * .82 ], [ x + w * .06, y - h * .85 ], [ x + w * .01, y - h * .76 ], [ x - w * .05, y - h * .83 ], [ x - w * .1, y - h * .77 ], [ x - w * .15, y - h * .84 ] ]) + "Z", schnee) + weg("M" + pk([ zack[1], zack[2], [ x - w * .28, y - h * .44 ], [ x - w * .34, y - h * .3 ] ]) + "Z", schnee) + weg("M" + pk([ zack[12], zack[13], [ x + w * .36, y - h * .26 ], [ x + w * .28, y - h * .38 ] ]) + "Z", schnee) + li("M" + f1(x - w * .27) + " " + f1(y - h * .71) + "L" + f1(x - w * .18) + " " + f1(y - h * .69) + "M" + f1(x + w * .1) + " " + f1(y - h * .55) + "L" + f1(x + w * .24) + " " + f1(y - h * .6), schnee, 2.6, .9);
+   return s;
+  };
+  const berge = (y, T, L, S, sn) => {
+   saat(77);
+   return T.slice().sort((a, b) => b[1] - a[1]).map(t => turm(t, y, L, S, sn)).join("");
+  };
+  const fichte = (x, y, h, f, f2, sn) => {
+   const w = h * .23;
+   let s = re(x - h * .02, y - h * .1, h * .04, h * .12, "#2a1d16");
+   [ [ 1, .1, .5 ], [ .78, .34, .72 ], [ .55, .58, 1 ] ].reverse().forEach(([b, u, o]) => {});
+   [ [ .06, .46, 1 ], [ .28, .7, .78 ], [ .52, 1, .52 ] ].forEach(([u, o, b]) => {
+    const y0 = y - h * u - h * .02, y1 = y - h * o, W = w * b;
+    s += weg("M" + f1(x - W) + " " + f1(y0) + "Q" + f1(x - W * .35) + " " + f1(lerp2(y0, y1, .4)) + " " + f1(x) + " " + f1(y1) + "Q" + f1(x + W * .35) + " " + f1(lerp2(y0, y1, .4)) + " " + f1(x + W) + " " + f1(y0) + "Q" + f1(x) + " " + f1(y0 + h * .035) + " " + f1(x - W) + " " + f1(y0) + "Z", f) + weg("M" + f1(x) + " " + f1(y1) + "Q" + f1(x + W * .35) + " " + f1(lerp2(y0, y1, .4)) + " " + f1(x + W) + " " + f1(y0) + "Q" + f1(x + W * .5) + " " + f1(y0 + h * .02) + " " + f1(x + W * .1) + " " + f1(y0 + h * .015) + "Z", f2);
+    if (sn) s += weg("M" + f1(x) + " " + f1(y1) + "Q" + f1(x - W * .35) + " " + f1(lerp2(y0, y1, .4)) + " " + f1(x - W) + " " + f1(y0) + "Q" + f1(x - W * .55) + " " + f1(y0 - h * .035) + " " + f1(x - W * .3) + " " + f1(y0 - h * .03) + "Q" + f1(x - W * .1) + " " + f1(lerp2(y0, y1, .5)) + " " + f1(x + W * .12) + " " + f1(lerp2(y0, y1, .66)) + "Z", sn);
+   });
+   return s;
+  };
+  const lerp2 = (a, b, t) => a + (b - a) * t, wald = (n, y, a, b, f, f2, sn, seed) => {
+   saat(seed);
+   const A = Array.from({
+    length: n
+   }, (_, i) => [ (i + zw(.1, .9)) * B / n, y + zw(-3, 5), zw(a, b) ]).sort((p, q) => p[1] - q[1]);
+   return A.map(([x, yy, h]) => [ x, x < 40 ? x + B : x > B - 40 ? x - B : null ].map(X => X == null ? "" : fichte(X, yy, h, f, f2, sn)).join("")).join("");
+  };
+  const wolke = (x, y, s, f, o) => '<g opacity="' + o + '">' + el(x, y, 46 * s, 9 * s, f) + el(x - 18 * s, y - 7 * s, 20 * s, 10 * s, f) + el(x + 10 * s, y - 10 * s, 24 * s, 13 * s, f) + "</g>", sterne = (n, seed) => {
+   saat(seed);
+   return R(n, () => kreis(zw(0, B), zw(-330, -170), zw(.5, 1.3), "#fff", +zw(.3, .9).toFixed(2)));
+  };
+  const sonne = (x, y, r, f, h) => '<circle cx="' + x + '" cy="' + y + '" r="' + r * 4.2 + '" fill="url(#' + h + ')"/>' + kreis(x, y, r, f);
+  const V = (id, ...st) => '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' + st.map(([o, c, a]) => '<stop offset="' + o + '" stop-color="' + c + '"' + (a != null ? ' stop-opacity="' + a + '"' : "") + "/>").join("") + "</linearGradient>", G = (id, c, o = .8) => '<radialGradient id="' + id + '"><stop offset=".2" stop-color="' + c + '" stop-opacity="' + o + '"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient>';
+  const fl = (y, h, id) => '<rect x="-700" y="' + y + '" width="1400" height="' + h + '" fill="url(#' + id + ')"/>', flocken = (n, seed) => {
+   saat(seed);
+   return R(n, () => kreis(zw(0, B), zw(-360, 0), zw(1, 2.8), "#fff", +zw(.5, .95).toFixed(2)));
+  };
+  const DOLO = [ [ 0, 92, 170 ], [ 600, 92, 170 ], [ 96, 128, 150 ], [ 186, 158, 130 ], [ 262, 140, 140 ], [ 350, 88, 170 ], [ 440, 118, 150 ], [ 520, 136, 140 ] ];
+  const stadt = (y, f, l, seed, a, b) => {
+   saat(seed);
+   let x = 0, s = "";
+   while (x < B) {
+    const w = Math.min(zw(22, 46), B - x), h = zw(a, b);
+    s += re(x, y - h, w + .5, h + 60, f);
+    for (let i = 5; i < w - 6; i += 8) for (let j = 8; j < h - 6; j += 11) if (zu() > .55) s += re(x + i, y - h + j, 3.4, 5, l, +zw(.35, .95).toFixed(2));
+    x += w;
+   }
+   return s;
+  };
+  const SZ = {
+   park: {
+    def: V("ph", [ 0, "#1f6ea8" ], [ .6, "#4fa3c8" ], [ 1, "#a8d8d4" ]) + V("pb", [ 0, "#8f9c2c" ], [ .4, "#71852a" ], [ 1, "#4f6322" ]),
+    himmel: "ph",
+    e: () => {
+     const T = "#24140d", wo = (x, y, s) => '<g transform="translate(' + x + " " + y + ") scale(" + s + ')">' + weg("M-60 6C-66 -6 -50 -14 -42 -10C-40 -26 -18 -30 -10 -20C-2 -36 26 -34 28 -16C42 -22 58 -10 52 2C62 4 60 12 50 12H-52C-60 12 -62 8 -60 6Z", "#f8e6bd") + weg("M-60 6C-40 2 -30 6 -16 0C0 6 20 -4 30 2C40 -2 48 4 52 2C62 4 60 12 50 12H-52C-60 12 -62 8 -60 6Z", "#e3bd84") + "</g>";
+     const baum = (y, n, r1, r2, F, seed) => {
+      saat(seed);
+      const A = Array.from({
+       length: n
+      }, (_, i) => [ -700 + i * 1400 / n + zw(-12, 12), y + zw(-14, 14), zw(r1, r2) ]);
+      return A.map(([x, yy, r]) => kreis(x, yy, r, F[0])).join("") + re(-700, y, 1400, 60, F[0]) + A.map(([x, yy, r]) => kreis(x - r * .18, yy - r * .24, r * .72, F[1])).join("") + A.map(([x, yy, r]) => kreis(x - r * .36, yy - r * .46, r * .36, F[2]) + kreis(x + r * .16, yy - r * .56, r * .2, F[2])).join("");
+     };
+     const rohr = (a, b, w, f, f2) => li("M" + a + "L" + b, T, w + 3) + li("M" + a + "L" + b, f, w) + li("M" + a.replace(/^(\S+)/, m => +m + w * .22) + "L" + b.replace(/^(\S+)/, m => +m + w * .22), f2, w * .4);
+     return [ E(wo(-190, -232, 1.1) + wo(70, -262, 1.35) + wo(250, -214, .9) + wo(-420, -250, 1.2) + wo(480, -240, 1.1)), E(baum(-74, 26, 34, 58, [ "#2f5a34", "#4c7a35", "#6d9238" ], 19)), E(baum(-40, 34, 20, 36, [ "#3f6a2c", "#6f8f2e", "#97a93a" ], 43)), E(fl(-22, 120, "pb")), E(weg("M-90 -22C-40 -10 150 -10 60 4C-40 16 -240 22 -260 98H330C300 60 250 30 190 12C120 -2 40 -16 -20 -22Z", "#d9a044") + weg("M60 4C-40 16 -240 22 -260 98H-120C-100 40 40 26 120 6Z", "#c4872f")), E((saat(5), 
+     R(46, i => {
+      const x = -690 + i * 30 + zw(0, 20), y = zw(-14, 60);
+      return Math.abs(x) < 210 && y > -6 ? "" : li("M" + f1(x) + " " + f1(y) + "l-4 -8M" + f1(x + 3) + " " + f1(y) + "l0 -10M" + f1(x + 6) + " " + f1(y) + "l4 -8", i % 3 ? "#4f6322" : "#b4b545", 1.8);
+     }))), E(rohr("330 -14", "330 -150", 8, "#2c5c8f", "#1c3f66") + rohr("196 -10", "196 -150", 8, "#2c5c8f", "#1c3f66") + rohr("196 -146", "330 -146", 5, "#d8532c", "#a33a1c") + rohr("250 -168", "384 -168", 5, "#d8532c", "#a33a1c") + R(5, i => rohr(206 + i * 28 + " -147", 258 + i * 28 + " -167", 3.4, "#d8532c", "#a33a1c")) + rohr("384 -20", "384 -170", 7, "#2c5c8f", "#1c3f66")), E(rohr("-226 0", "-226 -230", 9, "#efe0bb", "#c9ae7c") + rohr("-226 -226", "-330 -226", 6, "#efe0bb", "#c9ae7c") + li("M-262 -224V-176M-296 -224V-176", T, 3.6) + li("M-262 -224V-176M-296 -224V-176", "#2f7fb4", 2) + [ -262, -296 ].map((x, i) => '<circle cx="' + x + '" cy="-162" r="12" fill="none" stroke="' + T + '" stroke-width="7"/><circle cx="' + x + '" cy="-162" r="12" fill="none" stroke="' + (i ? "#2f7fb4" : "#e9b13a") + '" stroke-width="4"/>').join("") + rohr("-330 -2", "-330 -230", 9, "#efe0bb", "#c9ae7c")) ];
+    },
+    vorn: () => []
+   },
+   langlauf: {
+    def: V("lh", [ 0, "#0b2a4c" ], [ .45, "#2f6fa3" ], [ .75, "#f0a27c" ], [ 1, "#ffd9b0" ]) + V("lb", [ 0, "#ffffff" ], [ .35, "#dcecf8" ], [ 1, "#8fb9da" ]) + V("ln", [ 0, "#fff", 0 ], [ 1, "#ffe9d4", .85 ]) + G("ls", "#ffd9a8"),
+    himmel: "lh",
+    e: () => [ E(sonne(-150, -122, 13, "#fff3dc", "ls"), 0), E(wolke(120, -232, 1.1, "#ffd8c2", .5) + wolke(430, -262, .8, "#ffd8c2", .4), 160), E(berge(-34, DOLO, "#f3a588", "#7d6f9c", "#fff4ea"), 110), E(fl(-120, 90, "ln")), E(huegel(-38, 9, 2, .4, "#cfe3f3") + wald(22, -30, 34, 58, "#2b5a70", "#1d4358", "#dcebf6", 5), 46), E(huegel(-14, 5, 1, 2, "#e9f4fc") + wald(6, -10, 62, 104, "#2a6277", "#1c4c60", "#f6fbff", 21), 21), E(fl(-6, 80, "lb")), E(li("M0 12H600", "#7fa9cb", 2.6) + li("M0 14.4H600", "#fff", 1.4) + li("M0 24H600", "#7fa9cb", 3.2) + li("M0 27H600", "#fff", 1.6) + (saat(9), 
+    R(10, i => el(i * 60 + zw(0, 30), zw(36, 60), +zw(16, 34).toFixed(0), 2.6, "#fff", .8) + el(i * 60 + zw(0, 30), zw(40, 62), +zw(12, 24).toFixed(0), 2, "#7fa9cb", .35))), 5.2) ],
+    vorn: () => [ E(flocken(46, 4), 9) ],
+    schnee: 1
+   },
+   skitour: {
+    neig: -9,
+    def: V("th", [ 0, "#0a2f63" ], [ .6, "#3f93cf" ], [ 1, "#cdeaf9" ]) + V("tb", [ 0, "#ffffff" ], [ .4, "#d9eafa" ], [ 1, "#86b3d8" ]) + G("ts", "#fff6d8", .95),
+    himmel: "th",
+    e: () => [ E(sonne(120, -236, 15, "#fffdf0", "ts")), E(berge(20, DOLO.map(([x, h, w]) => [ x, h * 1.12, w * 1.1 ]), "#dbe6f2", "#7f9dc0", "#ffffff"), 170), E('<g transform="rotate(-9)">' + weg("M-700 -30Q-300 -58 0 -26T700 -40V400H-700Z", "#c7def1") + "</g>") ],
+    hang: () => [ E(wald(7, -14, 46, 84, "#1d5061", "#123b4b", "#f6fbff", 31), 34), E(fl(-4, 240, "tb")), E(li("M0 5H600", "#8db6d8", 3) + li("M0 9H600", "#fff", 1.6) + (saat(6), 
+    R(12, i => el(i * 50 + zw(0, 26), zw(22, 90), +zw(14, 32).toFixed(0), 2.6, "#8fb9da", .4))), 9) ],
+    vorn: () => [ E(flocken(20, 8), 20) ],
+    schnee: 1
+   },
+   snowboard: {
+    neig: 12,
+    def: V("bh", [ 0, "#0b3a78" ], [ .6, "#4aa3df" ], [ 1, "#d8f1fc" ]) + V("bb", [ 0, "#ffffff" ], [ .4, "#d6e9fa" ], [ 1, "#7fb0d9" ]) + G("bs", "#fffbe6", .95),
+    himmel: "bh",
+    e: () => [ E(sonne(-120, -240, 16, "#fffef4", "bs")), E(berge(40, DOLO.map(([x, h, w]) => [ x, h * 1.05, w * 1.15 ]), "#e4eef8", "#7fa0c6", "#ffffff"), 60), E('<g transform="rotate(12)">' + weg("M-700 -44Q-300 -66 0 -34T700 -48V400H-700Z", "#c4dcf1") + "</g>") ],
+    hang: () => [ E(wald(6, -12, 54, 96, "#1d5061", "#123b4b", "#f6fbff", 13), 7), E(fl(-3, 300, "bb")), E((saat(16), 
+    R(14, i => el(i * 43 + zw(0, 26), zw(16, 120), +zw(20, 46).toFixed(0), 2.4, "#7fa9cb", .38))), 2.4), E('<g class="stieb">' + (saat(3), 
+    R(26, i => {
+     const x = -60 - i * 7;
+     return kreis(x + zw(-8, 8), -zw(0, 8 + i * 1.7), zw(2, 9), "#fff", +(.95 - i * .03).toFixed(2));
+    })) + "</g>") ],
+    vorn: () => [],
+    schnee: 1
+   },
+   lauf: {
+    def: V("wh", [ 0, "#0d3a44" ], [ .5, "#3d8a80" ], [ 1, "#ffe3a8" ]) + V("wb", [ 0, "#9c7146" ], [ .5, "#6f4a2c" ], [ 1, "#2d2418" ]) + V("wg", [ 0, "#5d9a4a" ], [ 1, "#264f33" ]) + G("ws", "#ffe9b0", .95) + V("wn", [ 0, "#ffe9b0", 0 ], [ 1, "#ffe9b0", .6 ]),
+    himmel: "wh",
+    e: () => [ E(sonne(90, -118, 17, "#fff7dc", "ws")), E(huegel(-70, 14, 2, 1, "#4f9184") + wald(26, -58, 40, 74, "#3c7f74", "#2f6d64", 0, 41), 90), E(fl(-150, 130, "wn")), E((saat(12), 
+    R(11, i => {
+     const x = i * 55 + zw(0, 34), w = zw(7, 13);
+     return re(x, -340, w, 330, "#24584f") + re(x + w * .6, -340, w * .4, 330, "#1a463f");
+    })), 40), E((saat(22), R(5, i => {
+     const x = i * 120 + zw(10, 70), w = zw(16, 24);
+     return re(x, -340, w, 334, "#3b2a1f") + re(x, -340, w * .3, 334, "#6a4a30") + li("M" + f1(x + w * .55) + " -260v60M" + f1(x + w * .7) + " -150v70", "#251a13", 1.6);
+    })) + huegel(-14, 6, 3, 1, "url(#wg)"), 15), E((saat(23), R(26, i => {
+     const x = i * 23 + zw(0, 12), h = zw(12, 26);
+     return li("M" + f1(x) + " -4q" + f1(-h * .5) + " " + f1(-h * .6) + " " + f1(-h * .8) + " " + f1(-h * .5) + "M" + f1(x) + " -4q0 " + f1(-h * .7) + " " + f1(h * .1) + " " + f1(-h) + "M" + f1(x) + " -4q" + f1(h * .5) + " " + f1(-h * .6) + " " + f1(h * .8) + " " + f1(-h * .4), i % 3 ? "#4c8a45" : "#6fae55", 2.6);
+    })), 9), E(fl(-6, 90, "wb")), E((saat(24), R(26, i => el(i * 23 + zw(0, 14), zw(4, 60), +zw(3, 12).toFixed(0), +zw(1.4, 3).toFixed(1), i % 4 ? "#c49a68" : "#d9713a", .6))), 4.4) ],
+    vorn: () => []
+   },
+   rad: {
+    def: V("rh", [ 0, "#1b1746" ], [ .4, "#8a3d73" ], [ .75, "#ff8a5c" ], [ 1, "#ffd58a" ]) + V("rb", [ 0, "#4a5568" ], [ 1, "#222a38" ]) + G("rs", "#ffd58a", .95) + V("rn", [ 0, "#ffb27a", 0 ], [ 1, "#ffb27a", .55 ]),
+    himmel: "rh",
+    e: () => [ E(sonne(110, -104, 20, "#fff0cc", "rs")), E(wolke(160, -210, 1.3, "#ffb48c", .5) + wolke(470, -246, 1, "#ff9f8a", .45), 170), E(berge(-30, DOLO.map(([x, h, w]) => [ x, h * .95, w * 1.15 ]), "#b0567a", "#5b2f66", "#ffcfae"), 100), E(fl(-130, 100, "rn")), E(huegel(-46, 14, 2, 2.2, "#4c3158") + li("M0 -44Q60 -62 120 -46T240 -52T360 -38T480 -56T600 -44", "#e8a07e", 2.2, .7), 52), E(huegel(-22, 8, 1, .6, "#2f2b45") + wald(9, -18, 34, 66, "#26273f", "#1a1b30", 0, 61), 22), E(fl(-10, 90, "rb")), E(R(12, i => re(i * 50 + 6, -34, 5, 30, "#9aa7b5")) + re(0, -36, 600, 8, "#dfe6ec") + re(0, -31, 600, 2, "#8796a5") + R(4, i => re(i * 150 + 40, -33.5, 5, 4, "#ff5d5d")), 5), E(R(6, i => re(i * 100, 34, 56, 5, "#fff", .85)), 2.7) ],
+    vorn: () => []
+   },
+   wandern: {
+    def: V("ah", [ 0, "#1767b0" ], [ .6, "#7cc4ec" ], [ 1, "#e6f6fb" ]) + V("ab", [ 0, "#8fc458" ], [ .35, "#5d9a3e" ], [ 1, "#2c5a2e" ]) + G("as", "#fff8d8", .95) + V("an", [ 0, "#fff", 0 ], [ 1, "#e9f7fb", .7 ]),
+    himmel: "ah",
+    e: () => [ E(sonne(-140, -240, 16, "#fffdf0", "as")), E(wolke(100, -236, 1.4, "#fff", .85) + wolke(380, -200, 1, "#fff", .75), 150), E(berge(-40, DOLO, "#e8cdb4", "#9c8f9f", 0), 130), E(fl(-120, 80, "an")), E(huegel(-54, 12, 2, 1.4, "#6fa56a") + wald(20, -44, 22, 40, "#2f6f55", "#235844", 0, 71), 62), E(huegel(-22, 9, 1, .2, "#83bb58") + '<g transform="translate(330 -30)">' + weg("M-34 0V-24H34V0Z", "#7a4a2a") + weg("M-34 0V-10H34V0Z", "#e9dfcd") + weg("M-42 -22L0 -48L42 -22Z", "#4a2d1a") + re(-8, -20, 9, 8, "#ffd166") + re(12, -20, 9, 8, "#ffd166") + weg("M-42 -22L0 -48L4 -45L-36 -20Z", "#6e4527") + "</g>" + R(5, i => fichte(40 + i * 22 + i % 2 * 6, -20, 40 + i * 13 % 26, "#2a674e", "#1d4f3b", 0)), 26), E(fl(-8, 90, "ab")), E((saat(72), 
+    R(60, i => {
+     const x = i * 10 + zw(0, 8), y = zw(-6, 58), c = [ "#ffffff", "#ffd166", "#ff7ab0", "#b48cff" ][i % 4];
+     return li("M" + f1(x) + " " + f1(y) + "v" + f1(-6), "#2f6a30", 1.2) + kreis(x, y - 7, 1.5 + y / 40, c);
+    })) + weg("M0 2Q150 -2 300 3T600 2V20Q450 24 300 19T0 20Z", "#d8b98a") + weg("M0 15Q150 13 300 14T600 15V20Q450 24 300 19T0 20Z", "#b08f62"), 10.5) ],
+    vorn: () => []
+   },
+   fussball: {
+    def: V("fh", [ 0, "#050d1c" ], [ .7, "#12345c" ], [ 1, "#2a5f8c" ]) + V("fb", [ 0, "#3fa65a" ], [ 1, "#12562f" ]) + G("fs", "#dff2ff", .9) + V("fk", [ 0, "#e8f6ff", .5 ], [ 1, "#e8f6ff", 0 ]),
+    himmel: "fh",
+    e: () => [ E('<g transform="translate(-300 0)">' + sterne(40, 3) + "</g>"), E([ -250, 250 ].map(x => re(x - 2.5, -260, 5, 210, "#41586e") + '<circle cx="' + x + '" cy="-264" r="70" fill="url(#fs)"/>' + re(x - 26, -280, 52, 26, "#243a4e") + R(8, i => kreis(x - 19 + i % 4 * 12.6, -273 + Math.floor(i / 4) * 12, 4.6, "#fff"))).join("") + weg("M-276 -254L-226 -254L160 40L-330 40Z", "url(#fk)") + weg("M276 -254L226 -254L-160 40L330 40Z", "url(#fk)")), E(weg("M-700 -52L-700 -104Q0 -84 700 -104V-52Z", "#0f2136") + (saat(8), 
+    R(420, () => kreis(zw(-690, 690), zw(-94, -58), zw(1.4, 2.6), [ "#ff7a3d", "#ffffff", "#7fd0f5", "#ffd166", "#45607a" ][Math.floor(zu() * 5)], .75))) + re(-700, -56, 1400, 18, "#17385a") + re(-700, -56, 1400, 2, "#7fd0f5")), E(fl(-40, 110, "fb") + R(12, i => i % 2 ? "" : weg("M" + (-700 + i * 120) + " -40h120l" + (i - 5.5) * 14 + " 110h-160Z", "#fff", ' opacity=".07"')) + li("M-700 -30H700", "#fff", 2, .8) + li("M-700 38H700", "#fff", 3.4, .8)), E('<g transform="translate(205 -28)">' + li(R(12, i => "M" + i * 9 + " 0V-74").replace(/^/, "") + R(8, i => "M0 " + -i * 10 + "H100"), "#cfe3f0", .8, .7) + li("M0 0V-76H100V0", "#fff", 4.4) + "</g>") ],
+    vorn: () => []
+   },
+   tennis: {
+    def: V("eh", [ 0, "#23305e" ], [ .5, "#c9677a" ], [ 1, "#ffcf94" ]) + V("eb", [ 0, "#e07a48" ], [ 1, "#a8472a" ]) + G("es", "#ffe0a3", .95),
+    himmel: "eh",
+    e: () => [ E(sonne(-105, -128, 20, "#fff2d4", "es")), E('<g transform="translate(-300 0)">' + wolke(140, -240, 1.2, "#ffb99c", .5) + wolke(470, -220, 1, "#ffb99c", .45) + "</g>"), E('<g transform="translate(-300 0)">' + huegel(-86, 14, 2, 1, "#8a4f6c") + "</g>" + '<g transform="translate(300 0)">' + huegel(-86, 14, 2, 1, "#8a4f6c") + '</g><g transform="translate(-900 0)">' + huegel(-86, 14, 2, 1, "#8a4f6c") + "</g>"), E((saat(4), 
+    R(26, i => {
+     const x = -680 + i * 54 + zw(0, 20), h = zw(70, 130);
+     return weg("M" + f1(x) + " -40Q" + f1(x - 13) + " " + f1(-40 - h * .4) + " " + f1(x) + " " + f1(-40 - h) + "Q" + f1(x + 13) + " " + f1(-40 - h * .4) + " " + f1(x) + " -40Z", "#274a45") + weg("M" + f1(x) + " -40Q" + f1(x + 13) + " " + f1(-40 - h * .4) + " " + f1(x) + " " + f1(-40 - h) + "Z", "#1a3533");
+    })) + re(-700, -74, 1400, 40, "#17464a") + re(-700, -74, 1400, 3, "#7fb8a8")), E(fl(-36, 110, "eb") + li("M-700 -24H700M-700 34H700M-330 -24L-520 70", "#fff", 3, .9)), E('<g transform="translate(150 0)">' + li(R(28, i => "M" + i * 9 + " -8V-54") + R(6, i => "M0 " + (-10 - i * 8) + "H560"), "#132330", .9, .75) + re(0, -60, 560, 7, "#fff") + re(-3, -62, 5, 68, "#132330") + "</g>") ],
+    vorn: () => []
+   },
+   schwimmen: {
+    def: V("sh", [ 0, "#0f5b9c" ], [ .7, "#8fd3ee" ], [ 1, "#fff0cf" ]) + V("sb", [ 0, "#36b7cf" ], [ .4, "#1580ab" ], [ 1, "#083a66" ]) + V("sv", [ 0, "#4fd0e0", .22 ], [ 1, "#0b5f92", .3 ]) + G("ss", "#fff3c9", .95) + V("sl", [ 0, "#d8fbff", .5 ], [ 1, "#d8fbff", 0 ]),
+    himmel: "sh",
+    e: () => [ E(sonne(120, -212, 16, "#fffdf0", "ss")), E(berge(-108, DOLO.map(([x, h, w]) => [ x, h * .72, w ]), "#e8cdb4", "#93899f", 0), 200), E(huegel(-112, 9, 2, 1, "#2f7a5c", -60) + wald(24, -104, 20, 40, "#256650", "#1a4f3d", 0, 81), 90), E(fl(-99, 175, "sb")), E(R(5, i => weg("M" + (-420 + i * 190) + " -96l46 0l-70 160h-70Z", "url(#sl)", ' class="strahl"'))), E((saat(82), 
+    R(16, i => el(i * 38 + zw(0, 20), 58, +zw(12, 30).toFixed(0), +zw(5, 12).toFixed(0), i % 2 ? "#0c4a70" : "#155f83"))) + (saat(83), 
+    R(5, i => {
+     const x = i * 120 + zw(0, 60), y = zw(-20, 30);
+     return weg("M" + f1(x) + " " + f1(y) + "q9 -7 20 0l8 -5v10l-8 -5q-11 7 -20 0Z", "#ffb45c", ' opacity=".8"');
+    })), 16) ],
+    vorn: () => [ E((() => {
+     let d = "M0 90V-99";
+     for (let x = 0; x <= B; x += 10) d += "L" + x + " " + f1(-99 + 2.6 * Math.sin(x / 600 * 2 * Math.PI * 9) + 1.4 * Math.sin(x / 600 * 2 * Math.PI * 5));
+     return weg(d + "V90Z", "url(#sv)") + li(d.replace("M0 90V-99L", "M"), "#e9fdff", 2.4, .95);
+    })(), 9), E('<g class="blasen">' + (saat(85), R(12, i => kreis(zw(70, 104), zw(-88, -50), zw(1, 3), "#e9fdff", .7))) + (saat(86), 
+    R(12, i => kreis(-92 + zw(-20, 14), -98 - zw(-4, 14), zw(1.4, 4), "#fff", .85))) + "</g>") ]
+   },
+   rudern: {
+    def: V("oh", [ 0, "#16305c" ], [ .5, "#7f8fc0" ], [ 1, "#ffd6b8" ]) + V("ob", [ 0, "#f3c3ad" ], [ .3, "#7d8fba" ], [ 1, "#1b3460" ]) + G("os", "#ffe6c4", .95) + V("on", [ 0, "#fff", 0 ], [ .6, "#fff1e6", .8 ], [ 1, "#fff", 0 ]),
+    himmel: "oh",
+    e: () => [ E(sonne(-100, -92, 18, "#fff6e4", "os")), E(berge(-22, DOLO.map(([x, h, w]) => [ x, h * .95, w * 1.1 ]), "#c9a6b4", "#77739f", "#ffeadd"), 170, 1), E(huegel(-28, 7, 2, .7, "#48608c") + wald(26, -20, 26, 50, "#3d5680", "#30466d", 0, 91), 70, 1), E(fl(-70, 56, "on")), E(fl(-18, 100, "ob")), E('<g transform="scale(1 -.42) translate(0 40)" opacity=".28">' + berge(-22, DOLO, "#ffe3d3", "#544f86", 0) + "</g>", 170, 1), E((saat(92), 
+    R(24, i => el(i * 25 + zw(0, 20), zw(-10, 60), +zw(10, 30).toFixed(0), 1.1, "#fff", .5))), 14, 1) ],
+    vorn: () => [ E(R(12, i => li("M" + i * 50 + " 8q12 -4 24 0t24 0", "#fff", 1.6, .55)), 8, 1) ]
+   },
+   kraft: {
+    def: V("kh", [ 0, "#0a1638" ], [ .55, "#3a4a94" ], [ .85, "#e07f86" ], [ 1, "#ffc58f" ]) + V("kb", [ 0, "#46566a" ], [ 1, "#1c2735" ]) + G("ks", "#ffb98c", .7),
+    himmel: "kh",
+    e: () => [ E('<g transform="translate(-300 0)">' + sterne(46, 6) + "</g>"), E('<circle cx="60" cy="-60" r="190" fill="url(#ks)"/>'), E([ -600, 0 ].map(x => '<g transform="translate(' + x + ' 0)">' + stadt(-24, "#3c4684", "#ffd9a0", 17, 40, 110) + "</g>").join("")), E([ -600, 0 ].map(x => '<g transform="translate(' + x + ' 0)">' + stadt(-14, "#1b2550", "#ffcf87", 29, 20, 70) + "</g>").join("")), E(fl(-16, 100, "kb") + re(-700, -20, 1400, 5, "#6d7f94") + li("M-700 8H700", "#5b6c80", 1.4, .7) + li("M-700 34H700", "#5b6c80", 1.8, .7)), E([ -340, -266 ].map(x => re(x - 3, -92, 6, 94, "#c9d6e0")).join("") + re(-346, -96, 86, 6, "#f4f8fb") + [ 266, 340 ].map(x => re(x - 3, -128, 6, 130, "#c9d6e0")).join("") + R(5, i => re(266, -124 + i * 24, 74, 4, "#f4f8fb"))) ],
+    vorn: () => []
+   },
+   mobility: {
+    def: V("mh", [ 0, "#0f2540" ], [ .42, "#4c5f86" ], [ .74, "#dc9a88" ], [ 1, "#ffe0ae" ]) + V("mb", [ 0, "#c99467" ], [ 1, "#6f452a" ]) + G("ms", "#fff0c4", .95) + V("mn", [ 0, "#fff", 0 ], [ 1, "#fff1dc", .75 ]),
+    himmel: "mh",
+    e: () => [ E(sonne(56, -104, 20, "#fff8e2", "ms")), E('<g transform="translate(-300 0)">' + wolke(120, -230, 1.2, "#ffd9c4", .6) + wolke(470, -250, 1, "#ffd9c4", .5) + "</g>"), E([ -600, 0 ].map(x => '<g transform="translate(' + x + ' 0)">' + huegel(-74, 18, 2, .4, "#b98a92") + "</g>").join("")), E(fl(-120, 70, "mn")), E([ -600, 0 ].map(x => '<g transform="translate(' + x + ' 0)">' + huegel(-44, 12, 2, 2.4, "#6f8a86") + "</g>").join("")), E(fl(-14, 90, "mb") + R(6, i => li("M-700 " + (-8 + i * 11 + i * i) + "H700", "#7a4d30", 1.2, .6)) + re(-700, -52, 1400, 4, "#5a3823") + R(29, i => re(-700 + i * 50, -52, 3, 40, "#5a3823"))), E([ [ -170, 1 ], [ 190, -1 ] ].map(([x, s]) => '<g transform="translate(' + x + " 2) scale(" + s + ' 1)">' + weg("M-20 0L-15 -34H15L20 0Z", "#e9dfcd") + weg("M2 -34H15L20 0H6Z", "#c9b89d") + R(7, i => {
+     const a = (-160 + i * 23) * Math.PI / 180, l = 58 + i * 17 % 26, ex = Math.cos(a) * l, ey = -34 + Math.sin(a) * l;
+     return weg("M0 -34Q" + f1(ex * .4 - 9) + " " + f1((ey - 34) * .6) + " " + f1(ex) + " " + f1(ey) + "Q" + f1(ex * .5 + 9) + " " + f1((ey - 34) * .45) + " 0 -34Z", i % 2 ? "#2f7a5c" : "#225c45");
+    }) + "</g>").join("") + weg("M-116 2H124L134 12H-126Z", "#19a7a0") + weg("M-126 12H134V15H-126Z", "#0e736e")) ],
+    vorn: () => []
+   }
+  };
+  const TIEF = {
+   park: "#4f6322",
+   langlauf: "#8fb9da",
+   skitour: "#86b3d8",
+   snowboard: "#7fb0d9",
+   lauf: "#2d2418",
+   rad: "#222a38",
+   wandern: "#2c5a2e",
+   fussball: "#12562f",
+   tennis: "#a8472a",
+   schwimmen: "#083a66",
+   rudern: "#1b3460",
+   kraft: "#1c2735",
+   mobility: "#6f452a"
+  }, fertig = {};
+  function bild(id, b, ort, dazu) {
+   const key = [ id, b, ort, dazu ? 1 : 0 ].join("|");
+   if (fertig[key]) return fertig[key];
+   const s = SZ[id], kn = "ld-" + ort + id + "-", kenn = x => x.replace(/(id="|url\(#|href="#)/g, "$1" + kn), svg = (x, k, a) => '<svg class="bwland' + k + '"' + a + ' viewBox="' + b + '" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' + kenn(x) + "</svg>";
+   const def = s.def.replace('id="' + s.himmel + '" x1="0" y1="0" x2="0" y2="1"', 'id="' + s.himmel + '" gradientUnits="userSpaceOnUse" x1="0" y1="-330" x2="0" y2="0"'), boden = y => '<path d="M-900 ' + y + 'H900V1200H-900Z" fill="' + TIEF[id] + '"/>', dreh = (x, w) => w ? '<g transform="rotate(' + w + ')">' + x + "</g>" : x;
+   let nr = 0, fest = "<defs>" + def + '</defs><path d="M-900 -1600H900V20H-900Z" fill="url(#' + s.himmel + ')"/>' + boden(6), aus = "";
+   const ab = k => {
+    if (fest) aus += svg(fest, k, "");
+    fest = "";
+   };
+   const lege = (A, w, k) => A.forEach(l => {
+    if (!l.d) {
+     fest += dreh(l.s, w);
+     return;
+    }
+    ab(k);
+    const u = "u" + ++nr;
+    aus += svg(dreh('<g id="' + u + '">' + l.s + '</g><use href="#' + u + '" x="-600"/><use href="#' + u + '" x="600"/>', w), k + " bwzieh", ' data-d="' + (l.r ? -l.d : l.d) + '"' + (w ? ' data-w="' + w + '"' : "") + (s.schnee && k ? ' data-fall="1"' : ""));
+   });
+   lege(s.e(), 0, "");
+   if (s.hang) {
+    lege(s.hang(), s.neig, "");
+    fest += boden(260);
+   }
+   fest += dazu || "";
+   ab("");
+   lege(s.vorn(), 0, " bwlandv");
+   ab(" bwlandv");
+   return fertig[key] = aus;
+  }
+  return {
+   bild: bild
   };
  })();
  const MOB_GEFUEHL = [ [ "h-flex", "Hüfte eng", "halbknie", [ "h-lock", "h-rege" ], "für deine Hüfte" ], [ "lws-lock", "Rücken steif", "katze", [ "bws-lock", "lws-flex" ], "für deinen Rücken" ], [ "ns-lock", "Nacken fest", "nackenseit", [ "ns-flex", "bws-lock" ], "für Nacken und Schultern" ], [ "desk10", "Lang gesessen", "stuhlkatze", [ "bws-lock", "h-lock" ], "gegen langes Sitzen" ], [ "fb-akti", "Vor dem Training", "durchzug", [ "fb-lock", "hd-akti" ], "zum Aufwärmen" ], [ "fb-rege", "Nach dem Training", "kind", [ "b-rege", "bws-rege" ], "zum Runterfahren" ] ];
@@ -60625,9 +61726,19 @@ const BW = (() => {
   return ding0[id] = d;
  }
  const alle = art => art === "mob" ? MOB_EX.map(e => "mob:" + e.id) : trsUebAlle().filter(u => !trsFrei(u)).map(u => "kraft:" + u.titel);
- const bild = id => {
+ const bild = (id, gross) => {
   const d = ding(id);
-  return !d ? "" : d.fig ? FG.svg(d.fig) : '<span class="bwk">' + FG.svg("berg") + '<i style="--y:' + REG_Y[d.reg[0]] + '%"></i></span>';
+  return !d ? "" : d.fig ? FG.svg(d.fig, {
+   kit: d.art || "mob",
+   buehne: gross
+  }) : '<span class="bwk">' + FG.svg("berg") + '<i style="--y:' + REG_Y[d.reg[0]] + '%"></i></span>';
+ };
+ const land = (id, ort) => {
+  const d = ding(id);
+  return d && d.fig ? AT.land(d.art || "mob", d.fig, ort) : "";
+ }, mitL = id => {
+  const d = ding(id);
+  return dsThemen() && d && d.fig ? " mitland" : "";
  };
  const figVon = S => {
   const x = S && (S.x.find(q => {
@@ -61019,7 +62130,7 @@ const BW = (() => {
     id: q.u.id
    }, trsDazu().includes(q.u.id) ? "ok" : "plus", trsDazu().includes(q.u.id)) : rund(q.n + " dazu", "dazu", {
     id: q.id
-   }, "plus")) + "</div>").join("") || '<p class="bwhin">Nichts gefunden.</p>') + (L.length > n ? knopf(L.length - n + " weitere zeigen", "mehr", {}, "hell") : "") + "</div></section></div>" + (d ? '<div class="bwbuehne bwdetail" id="bw-detail"><div class="bwmitte">' + (d.u ? "" : zahl(Math.max(1, Math.round(d.s / 60)), 1, "bwc2")) + '<div class="bwfig">' + bild(d.id) + '</div></div><div class="bwtext"><h3><i class="nr">3</i>' + t(esc(d.n)) + "</h3><p>" + t("Gut für") + " " + d.reg.map(q => t(regName(q))).join(", ") + "</p>" + (d.x.length ? "<ol>" + d.x.map(s => "<li>" + esc(s) + "</li>").join("") + "</ol>" : '<p class="bwhin">Zu dieser Übung steht noch keine Technik in deiner Bibliothek.</p>') + (d.a ? '<p class="bwacht">' + bic("herz") + t(esc(d.a)) + "</p>" : "") + (l ? '<p class="bwhin">' + t("Zuletzt") + " " + trsDatum(l.d) + " <b>" + l.reps.join(" / ") + (l.halten ? " s" : "") + "</b></p>" : "") + '<div class="bwreihe">' + (d.u ? knopf("Verlauf und Technik", "uVerlauf", {
+   }, "plus")) + "</div>").join("") || '<p class="bwhin">Nichts gefunden.</p>') + (L.length > n ? knopf(L.length - n + " weitere zeigen", "mehr", {}, "hell") : "") + "</div></section></div>" + (d ? '<div class="bwbuehne bwdetail" id="bw-detail"><div class="bwmitte' + mitL(d.id) + '">' + land(d.id, "d") + (d.u ? "" : zahl(Math.max(1, Math.round(d.s / 60)), 1, "bwc2")) + '<div class="bwfig">' + bild(d.id, 1) + '</div></div><div class="bwtext"><h3><i class="nr">3</i>' + t(esc(d.n)) + "</h3><p>" + t("Gut für") + " " + d.reg.map(q => t(regName(q))).join(", ") + "</p>" + (d.x.length ? "<ol>" + d.x.map(s => "<li>" + esc(s) + "</li>").join("") + "</ol>" : '<p class="bwhin">Zu dieser Übung steht noch keine Technik in deiner Bibliothek.</p>') + (d.a ? '<p class="bwacht">' + bic("herz") + t(esc(d.a)) + "</p>" : "") + (l ? '<p class="bwhin">' + t("Zuletzt") + " " + trsDatum(l.d) + " <b>" + l.reps.join(" / ") + (l.halten ? " s" : "") + "</b></p>" : "") + '<div class="bwreihe">' + (d.u ? knopf("Verlauf und Technik", "uVerlauf", {
     id: d.id
    }, "schwarz") + (tkGeht(d.u) ? knopf("Technik prüfen", "technik", {
     n: d.u.titel
@@ -61045,7 +62156,7 @@ const BW = (() => {
    const RG = BW_REG.filter(q => q[0] !== "ruhe" && q[0] !== "balance"), fehlt = RG.filter(q => R[q[0]] < 1);
    return '<div class="bwkopf"><div><h2>Deine nächsten sieben Tage</h2><p>' + (ent.length ? t("Vorschlag, noch nicht gespeichert. Tipp auf einen Tag zum Ändern.") : al.length ? t(al.length + (al.length === 1 ? " Einheit" : " Einheiten")) + ", " + t(summe(al.map(p => p.min)) + " Minuten") + ". " + t("Tipp auf einen Tag zum Ändern.") : t("Noch nichts geplant. Lass dir einen Vorschlag machen oder tipp auf einen Tag.")) + '</p></div><div class="bwreihe">' + (ent.length ? knopf(V.busy ? "Speichert …" : "In den Planer übernehmen", "uebernehmen", {}, "schwarz", "kal") + knopf("Verwerfen", "verwerfen", {}, "rand") : knopf("Woche für mich planen", "auto", {}, "schwarz", "zauber")) + "</div></div>" + (V.msg ? '<p class="bwmsg" role="status">' + V.msg + "</p>" : "") + anpassHinweis() + '<section class="bwkarte bwtage">' + T.map((d, i) => {
     const p = P[i], fertig = im(d, d), pr = pa.includes(d), b = tagesBild(d), sp = sportAm(d);
-    return '<div class="' + (d === hd ? "da " : "") + (V.tag === d ? "auf" : "") + '"><p><b>' + (d === hd ? "Heute" : TP_TAGE[wtag(d)]) + "</b>" + t(+d.slice(8) + ".") + '</p><button type="button" class="bwtag ' + (b ? "a-" + b.art + (p[0] && p[0].entwurf && !b.ok ? " ent" : "") + (b.ok ? " ok" : "") : "frei") + '" data-bw="tag" data-d="' + d + '" data-ablage="' + d + '" aria-expanded="' + (V.tag === d) + '" aria-label="' + tagName(d) + ", " + (esc(p.map(q => q.n).concat(sp.map(x => x.n)).join(", ")) || (pr ? "Proactive" : "frei")) + '">' + (b ? (b.min ? zahl(b.ok || b.art === "aus" ? b.min : summe(p.map(q => q.min)), 1, "bwt" + i) : "") + '<span class="bwtf">' + b.bild + "</span>" : '<i class="pl">' + bic("plus") + "</i>") + "</button>" + '<button type="button" class="bwpa" data-bw="pa" data-d="' + d + '" aria-pressed="' + pr + '" aria-label="Proactive am ' + tagName(d) + '">' + (pr ? bic("ok") : "") + t("Proactive") + "</button>" + sp.map(x => '<p class="bwtn bwts' + (x.da ? " ok" : "") + '"><b>' + t(x.n) + "</b>" + t(x.min + " min") + (x.da ? "" : x.von ? ", " + x.von : "") + "</p>").join("") + (p.length ? p.map(q => '<p class="bwtn' + (fertig.some(e => e.art === q.art) ? " ok" : "") + '"><b>' + esc(q.n) + "</b>" + t(q.min + " min") + ", " + q.von + "</p>").join("") : pr || sp.length ? "" : fertig.length ? '<p class="bwtn ok"><b>' + t(fertig[0].art === "kraft" ? "Kraft" : "Mobility") + "</b>" + t(fertig[0].min + " min") + "</p>" : '<p class="bwtn">Ruhetag</p>') + "</div>";
+    return '<div class="' + (d === hd ? "da " : "") + (V.tag === d ? "auf" : "") + '"><p><b>' + (d === hd ? "Heute" : TP_TAGE[wtag(d)]) + "</b>" + t(+d.slice(8) + ".") + '</p><button type="button" class="bwtag ' + (b ? (dsThemen() ? "mitbild " : "") + "a-" + b.art + (p[0] && p[0].entwurf && !b.ok ? " ent" : "") + (b.ok ? " ok" : "") : "frei") + '" data-bw="tag" data-d="' + d + '" data-ablage="' + d + '" aria-expanded="' + (V.tag === d) + '" aria-label="' + tagName(d) + ", " + (esc(p.map(q => q.n).concat(sp.map(x => x.n)).join(", ")) || (pr ? "Proactive" : "frei")) + '">' + (b ? (b.min ? zahl(b.ok || b.art === "aus" ? b.min : summe(p.map(q => q.min)), 1, "bwt" + i) : "") + '<span class="bwtf">' + b.bild + "</span>" : '<i class="pl">' + bic("plus") + "</i>") + "</button>" + '<button type="button" class="bwpa" data-bw="pa" data-d="' + d + '" aria-pressed="' + pr + '" aria-label="Proactive am ' + tagName(d) + '">' + (pr ? bic("ok") : "") + t("Proactive") + "</button>" + sp.map(x => '<p class="bwtn bwts' + (x.da ? " ok" : "") + '"><b>' + t(x.n) + "</b>" + t(x.min + " min") + (x.da ? "" : x.von ? ", " + x.von : "") + "</p>").join("") + (p.length ? p.map(q => '<p class="bwtn' + (fertig.some(e => e.art === q.art) ? " ok" : "") + '"><b>' + esc(q.n) + "</b>" + t(q.min + " min") + ", " + q.von + "</p>").join("") : pr || sp.length ? "" : fertig.length ? '<p class="bwtn ok"><b>' + t(fertig[0].art === "kraft" ? "Kraft" : "Mobility") + "</b>" + t(fertig[0].min + " min") + "</p>" : '<p class="bwtn">Ruhetag</p>') + "</div>";
    }).join("") + "</section>" + (V.tag && T.includes(V.tag) ? tagHtml(V.tag) : "") + '<section class="bwkarte bwvorrat"><header><h3>Deine Einheiten</h3><small>In einen Tag ziehen oder antippen für den nächsten freien Tag</small></header>' + artWahl() + '<div class="bwreihe2">' + quellen().filter(q => gibtEs(q[0])).filter(q => Z.art === "kraft" ? q[0].startsWith("kraft") : FEST.has(q[0]) && !(q[0] === "mob:chal" && mobChal().fertig)).map(q => {
     const E = hol(q[0], eigenDauer(q[0]) ? 0 : Z.zeit || 20);
     return E ? '<button type="button" data-bw="planFrei" data-zieh="' + q[0] + '" data-q="' + q[0] + '"><span>' + (Z.art === "kraft" ? FG.svg(KRAFT.find(k => "kraft:" + k[0] === q[0])[2]) : bild(figVon(E))) + "</span><b>" + q[1] + "</b><small>" + minS(E) + " min</small></button>" : "";
@@ -61181,7 +62292,7 @@ const BW = (() => {
    "Cool Down": "Cool-down"
   };
   const info = !kf ? esc(d.x[0] || "") : z ? esc(z.m + " · " + z.grund) : esc((PH[x.it.ph] || (x.it.modul === "PLY" || g0 === "PLY" ? "Sprung" : x.it.u.kategorie || "")) + (l ? " · zuletzt " + l.reps.join("/") + (l.halten ? " s" : "") : ""));
-  return H[0].map(q => '<p class="bwhin bwacht2">' + t(esc(q)) + "</p>").join("") + '<section class="bwbuehne"><header>' + (a === "mob" ? knopf(Z.stimme ? "Ansage an" : "Ansage aus", "stimme", {}, "glas", Z.stimme ? "ton" : "still") : "<i></i>") + "<div><h3>" + esc(E.n) + "</h3><p>" + anz + ", " + t(m + " Minuten") + (atemDa ? " " + t("+ 2 min Atmen") : "") + (E.satz ? "<br>" + t(esc(E.satz)) : "") + "</p></div>" + (a === "mob" ? knopf(Z.atem ? "Atemführung an" : "Atemführung aus", "atemAn", {}, "glas", "luft") : "<i></i>") + '</header><div class="bwmitte">' + zahl(m, 1, "bwc1") + '<div class="bwfig">' + bild(x.id) + "</div></div><footer><div>" + knopf("Starten", "los", kf ? {
+  return H[0].map(q => '<p class="bwhin bwacht2">' + t(esc(q)) + "</p>").join("") + '<section class="bwbuehne' + (mitL(x.id) ? " mitlandb" + (a === "mob" ? " mitk" : "") : "") + '"><header>' + (a === "mob" ? knopf(Z.stimme ? "Ansage an" : "Ansage aus", "stimme", {}, "glas", Z.stimme ? "ton" : "still") : "<i></i>") + "<div><h3>" + esc(E.n) + "</h3><p>" + anz + ", " + t(m + " Minuten") + (atemDa ? " " + t("+ 2 min Atmen") : "") + (E.satz ? "<br>" + t(esc(E.satz)) : "") + "</p></div>" + (a === "mob" ? knopf(Z.atem ? "Atemführung an" : "Atemführung aus", "atemAn", {}, "glas", "luft") : "<i></i>") + '</header><div class="bwmitte' + mitL(x.id) + '">' + land(x.id, "e") + zahl(m, 1, "bwc1") + '<div class="bwfig">' + bild(x.id, 1) + "</div></div><footer><div>" + knopf("Starten", "los", kf ? {
    plan: E.p.id
   } : {}, "schwarz", "los") + (a === "mob" ? knopf("Nur atmen", "nurAtem", {}, "glas", "luft") : "") + '</div><div class="bwjetzt"><p><b>' + esc(d.n) + "</b>" + t(info) + (z && z.n ? '<span class="bwstufe" role="img" aria-label="Stufe ' + (z.stufe + 1) + " von " + z.n + '">' + Array.from({
    length: z.n
@@ -61194,8 +62305,8 @@ const BW = (() => {
   }, "plus") + "</div>" : '<div class="bwpm"><output>' + (z ? t(esc(z.dosis)) + "<small>" + t(EM(z)) + "</small>" : kurz(x)) + "</output></div>") + "</div></footer></section>" + '<section class="bwkarte bwfolge"><header><h3>Der Ablauf</h3><small>' + anz + "</small></header>" + (a === "mob" && !nurHier ? '<div class="bwweh">' + t("Etwas schonen?") + Object.entries(WEH).map(q => '<button type="button" data-bw="weh" data-w="' + q[0] + '" aria-pressed="' + Z.weh.includes(q[0]) + '">' + q[1] + "</button>").join("") + "</div>" + (E.weg || E.x.some(q => q.statt) ? '<p class="bwhin">' + E.x.filter(q => q.statt).map(q => t(esc(ding(q.id).n)) + " " + t("statt") + " " + t(esc(q.statt))).join(", ") + (E.weg ? " " + t(E.weg + " ohne Ersatz weggelassen.") : "") + " " + t("Das ist Vorsicht und ersetzt keine Abklärung. Bei neuen oder starken Schmerzen lass es heute.") + "</p>" : "") : "") + '<div class="bwstrip">' + E.x.map((q, n) => '<button type="button" data-bw="blick" data-i="' + n + '" aria-pressed="' + (n === i) + '" style="--g:' + (q.s ? klemm(q.s / 60, 1, 5) : 1.6).toFixed(2) + '"><span>' + bild(q.id) + "</span><i></i><b>" + (q.it ? (q.it.ssLbl ? '<u class="bwss">' + esc(q.it.ssLbl) + "</u>" : "") + mkPunkt(q.it.u.titel) : "") + esc(ding(q.id).n) + "</b><small>" + (q.it && ZL.has(q.it.u.id) ? esc(ZL.get(q.it.u.id).dosis) : kurz(q)) + "</small></button>").join("") + "</div>" + H[1].map(q => '<p class="bwhin">' + t(esc(q)) + "</p>").join("") + "</section>" + (kf ? danachKnopf(danachPlan(E.p.tp && E.p.tp.zeilen), "Danach Mobility") : "");
  }
  function ausdauer(amp) {
-  const A = tpAusdauer(amp), m = +(/\d+/.exec(A.titel.replace(/^Zone 2/, "")) || [ 0 ])[0];
-  return '<section class="bwbuehne"><header><i></i><div><h3>' + t(esc(A.titel)) + "</h3><p>" + t(A.min + " Min") + ", " + t(A.n + (A.n === 1 ? " Einheit" : " Einheiten") + " diese Woche") + '</p></div><i></i></header><div class="bwmitte">' + (A.intervall ? "" : zahl(m, 1, "bwc1")) + '<div class="bwfig">' + FG.svg("lauf") + '</div></div><footer><div class="bwjetzt bwvoll"><p>' + t(esc(A.text)) + t("Start und Ende erfasst die Uhr. Die Anstrengung (RPE) bewertest du danach hier.") + "</p></div></footer></section>" + danachKnopf(danachPlan(), "Mobility nach der Einheit");
+  const A = tpAusdauer(amp), sp = SPO.aus((sportAm(heuteIso())[0] || {}).n), m = +(/\d+/.exec(A.titel.replace(/^Zone 2/, "")) || [ 0 ])[0];
+  return '<section class="bwbuehne' + (dsThemen() ? " mitlandb" : "") + '"><header><i></i><div><h3>' + t(esc(A.titel)) + "</h3><p>" + t(A.min + " Min") + ", " + t(A.n + (A.n === 1 ? " Einheit" : " Einheiten") + " diese Woche") + '</p></div><i></i></header><div class="bwmitte' + (dsThemen() ? " mitland" : "") + '">' + AT.land("sport", sp, "a") + (A.intervall ? "" : zahl(m, 1, "bwc1")) + '<div class="bwfig">' + (dsThemen() ? SPO.gross(sp) : FG.svg("lauf")) + '</div></div><footer><div class="bwjetzt bwvoll"><p>' + t(esc(A.text)) + t("Start und Ende erfasst die Uhr. Die Anstrengung (RPE) bewertest du danach hier.") + "</p></div></footer></section>" + danachKnopf(danachPlan(), "Mobility nach der Einheit");
  }
  const Blatt = {
   o: null,
@@ -61707,7 +62818,8 @@ const BW = (() => {
   }, kl, da ? "minus" : "plus");
  };
  const SPORT = [ [ /langlauf|cross.?country/i, "Langlauf", "langlauf" ], [ /fu(ß|ss)ball|soccer/i, "Fußball", "kicken" ], [ /tennis|padel|squash|badminton/i, "Tennis", "tennis" ], [ /snowboard/i, "Snowboarden", "snowboard" ], [ /ski/i, "Ski", "langlauf" ], [ /schwimm|swim/i, "Schwimmen", "schwimmen" ], [ /ruder|row/i, "Rudern", "rudersitz" ], [ /\brad|bike|cycl|velo|spin/i, "Radfahren", "radeln" ], [ /wander|hik|gehen|walk|treppe|stair/i, "Wandern", "gehen" ], [ /./, "Laufen", "lauf" ] ];
- const sportVon = n => SPORT.find(s => s[0].test(String(n || ""))) || SPORT[SPORT.length - 1], sportBild = n => FG.svg(sportVon(n)[2]);
+ const sportVon = n => SPORT.find(s => s[0].test(String(n || ""))) || SPORT[SPORT.length - 1], sportBild = n => dsThemen() ? SPO.mini(SPO.aus(sportVon(n)[1])) : FG.svg(sportVon(n)[2]);
+ const kachel = (art, fig) => dsThemen() && FG.P[fig] ? SPO.mini(art === "mob" ? "mobility" : "kraft", fig) : FG.svg(fig);
  const TERMIN = /\b(langlauf\w*|fu(?:ß|ss)ball\w*|tennis\w*|padel\w*|squash|snowboard\w*|skitour\w*|skifahren|schwimmen|radtour\w*|radfahren|rennrad\w*|mountainbike\w*|joggen|laufen|wandern|wanderung)/i;
  function sportAm(d) {
   const L = im(d, d, "aus").map(e => ({
@@ -61800,8 +62912,18 @@ const BW = (() => {
   if (weg.length) nach(true);
  }
  const kraftHeute = d => im(d, d, "kraft").length > 0;
+ const sportJetzt = x => {
+  for (const d of [ x.d, plus(x.d, -1) ]) {
+   const s = sportAm(d).find(e => e.da && Math.abs(e.min - x.min) <= 2);
+   if (s) return s.n;
+  }
+  return x.s;
+ };
  function anpassHinweis() {
-  const hd = heuteIso(), L = (vermerk().weg || []).filter(x => (x.zu || x.d) >= hd);
+  const hd = heuteIso(), L = (vermerk().weg || []).filter(x => (x.zu || x.d) >= hd).map(x => ({
+   ...x,
+   s: sportJetzt(x)
+  }));
   if (!L.length) return "";
   return '<div class="bwanpass" role="status"><span class="bwanb">' + sportBild(L[0].s) + "</span><div>" + L.map((x, i) => "<p><b>" + t(x.min + " min") + " " + t(x.s) + ":</b> " + (x.zu ? esc(x.n) + " " + t("rückt von") + " " + t(tagName(x.d)) + " " + t("auf") + " " + t(tagName(x.zu)) + "." : esc(x.n) + " " + t("bleibt am") + " " + t(tagName(x.d)) + ", " + t("diese Woche ist kein passender Tag frei. Geh es leichter an.")) + (x.zu ? ' <button type="button" class="bwlink" data-bw="anZurueck" data-i="' + x.id + '">' + t("Rückgängig") + "</button>" : "") + "</p>").join("") + "</div>" + rund("Hinweis schließen", "anZu", {}, "zu") + "</div>";
  }
@@ -61810,7 +62932,7 @@ const BW = (() => {
   const P = geplant(d), offen = P.filter(p => !da.some(e => e.art === p.art)), sp = d >= hd ? sportAm(d).find(x => !x.da) : null;
   if (s && !(d === hd && offen.length && s.art === "mob")) return {
    art: s.art,
-   bild: s.art === "aus" ? sportBild(s.n) : FG.svg(s.art === "kraft" ? "klimm" : "hocke"),
+   bild: s.art === "aus" ? sportBild(s.n) : kachel(s.art, s.art === "kraft" ? "klimm" : "hocke"),
    n: s.art === "aus" ? sportVon(s.n)[1] : "",
    min: s.min,
    ok: true
@@ -61824,14 +62946,17 @@ const BW = (() => {
   };
   if (offen[0]) return {
    art: offen[0].art,
-   bild: bild(figVon(hol(offen[0].q, 0))),
+   bild: (id => {
+    const d = ding(id);
+    return d && d.fig ? kachel(d.art, d.fig) : bild(id);
+   })(figVon(hol(offen[0].q, 0))),
    n: offen[0].n,
    min: offen[0].min,
    ok: false
   };
   return tpPa().includes(d) ? {
    art: "pa",
-   bild: FG.svg("krieger2"),
+   bild: kachel("kraft", "krieger2"),
    n: "Proactive",
    min: 0,
    ok: false
@@ -63593,6 +64718,7 @@ const BW = (() => {
    if (!e || !R) return;
    const E = R.S;
    AT.start();
+   e.classList.toggle("mitlandb", !R.fertig && !!mitL(E.x[R.i].id));
    if (R.fertig) {
     const a = E.art === "atem";
     e.innerHTML = '<div class="bwlende">' + zahl(R.min, 1, "bwcl") + '<div class="bwfig">' + FG.svg("sitz") + "</div><h2>" + (R.min === 1 ? "Eine Minute für dich." : R.min + " Minuten für dich.") + "</h2>" + (a ? '<div class="bwreihe">' + knopf("Fertig", "lWeg", {}, "schwarz") + "</div>" : '<p>Wie fühlst du dich jetzt?</p><div class="bwreihe">' + [ "Besser", "Gleich", "Schlechter" ].map((q, i) => knopf(q, "lOk", {
@@ -63603,7 +64729,7 @@ const BW = (() => {
     return;
    }
    const x = this.x(), d = this.d(), h = R.rest != null, zweite = d.zwei && this.q() >= .5, viele = E.x.length > 1, y = this.zeile();
-   e.innerHTML = "<header>" + knopf("Beenden", "lEnde", {}, "glas", "zu") + "<p>" + t(esc(E.n)) + (viele ? "<small>" + (R.i + 1) + " von " + E.x.length + "</small>" : "") + '</p><div class="bwreihe">' + rund("Ansage", "stimme", {}, Z.stimme ? "ton" : "still", Z.stimme) + (E.art === "mob" ? rund("Atemführung", "atemAn", {}, "luft", Z.atem) : "") + rund("Vollbild", "lVoll", {}, "gross") + '</div></header><div class="bwmitte' + (R.vor ? " vor" : "") + '">' + zahl(Math.max(1, Math.round(x.s / 60)), this.q(), "bwcl") + (this.atmet() ? '<i class="bwatem' + (h || R.vor ? " halt" : "") + '"></i>' : "") + '<div class="bwfig' + (zweite ? " um" : "") + '">' + bild(x.id) + "</div>" + (this.atmet() && !h && !R.vor ? '<p class="bwein-aus" aria-hidden="true"><b>einatmen</b><b>ausatmen</b><em>4 s ein, 6 s aus</em></p>' : "") + "</div><footer><h2>" + t(esc(d.n)) + (d.zwei && !R.vor ? "<small>" + (zweite ? "zweite Seite" : "erste Seite") + "</small>" : "") + '</h2><p id="bwl-satz" data-y="' + esc(y) + '">' + esc(y) + "</p>" + (d.a ? '<p class="bwacht">' + bic("herz") + t(esc(d.a)) + "</p>" : "") + '<b id="bwl-uhr" role="timer">' + this.text() + '</b><div class="bwreihe">' + (viele ? rund("Vorige Übung", "lSpr", {
+   e.innerHTML = "<header>" + knopf("Beenden", "lEnde", {}, "glas", "zu") + "<p>" + t(esc(E.n)) + (viele ? "<small>" + (R.i + 1) + " von " + E.x.length + "</small>" : "") + '</p><div class="bwreihe">' + rund("Ansage", "stimme", {}, Z.stimme ? "ton" : "still", Z.stimme) + (E.art === "mob" ? rund("Atemführung", "atemAn", {}, "luft", Z.atem) : "") + rund("Vollbild", "lVoll", {}, "gross") + '</div></header><div class="bwmitte' + (R.vor ? " vor" : "") + mitL(x.id) + '">' + land(x.id, "l") + zahl(Math.max(1, Math.round(x.s / 60)), this.q(), "bwcl") + (this.atmet() ? '<i class="bwatem' + (h || R.vor ? " halt" : "") + '"></i>' : "") + '<div class="bwfig' + (zweite ? " um" : "") + '">' + bild(x.id, 1) + "</div>" + (this.atmet() && !h && !R.vor ? '<p class="bwein-aus" aria-hidden="true"><b>einatmen</b><b>ausatmen</b><em>4 s ein, 6 s aus</em></p>' : "") + "</div><footer><h2>" + t(esc(d.n)) + (d.zwei && !R.vor ? "<small>" + (zweite ? "zweite Seite" : "erste Seite") + "</small>" : "") + '</h2><p id="bwl-satz" data-y="' + esc(y) + '">' + esc(y) + "</p>" + (d.a ? '<p class="bwacht">' + bic("herz") + t(esc(d.a)) + "</p>" : "") + '<b id="bwl-uhr" role="timer">' + this.text() + '</b><div class="bwreihe">' + (viele ? rund("Vorige Übung", "lSpr", {
     n: -1
    }, "zur") : "") + '<button type="button" class="bwgross" data-bw="lPause" aria-label="' + (h ? "Weiter" : "Pause") + '">' + bic(h ? "los" : "halt") + "</button>" + (viele ? rund("Nächste Übung", "lSpr", {
     n: 1
@@ -76200,8 +77326,28 @@ html:root #au-body .ckb-nav button{ min-width:0; padding-inline:12px; }
 .bw .bwhe .bwreihe{margin-top:12px}#bwf .bwfg textarea{margin-top:10px}#bwf details>summary{min-height:44px;display:flex;align-items:center}
 #bwf textarea{font-family:inherit!important;min-height:84px}#bwf details>.bwfg{padding:0 16px}#bwf details>.bwfg:last-child{padding-bottom:16px}
 </style>
+<style id="teil440">
+/* Teil 440: Landschaft hinter der großen Figur, nur in Themenwelten */
+.bwland{position:absolute;bottom:0;left:0;right:0;margin:auto;height:88%;width:min(66%,520px);overflow:visible;pointer-events:none}.bwlandv{z-index:1}.bwzieh,.mitland .bwfig{will-change:transform}.bw .mitland .bwz1 path,#bwl .mitland .bwz1 path{animation:none}
+.mitland .bwfig{filter:none}.mitland .bwfig>svg{overflow:visible}
+.bwbuehne.mitlandb>:is(header,footer){position:relative;z-index:2}.bw .bwbuehne.mitlandb>footer{margin-top:0;padding-top:22px}
+.bwbuehne.mitlandb::before,#bwl.mitlandb::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(var(--lb-050c1478,rgb(5 12 20/.78)),var(--lb-050c1450,rgb(5 12 20/.5)) 84px,transparent 210px,transparent calc(100% - 190px),var(--lb-050c1472,rgb(5 12 20/.72)))}
+#bwl.mitlandb{overflow:hidden auto}#bwl.mitlandb::before{position:fixed;background:linear-gradient(var(--lb-050c1478,rgb(5 12 20/.78)),var(--lb-050c1445,rgb(5 12 20/.45)) 110px,transparent 210px)}#bwl.mitlandb>footer{margin:0 -18px calc(-1*max(18px,env(safe-area-inset-bottom)));padding:26px 18px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--lb-050c1462,rgb(5 12 20/.62)) 70px,var(--lb-050c1482,rgb(5 12 20/.82)) 180px)!important}#bwl.mitlandb>:is(header,footer){position:relative;z-index:2}
+.bwdetail .mitland{overflow:hidden;border-radius:calc(var(--rr)*.8)}
+.mitland .bwz0{fill:var(--lt-050c1430,rgb(5 12 20/.3))}.mitland .bwz1 path{fill:var(--lt-ffffff50,rgb(255 255 255/.5))}
+.mitland .figur .fg{stroke:var(--lt-eef5fa,#eef5fa)}
+.bw .bwwb .bwmini,.bw .bwanb .bwmini{border-radius:10px;overflow:hidden}.bw .bwwb .bwmini{width:auto;aspect-ratio:1;margin:auto;max-width:100%}
+.bw .bwtag .bwmini{overflow:visible}
+@media(max-width:860px){.bwland{width:84%}}
+@media(max-width:560px){.bwbuehne.mitk::before{background:linear-gradient(var(--lb-050c1480,rgb(5 12 20/.8)),var(--lb-050c1462,rgb(5 12 20/.62)) 190px,transparent 300px,transparent calc(100% - 190px),var(--lb-050c1472,rgb(5 12 20/.72)))}}
+#bwl.mitlandb .vor .bwfig{opacity:.85}
+.bw .bwtag.mitbild .bwz{z-index:2}.bw .bwtag.mitbild .bwz0{fill:var(--lt-ffffff30,rgb(255 255 255/.3))}.bw .bwtag.mitbild .bwz1 path{fill:var(--lt-ffffff,#fff)}
+/* Alex, 31.12.2026: "bei trainings überschreibt die zahl die übung" - langer Text schob die Bühne über den Übungsnamen (alle Designs). Jetzt gibt die Bühne nach, notfalls scrollt die Seite */
+#bwl{grid-template-rows:auto minmax(178px,1fr) auto}#bwl .bwmitte{min-height:170px;margin-bottom:8px}#bwl.mitlandb .bwmitte{margin-bottom:0}#bwl-satz,#bwl .bwacht{line-height:1.4}#bwl-satz{min-height:2.8em}
+@media(max-height:560px){#bwl{grid-template-rows:auto minmax(158px,1fr) auto}#bwl .bwmitte{min-height:150px}#bwl-satz{min-height:0}}
+</style>
 <style id="stube-licht">/* erzeugt von demo-build/licht.py, nicht von Hand ändern */
-html[data-stil="stube"]:not([data-hd="dunkel"]){--lb-000000:#fff9f4;--lb-000000008:rgba(122,84,50,0.018);--lb-00000010:rgba(122,84,50,0.022);--lb-00000018:rgba(122,84,50,0.04);--lb-00000020:rgba(122,84,50,0.044);--lb-00000025:rgba(122,84,50,0.055);--lb-00000028:rgba(122,84,50,0.062);--lb-00000032:rgba(122,84,50,0.07);--lb-00000035:rgba(122,84,50,0.077);--lb-00000040:rgba(122,84,50,0.088);--lb-00000042:rgba(122,84,50,0.092);--lb-00000045:rgba(122,84,50,0.099);--lb-00000050:rgba(255,249,244,0.65);--lb-00000055:rgba(255,249,244,0.7);--lb-00000060:rgba(255,249,244,0.75);--lb-00000092:#fff9f4;--lb-0093e7:#2d7db9;--lb-0093e716:rgba(45,125,185,0.16);--lb-0093e720:rgba(45,125,185,0.2);--lb-00a888:#008e70;--lb-04101388:#fcf1eb;--lb-05060855:rgba(252,243,238,0.7);--lb-05070e:#fdf3ec;--lb-05141897:#fbf1ea;--lb-06140c:#fcf1e9;--lb-061518:#fbf0ea;--lb-070708:#fbf3ee;--lb-070a11:#fcf2ec;--lb-070a1190:#fcf2ec;--lb-070b12:#fcf2ec;--lb-071a1e82:rgba(251,239,232,0.97);--lb-080e1e50:rgba(238,243,255,0.65);--lb-08181870:rgba(251,240,233,0.85);--lb-08202595:#fbeee7;--lb-08222a:#fbeee6;--lb-09111a:#fcf1ea;--lb-0a080688:#fbf3ee;--lb-0a090994:#faf3ee;--lb-0a0a0c:#faf3ed;--lb-0a0a0c82:rgba(250,243,237,0.97);--lb-0a0c1472:rgba(252,242,235,0.87);--lb-0a0e13:#fbf2ec;--lb-0a0e1470:rgba(251,242,235,0.85);--lb-0a0f16:#fbf1eb;--lb-0a140e70:rgba(251,241,234,0.85);--lb-0a142860:rgba(235,243,255,0.75);--lb-0a142862:rgba(235,243,255,0.77);--lb-0a142888:#ebf3ff;--lb-0a84ff:#4479bd;--lb-0b1018:#fbf1ea;--lb-0b1118:#fbf1eb;--lb-0c0c10:#fbf2ec;--lb-0c1520:#fbf0e9;--lb-0e0d0d:#faf2ed;--lb-0e0e1493:#fbf1ec;--lb-0e101650:rgba(250,241,235,0.65);--lb-0e111855:rgba(251,241,235,0.7);--lb-0e121a55:rgba(251,241,234,0.7);--lb-0e141e:#fbf0e9;--lb-0e1520:#fbf0e9;--lb-0f1320:#fcf0e9;--lb-0f766e45:rgba(15,118,110,0.45);--lb-100a1a75:rgba(254,241,233,0.9);--lb-110c2075:rgba(243,241,255,0.9);--lb-111111:#f9f1ed;--lb-111114:#f9f1ec;--lb-120c2642:rgba(122,84,50,0.092);--lb-120c2672:rgba(243,241,255,0.87);--lb-120e16:#fbf1eb;--lb-12101260:rgba(249,241,236,0.75);--lb-12161e62:rgba(250,240,234,0.77);--lb-121926:#fbefe8;--lb-121a30:#ebf1ff;--lb-12414a:#ddf0f5;--lb-130a0e:#fcf2eb;--lb-13242f:#faede6;--lb-140a0c50:rgba(252,242,235,0.65);--lb-140a0c55:rgba(252,242,235,0.7);--lb-141313:#f8f1ec;--lb-14141428:rgba(122,84,50,0.062);--lb-141417:#f9f1eb;--lb-14141882:rgba(249,241,235,0.97);--lb-14161b:#f9f0ea;--lb-14244280:rgba(231,240,255,0.95);--lb-14532d50:rgba(224,239,227,0.65);--lb-151e2c:#faeee6;--lb-161a22:#f9efe9;--lb-16224a:#e9efff;--lb-16ec06:#4a8944;--lb-17191f:#f9f0ea;--lb-18081a60:rgba(250,239,251,0.75);--lb-18081a62:rgba(250,239,251,0.77);--lb-18161a50:rgba(249,240,235,0.65);--lb-18181e45:rgba(122,84,50,0.099);--lb-18263f:#e8f0fe;--lb-1a0e14:#fbf0e9;--lb-1a1319:#faf0ea;--lb-1a1524:#fbefe7;--lb-1a1a1a:#f7f0eb;--lb-1b1a19:#f7f0eb;--lb-1b1b1f:#f8efea;--lb-1b1b20:#f8efea;--lb-1b2433:#f9ede5;--lb-1b2a3a:#e6f0fb;--lb-1baf7a:#148d61;--lb-1c100a70:rgba(251,240,233,0.85);--lb-1c1200:#f8f2e5;--lb-1c120018:rgba(122,84,50,0.04);--lb-1c120030:rgba(122,84,50,0.066);--lb-1c1c22:#f8efe9;--lb-1c1c2242:rgba(122,84,50,0.092);--lb-1c1c2285:#f8efe9;--lb-1c2532:#f9ede6;--lb-1d3f73:#e2ecfb;--lb-1e243070:rgba(248,237,230,0.85);--lb-1e2939:#f9ece4;--lb-1f1600:#f7f2e4;--lb-1f9f86:#008c74;--lb-22c55e:#3a8b4f;--lb-24123450:rgba(245,237,254,0.65);--lb-24123462:rgba(245,237,254,0.77);--lb-24123482:rgba(245,237,254,0.97);--lb-24130e:#fbefe7;--lb-241a3b:#f1edff;--lb-26262b:#f6ede8;--lb-27272a:#f5ede8;--lb-27466f:#e1ecfa;--lb-28142c70:rgba(248,236,250,0.85);--lb-2a0d10:#ffeded;--lb-2a1030:#f8ecfb;--lb-2a2d36:#f6ece6;--lb-2a3646:#f7eae2;--lb-2a3750:#e5edfb;--lb-2a3954:#e5edfb;--lb-2b3a55:#e4edfb;--lb-2d5677:#2d5677;--lb-2e2350:#eeecfd;--lb-2f4766:#e0ecfa;--lb-2fa9dc:#0083b1;--lb-31154a60:rgba(243,236,252,0.75);--lb-331400:#feede3;--lb-33160f:#feece7;--lb-33182a:#fbebf4;--lb-33264f:#efebfc;--lb-33475c:#e1ecf8;--lb-338ced:#4079bc;--lb-369a47:#418a4b;--lb-3a1a30:#fbeaf4;--lb-3a2119:#fbebe6;--lb-3a2622:#f8ece4;--lb-3a2e3e:#f7ebe3;--lb-3a3d42:#f3eae4;--lb-3a3d4220:rgba(122,84,50,0.044);--lb-3a9d6a:#268c5b;--lb-3b1440:#f7eaf8;--lb-3b2a2430:rgba(122,84,50,0.066);--lb-3b7bd4:#4778bd;--lb-3f6f63:#3f6f63;--lb-3f7f7a:#3f7f7a;--lb-3fc1b0:#008d7d;--lb-3fc1b035:rgba(0,141,125,0.35);--lb-3fcf97:#108d62;--lb-42567c:#42567c;--lb-48b0f5:#237fb7;--lb-4a2430:#fce7ec;--lb-4a5c72:#4a5c72;--lb-4ade4a:#488946;--lb-4b8fe8:#4578bd;--lb-4c1d9555:rgba(235,232,250,0.7);--lb-4c6888:#4c6888;--lb-4cc38a:#208c5d;--lb-4d739c:#4d739c;--lb-4da3ff:#3d7abc;--lb-4f6d8f:#4f6d8f;--lb-4f7bf0:#5574be;--lb-542a3a:#fae6ec;--lb-5a5550:#5a5550;--lb-5aa9ff:#3d7abc;--lb-5b8def:#5075be;--lb-5d1f3c:#fae6ed;--lb-5dd16b:#428a4a;--lb-5e7f4e:#5e7f4e;--lb-5e9e78:#478762;--lb-5e9e7860:rgba(71,135,98,0.6);--lb-5eead4:#008d7b;--lb-5eead413:rgba(0,141,123,0.13);--lb-5fc4ff:#1280b5;--lb-63c48c:#298c59;--lb-64d2ff:#0084ae;--lb-65a30d:#5d8634;--lb-69727e:#69727e;--lb-6b4a63:#6b4a63;--lb-6c5a92:#6c5a92;--lb-6c5ce7:#6e6cbb;--lb-6c5ce730:rgba(110,108,187,0.3);--lb-6c9bd2:#4c7aaf;--lb-6d1a2a:#fbe6e7;--lb-6d1a2a18:rgba(122,84,50,0.04);--lb-6d1a2a50:rgba(251,230,231,0.65);--lb-6d1a2a55:rgba(251,230,231,0.7);--lb-6d8a88:#617e7c;--lb-6db3f5:#357cba;--lb-6fa8ff:#4977bd;--lb-6fd3f5:#0584a4;--lb-6fd3f540:rgba(5,132,164,0.4);--lb-6fd8a0:#238c5c;--lb-71717a:#71717a;--lb-7487a6:#667897;--lb-78350f35:rgba(122,84,50,0.077);--lb-7a2e3b:#f9e4e5;--lb-7a2e3b50:rgba(249,228,229,0.65);--lb-7a3550:#7a3550;--lb-7a5c2a:#7a5c2a;--lb-7a6a3a:#7a6a3a;--lb-7aa5ff:#5275be;--lb-7b61ff14:rgba(113,107,187,0.14);--lb-7b61ff18:rgba(113,107,187,0.18);--lb-7ba1bb:#587c95;--lb-7c5cf0:#756aba;--lb-7c8592:#6f7885;--lb-7dd3fc:#2582a8;--lb-7dd3fc008:rgba(37,130,168,0.08);--lb-7f8fd6:#6372b6;--lb-7fb59a:#50846b;--lb-7fb59a50:rgba(80,132,107,0.5);--lb-7fd0a0:#388a5e;--lb-7fd9a4:#2d8b5b;--lb-7fe0b4:#218c64;--lb-836ac5:#7c68b6;--lb-86a0bd:#617a95;--lb-86e3b0:#298c5e;--lb-86e3b012:rgba(41,140,94,0.12);--lb-86e3b020:rgba(41,140,94,0.2);--lb-86e3b050:rgba(41,140,94,0.5);--lb-86efac:#2e8c56;--lb-8a4b4b:#8a4b4b;--lb-8a5a3c:#8a5a3c;--lb-8bcb6a:#56873b;--lb-8cc4ff:#457bb1;--lb-8e223670:rgba(134,46,58,0.7);--lb-8e7cf0:#756aba;--lb-8f7ccf:#7b68b7;--lb-8fd3f5:#3d809f;--lb-8fd968:#55873b;--lb-93c9a8:#518566;--lb-9cc3ea:#567b9f;--lb-9d82e8:#7c68b7;--lb-9e2b3e:#933a44;--lb-9e2b3e35:rgba(147,58,68,0.35);--lb-9ec5f4:#567aa5;--lb-a0cdff50:rgba(81,123,168,0.5);--lb-a1a1aa:#76767f;--lb-a3182a:#90383a;--lb-a3e63570:rgba(97,133,48,0.7);--lb-a78bfa:#7b68b7;--lb-a8874f:#927239;--lb-a8c0d4:#647a8d;--lb-a9a9b4:#767680;--lb-a9adb6:#747780;--lb-a9b8cf:#6a788e;--lb-a9c8ff:#5b77aa;--lb-a9dcff:#4d7d9d;--lb-b18cff:#7f67b5;--lb-b4f25c16:rgba(97,133,48,0.16);--lb-b7793a:#a46826;--lb-b98f5a:#976f3a;--lb-b9a8e6:#7d6ca6;--lb-bca9ee:#7d6aab;--lb-c4475c:#b25662;--lb-c58bff:#8963af;--lb-c83126:#ac5347;--lb-c8901e:#9d6d00;--lb-c8ffe655:rgba(81,132,110,0.55);--lb-c9a227:#937300;--lb-c9a96e:#907238;--lb-c9a96e008:rgba(144,114,56,0.08);--lb-c9a96e12:rgba(144,114,56,0.12);--lb-c9a96e15:rgba(144,114,56,0.15);--lb-c9a96e16:rgba(144,114,56,0.16);--lb-c9a96e22:rgba(144,114,56,0.22);--lb-c9a96e28:rgba(144,114,56,0.28);--lb-c9a96e30:rgba(144,114,56,0.3);--lb-c9a96e35:rgba(144,114,56,0.35);--lb-c9a96e40:rgba(144,114,56,0.4);--lb-c9a96e45:rgba(144,114,56,0.45);--lb-c9a96e50:rgba(144,114,56,0.5);--lb-c9a96e55:rgba(144,114,56,0.55);--lb-c9a96e60:rgba(144,114,56,0.6);--lb-c9ced6:#5d402d;--lb-c9d6e2:#5d402d;--lb-cccccc:#5d402d;--lb-d28e05:#a06b01;--lb-d8a0f0:#9260a7;--lb-d9586c:#b25662;--lb-d9586c14:rgba(178,86,98,0.14);--lb-d9586c40:rgba(178,86,98,0.4);--lb-d9586c45:rgba(178,86,98,0.45);--lb-d9586c55:rgba(178,86,98,0.55);--lb-d99a86:#a16654;--lb-d9b45a:#957200;--lb-dcb9b4:#8e6f6a;--lb-e0609e:#ac577e;--lb-e06f42:#b15c3b;--lb-e27a66:#b35949;--lb-e27a6655:rgba(179,89,73,0.55);--lb-e2c48a:#8f733b;--lb-e2e6ff:#5d402d;--lb-e5484d:#b35755;--lb-e6edf3:#5d402d;--lb-e76624:#b15d38;--lb-e87a3c:#af5f32;--lb-e9b93a:#967100;--lb-e9c46a:#957200;--lb-e9ff70:#73801d;--lb-eba155:#a76617;--lb-ebc94a:#8f7500;--lb-ef4444:#b35852;--lb-f0564b:#b3584f;--lb-f08a3c:#ac6128;--lb-f0954d:#ab6224;--lb-f15a0c28:rgba(177,92,60,0.28);--lb-f2b230:#9c6e00;--lb-f2c14e:#977100;--lb-f3e0b0:#877649;--lb-f4551e:#b25b41;--lb-f4f6f8:#5d402d;--lb-f59ac6:#ab5782;--lb-f59e0b:#a4690c;--lb-f5b83d:#9b6e00;--lb-f5c842:#937300;--lb-f5e6c8:#83765b;--lb-f5f6f8:#5d402d;--lb-f6a592:#aa604f;--lb-f6b26b:#a66717;--lb-f6b26b18:rgba(166,103,23,0.18);--lb-f7e8b5:#857748;--lb-f7ebd2:#817660;--lb-f87171006:rgba(179,87,86,0.06);--lb-f8cb8a:#986f2d;--lb-f8d774:#917400;--lb-facc15:#917400;--lb-fbbf2412:rgba(152,112,0,0.12);--lb-fbbf2435:rgba(152,112,0,0.35);--lb-fca5a5:#ac5d5e;--lb-fdba74:#a5681a;--lb-fde68a:#8c7608;--lb-fdf3f0:#5d402d;--lb-ff0026:#b35851;--lb-ff4b3e:#b3594e;--lb-ff6a55:#b3594b;--lb-ff6b5e:#b3584f;--lb-ff6f91:#b1566a;--lb-ff6f9116:rgba(177,86,106,0.16);--lb-ff7a59:#b25a44;--lb-ff7f5c:#b25b43;--lb-ff8a66:#b25b40;--lb-ff8a68:#b25b41;--lb-ff8d7d:#b3594d;--lb-ff8f86:#b35852;--lb-ff8f8a:#b35855;--lb-ff8fa8:#b1566c;--lb-ff9d4d:#ab6324;--lb-ff9ec4:#ad567b;--lb-ffa97e:#ae5f35;--lb-ffa97e32:rgba(174,95,53,0.32);--lb-ffb08a:#aa623e;--lb-ffb35c:#a56711;--lb-ffb547:#a16a04;--lb-ffc09a:#a16844;--lb-ffc27a:#a16a1b;--lb-ffc94d:#987000;--lb-ffc977:#9e6c08;--lb-ffd23f:#927300;--lb-ffd34d:#927300;--lb-ffd36e:#977100;--lb-ffd36e20:rgba(151,113,0,0.2);--lb-ffd9a8:#927042;--lb-ffde00:#8a7700;--lb-ffe08a:#907413;--lb-ffe2a6:#8e733a;--lb-ffe7a8:#8b7539;--lb-fff0cd60:rgba(131,118,87,0.6);--lb-fff6c9:#80784f;--lb-ffffff:#5d402d;--lb-ffffff0:rgba(108,74,44,0);--lb-ffffff001:rgba(108,74,44,0.009);--lb-ffffff0015:rgba(108,74,44,0.013);--lb-ffffff002:rgba(108,74,44,0.017);--lb-ffffff0025:rgba(108,74,44,0.021);--lb-ffffff0028:rgba(108,74,44,0.024);--lb-ffffff003:rgba(108,74,44,0.025);--lb-ffffff0035:rgba(108,74,44,0.03);--lb-ffffff004:rgba(108,74,44,0.034);--lb-ffffff0045:rgba(108,74,44,0.038);--lb-ffffff005:rgba(108,74,44,0.043);--lb-ffffff006:rgba(108,74,44,0.051);--lb-ffffff007:rgba(108,74,44,0.06);--lb-ffffff0075:rgba(108,74,44,0.064);--lb-ffffff008:rgba(108,74,44,0.068);--lb-ffffff009:rgba(108,74,44,0.076);--lb-ffffff10:rgba(108,74,44,0.085);--lb-ffffff11:rgba(108,74,44,0.093);--lb-ffffff12:rgba(108,74,44,0.103);--lb-ffffff13:rgba(108,74,44,0.107);--lb-ffffff14:rgba(108,74,44,0.12);--lb-ffffff15:rgba(108,74,44,0.128);--lb-ffffff16:rgba(108,74,44,0.136);--lb-ffffff17:rgba(108,74,44,0.145);--lb-ffffff18:rgba(108,74,44,0.153);--lb-ffffff20:rgba(108,74,44,0.17);--lb-ffffff22:rgba(108,74,44,0.187);--lb-ffffff24:rgba(108,74,44,0.204);--lb-ffffff25:rgba(108,74,44,0.212);--lb-ffffff26:rgba(108,74,44,0.221);--lb-ffffff30:rgba(108,74,44,0.255);--lb-ffffff35:rgba(108,74,44,0.297);--lb-ffffff55:rgba(108,74,44,0.468);--lb-ffffff60:rgba(93,64,45,0.6);--ls-000000:rgba(92,58,34,0.26);--ls-00000025:rgba(92,58,34,0.065);--ls-00000035:rgba(92,58,34,0.091);--ls-00000040:rgba(92,58,34,0.104);--ls-00000045:rgba(92,58,34,0.117);--ls-00000050:rgba(92,58,34,0.13);--ls-00000053:rgba(92,58,34,0.139);--ls-00000055:rgba(92,58,34,0.143);--ls-00000060:rgba(92,58,34,0.156);--ls-00000070:rgba(92,58,34,0.182);--ls-00000080:rgba(92,58,34,0.208);--ls-00000085:rgba(92,58,34,0.221);--ls-00000090:rgba(92,58,34,0.234);--ls-00081840:rgba(92,58,34,0.104);--ls-04121655:rgba(92,58,34,0.143);--ls-0a041e65:rgba(92,58,34,0.169);--ls-0a0a0c:rgba(92,58,34,0.26);--ls-161a22:rgba(92,58,34,0.26);--ls-1e0a2860:rgba(92,58,34,0.156);--ls-22c55e15:rgba(34,197,94,0.052);--ls-22c55e55:rgba(34,197,94,0.193);--ls-3fc1b0:rgba(63,193,176,0.35);--ls-5dd16b:rgba(93,209,107,0.35);--ls-806e6e40:rgba(92,58,34,0.104);--ls-86e3b045:rgba(134,227,176,0.158);--ls-9e2b3e70:rgba(92,58,34,0.182);--ls-a78bfa:rgba(167,139,250,0.35);--ls-a78bfa25:rgba(167,139,250,0.087);--ls-b18cff:rgba(177,140,255,0.35);--ls-b3beff35:rgba(179,190,255,0.122);--ls-b4f25c55:rgba(180,242,92,0.193);--ls-bef26460:rgba(190,242,100,0.21);--ls-e27a66:rgba(226,122,102,0.35);--ls-ef444415:rgba(239,68,68,0.052);--ls-ef444450:rgba(239,68,68,0.175);--ls-f15a0c28:rgba(241,90,12,0.098);--ls-f15a0c30:rgba(241,90,12,0.105);--ls-f15a0c40:rgba(241,90,12,0.14);--ls-f59e0b15:rgba(245,158,11,0.052);--ls-f59e0b50:rgba(245,158,11,0.175);--ls-f6a57f50:rgba(246,165,127,0.175);--ls-facc15:rgba(250,204,21,0.35);--ls-facc1545:rgba(250,204,21,0.158);--ls-ff4b3e:rgba(255,75,62,0.35);--ls-ff7a59:rgba(255,122,89,0.35);--ls-ffb547:rgba(255,181,71,0.35);--ls-ffc94d:rgba(255,201,77,0.35);--ls-ffd23f50:rgba(255,210,63,0.175);--ls-ffffff:rgba(255,255,255,0.8);--ls-ffffff004:rgba(255,255,255,0.032);--ls-ffffff005:rgba(255,255,255,0.04);--ls-ffffff006:rgba(255,255,255,0.048);--ls-ffffff008:rgba(255,255,255,0.064);--ls-ffffff10:rgba(255,255,255,0.08);--ls-ffffff12:rgba(255,255,255,0.096);--ls-ffffff14:rgba(255,255,255,0.112);--ls-ffffff18:rgba(255,255,255,0.144);--ls-ffffff20:rgba(255,255,255,0.16);--ls-ffffff25:rgba(255,255,255,0.2);--ls-ffffff26:rgba(255,255,255,0.208);--ls-ffffff35:rgba(255,255,255,0.28);--ls-ffffff40:rgba(255,255,255,0.32);--ls-ffffff50:rgba(255,255,255,0.4);--ls-ffffff55:rgba(255,255,255,0.44);--ls-ffffff70:rgba(255,255,255,0.56);--lt-00000022:rgba(255,248,243,0.22);--lt-00000032:rgba(255,248,243,0.32);--lt-006622:#062;--lt-04182b:#fff8f3;--lt-05140a:#fff8f3;--lt-070a11:#fff8f3;--lt-0a0614:#fff8f3;--lt-0a0a0c:#fff8f3;--lt-0a2227:#fff8f3;--lt-0b0a0a:#fff8f3;--lt-0b0b0d:#fff8f3;--lt-0b0d12:#fff8f3;--lt-0b1220:#fff8f3;--lt-0b1513:#fff8f3;--lt-0c090b:#fff8f3;--lt-0f2e2b:#fff8f3;--lt-111111:#fff8f3;--lt-132a38:#fff8f3;--lt-140a08:#fff8f3;--lt-141414:#fff8f3;--lt-141417:#fff8f3;--lt-141c26:#fff8f3;--lt-17130c:#fff8f3;--lt-17160a:#fff8f3;--lt-172d24:#fff8f3;--lt-1a0a03:#fff8f3;--lt-1a0a0e:#fff8f3;--lt-1a0c0f:#fff8f3;--lt-1a1319:#fff8f3;--lt-1a1612:#fff8f3;--lt-1a1f3a:#fff8f3;--lt-1b1206:#fff8f3;--lt-1baf7a:#089063;--lt-1c0d02:#fff8f3;--lt-1c1418:#fff8f3;--lt-1f2434:#fff8f3;--lt-1f2c29:#fff8f3;--lt-1f2c34:#fff8f3;--lt-1f3557:#fff8f3;--lt-1f6b2a:#1f6b2a;--lt-222936:#fff8f3;--lt-223027:#fff8f3;--lt-252136:#fff8f3;--lt-262b36:#fff8f3;--lt-28312a:#fff8f3;--lt-292536:#fff8f3;--lt-2a1205:#fff8f3;--lt-2a1700:#fff8f3;--lt-2a2c32:#fff8f3;--lt-2a2e21:#fff8f3;--lt-2b2e30:#fff8f3;--lt-2d2e30:#fff8f3;--lt-30301e:#fff8f3;--lt-312733:#fff8f3;--lt-312b24:#fff8f3;--lt-32222f:#fff8f3;--lt-331400:#fff8f3;--lt-332a1f:#fff8f3;--lt-332e27:#fff8f3;--lt-333333:#fff8f3;--lt-342d1b:#fff8f3;--lt-352427:#fff8f3;--lt-352832:#fff8f3;--lt-353229:#fff8f3;--lt-35322b:#fff8f3;--lt-369a47:#4d9956;--lt-371e1b:#fff8f3;--lt-382e1e:#fff8f3;--lt-39311e:#fff8f3;--lt-3a1810:#fff8f3;--lt-3a2420:#fff8f3;--lt-3b2a24:#fff8f3;--lt-3f3f46:#fff8f3;--lt-3fbf8f:#00865c;--lt-3fbf8f28:rgba(0,134,92,0.35);--lt-454c55:#454C55;--lt-4a2a30:#fff8f3;--lt-4ade80:#11753c;--lt-4cc36a:#2e8244;--lt-4cc3ff:#0070a3;--lt-52525b:#52525B;--lt-5b6878:#5B6878;--lt-5dd16b:#2d7a38;--lt-5e9e78:#4e8e69;--lt-5eead4:#006d5c;--lt-674438:#674438;--lt-6b625c:#6b625c;--lt-6c8ae8:#5e78c7;--lt-6c8ae828:rgba(94,120,199,0.35);--lt-6fb8a8:#337d6f;--lt-6fb8a828:rgba(51,125,111,0.35);--lt-71717a:#948072;--lt-7a5c2a:#7A5C2A;--lt-7c8592:#877366;--lt-7cc8ee:#176b8e;--lt-7dd3fc:#00668b;--lt-7fa6f0:#4a6db3;--lt-7fa6f028:rgba(74,109,179,0.35);--lt-7fbf7f:#3e7c40;--lt-7fc8f0:#1c6a8e;--lt-7fc8f028:rgba(28,106,142,0.35);--lt-7fd0a0:#1f754a;--lt-7fd0a028:rgba(31,117,74,0.35);--lt-82d5b6:#137156;--lt-857a74:#8d786b;--lt-86d0f2:#156786;--lt-86d0f228:rgba(21,103,134,0.35);--lt-86e3b0:#006d41;--lt-8a3b00:#8a3b00;--lt-8a4a22:#8A4A22;--lt-8b7fe8:#786fc3;--lt-8c99a9:#7a6659;--lt-8cc4ff:#2f6499;--lt-8e7cf0:#7a6ec2;--lt-8e7cf028:rgba(122,110,194,0.35);--lt-8fa6a3:#746054;--lt-93b3f2:#4a67a0;--lt-93b3f228:rgba(74,103,160,0.35);--lt-9aa4b2:#725f52;--lt-9fb3f0:#53639b;--lt-9fd3b0:#3a6b4c;--lt-9fd3b028:rgba(58,107,76,0.35);--lt-a1a1aa:#735f53;--lt-a1d1c6:#3b685f;--lt-a3182a:#a3182a;--lt-a3e635:#436600;--lt-a3e63555:rgba(67,102,0,0.688);--lt-a493f2:#7262b4;--lt-a493f228:rgba(114,98,180,0.35);--lt-a4abb4:#6d5a4d;--lt-a78bfa:#7762b4;--lt-a7c77e:#536f28;--lt-a7c77e28:rgba(83,111,40,0.35);--lt-a8b8d8:#576582;--lt-a8b8d828:rgba(87,101,130,0.35);--lt-a9b6ff:#545d9e;--lt-aab5c8:#675447;--lt-acc5f5:#485e88;--lt-acdcf5:#2f5c72;--lt-ace0c1:#326349;--lt-afc6d0:#5e4c40;--lt-afc6d028:rgba(94,76,64,0.35);--lt-b08d4f:#977536;--lt-b3beff:#525993;--lt-b3beff26:rgba(82,89,147,0.325);--lt-b3c4de:#516077;--lt-b6aaf5:#675a9e;--lt-b9aea6:#69564a;--lt-b9c2cf:#5f4c40;--lt-b9c2cf28:rgba(95,76,64,0.35);--lt-b9ccc8:#5b483c;--lt-b9cef7:#47597c;--lt-c1e2cc:#3e5b49;--lt-c4b9f7:#61558c;--lt-c6d1e6:#554337;--lt-c6dbab:#4d5e33;--lt-c9a96e:#84662b;--lt-c9a96e55:rgba(132,102,43,0.688);--lt-c9b5c2:#624f43;--lt-c9cf6a:#606300;--lt-c9cf6a28:rgba(96,99,0,0.35);--lt-cbd8ec:#513f33;--lt-cbdae0:#513f33;--lt-cccccc:#584639;--lt-cde7d9:#4c3b2f;--lt-cfa0e0:#7f538e;--lt-cfa0e028:rgba(127,83,142,0.35);--lt-cfe5ff:#3d5065;--lt-d2b48c:#7a5f3a;--lt-d2b48c28:rgba(122,95,58,0.35);--lt-d2d7e0:#523f34;--lt-d3ecf8:#48362b;--lt-d46a7e:#ba5a6c;--lt-d4d4d8:#534135;--lt-d67fc9:#9b5391;--lt-d67fc928:rgba(155,83,145,0.35);--lt-d8c7a6:#695a3c;--lt-d8ccc0:#574438;--lt-d9b070:#835e1a;--lt-d9b07028:rgba(131,94,26,0.35);--lt-d9c4a0:#6d5a39;--lt-d9c4a028:rgba(109,90,57,0.35);--lt-d9cbc4:#574438;--lt-dc5711:#c06642;--lt-dccbd4:#554337;--lt-dce09e:#555715;--lt-dfe5ef:#49382c;--lt-e0c1eb:#684d72;--lt-e27a66:#b35645;--lt-e2ceb4:#65543d;--lt-e2e6ff:#48362a;--lt-e3b341:#845c00;--lt-e3c15a:#795a00;--lt-e3c15a28:rgba(121,90,0,0.35);--lt-e4acdc:#7e4c77;--lt-e4e4e7:#4a382c;--lt-e5484d:#c1605e;--lt-e5a3da:#854a7d;--lt-e5a3da28:rgba(133,74,125,0.35);--lt-e5c88e:#70561c;--lt-e6cca2:#6b542d;--lt-e6d9c1:#5c513c;--lt-e6edf3:#453428;--lt-e88aa0:#a44d64;--lt-e88aa028:rgba(164,77,100,0.35);--lt-e8d5ae:#62522f;--lt-e8d9a8:#605225;--lt-e8d9a828:rgba(96,82,37,0.35);--lt-e8ffe5:#374a35;--lt-e9d8b4:#605131;--lt-e9d8b428:rgba(96,81,49,0.35);--lt-eadfd6:#4b3a2e;--lt-eba155:#985500;--lt-ebddc2:#5b4f38;--lt-ebf0fa62:rgba(67,50,38,0.775);--lt-ebf0fa78:rgba(67,50,38,0.975);--lt-edd794:#655105;--lt-ede3d0:#4a382c;--lt-eec3e7:#6d4868;--lt-eef2fa:#423125;--lt-ef9e23:#955900;--lt-f06a5a:#b5564a;--lt-f06a5a28:rgba(181,86,74,0.35);--lt-f0b3c1:#804b59;--lt-f0e6c6:#554c31;--lt-f15a0c:#b85f3d;--lt-f15a0c28:rgba(184,95,61,0.35);--lt-f1707a:#b15159;--lt-f1e6ce:#48362b;--lt-f2a07b:#984f2b;--lt-f2b230:#865700;--lt-f2eee8:#443227;--lt-f2eee842:rgba(68,50,39,0.525);--lt-f2eee866:rgba(68,50,39,0.825);--lt-f2f5fa:#402f23;--lt-f2f7ff:#3f2e23;--lt-f3e0b0:#5d4d20;--lt-f3e6cc:#554a34;--lt-f4f4f5:#412f24;--lt-f4f6f8:#402e23;--lt-f59e94:#984a43;--lt-f5b83d:#825500;--lt-f5c46a:#7c5000;--lt-f5c46a28:rgba(124,80,0,0.35);--lt-f5c542:#775400;--lt-f6a57f:#954d28;--lt-f6a57f10:rgba(149,77,40,0.125);--lt-f6a57f30:rgba(149,77,40,0.375);--lt-f6c9d0:#6e494f;--lt-f7b48e:#874d29;--lt-f87171:#af5050;--lt-f8d3b0:#6a4b2c;--lt-f8d99e:#674c0e;--lt-f9dde2:#49372c;--lt-facc15:#715300;--lt-fafafa:#3d2c21;--lt-fb7185:#ad4e5b;--lt-fbbf24:#7c5300;--lt-fdf3e1:#412f24;--lt-fdf3f0:#402f23;--lt-ff4b3e:#b8594e;--lt-ff4d6a:#b6565f;--lt-ff6b6b:#af504f;--lt-ff7a59:#ab5039;--lt-ff8160:#a84e36;--lt-ff816032:rgba(168,78,54,0.4);--lt-ff8a66:#a54c30;--lt-ff9d4d:#994f00;--lt-ff9d8a:#9d4535;--lt-ffb45e:#8a4c00;--lt-ffb547:#874f00;--lt-ffb896:#854829;--lt-ffc27a:#804a00;--lt-ffc94d:#774f00;--lt-ffd36e:#714b00;--lt-ffd36e28:rgba(113,75,0,0.35);--lt-ffd77a:#6e4b00;--lt-ffd9a8:#684919;--lt-ffe2a1:#624900;--lt-ffe2c0:#5f4729;--lt-fff4e8:#402e23;--lt-fff6ea:#3f2e22;--lt-ffffff:#3b2a1e;--lt-ffffff005:rgba(59,42,30,0.062);--lt-ffffff0055:rgba(59,42,30,0.069);--lt-ffffff006:rgba(59,42,30,0.075);--lt-ffffff007:rgba(59,42,30,0.088);--lt-ffffff008:rgba(59,42,30,0.1);--lt-ffffff10:rgba(59,42,30,0.125);--lt-ffffff12:rgba(59,42,30,0.15);--lt-ffffff28:rgba(59,42,30,0.35);--lt-ffffff35:rgba(59,42,30,0.438);--lt-ffffff40:rgba(59,42,30,0.5);--lt-ffffff78:rgba(59,42,30,0.975);--lt-ffffff92:#3b2a1e}
-html[data-stil="stube"][data-welt="it"]:not([data-hd="dunkel"]){--lb-000000:#f6fbff;--lb-000000008:rgba(40,80,140,0.018);--lb-00000010:rgba(40,80,140,0.022);--lb-00000018:rgba(40,80,140,0.04);--lb-00000020:rgba(40,80,140,0.044);--lb-00000025:rgba(40,80,140,0.055);--lb-00000028:rgba(40,80,140,0.062);--lb-00000032:rgba(40,80,140,0.07);--lb-00000035:rgba(40,80,140,0.077);--lb-00000040:rgba(40,80,140,0.088);--lb-00000042:rgba(40,80,140,0.092);--lb-00000045:rgba(40,80,140,0.099);--lb-00000050:rgba(246,251,255,0.65);--lb-00000055:rgba(246,251,255,0.7);--lb-00000060:rgba(246,251,255,0.75);--lb-00000092:#f6fbff;--lb-04101388:#eef4fe;--lb-05060855:rgba(240,246,253,0.7);--lb-05070e:#eff5fe;--lb-05141897:#edf4fd;--lb-06140c:#edf4fe;--lb-061518:#edf3fd;--lb-070708:#f0f5fc;--lb-070a11:#eff5fe;--lb-070a1190:#eff5fe;--lb-070b12:#eef5fe;--lb-071a1e82:rgba(235,243,253,0.97);--lb-08181870:rgba(236,243,253,0.85);--lb-08202595:#eaf2fd;--lb-08222a:#e9f1fd;--lb-09111a:#edf4fd;--lb-0a080688:#f0f5fd;--lb-0a090994:#f0f5fc;--lb-0a0a0c:#f0f5fc;--lb-0a0a0c82:rgba(240,245,252,0.97);--lb-0a0c1472:rgba(238,244,253,0.87);--lb-0a0e13:#eef4fc;--lb-0a0e1470:rgba(238,244,253,0.85);--lb-0a0f16:#eef4fd;--lb-0a140e70:rgba(237,244,253,0.85);--lb-0b1018:#edf4fd;--lb-0b1118:#edf4fd;--lb-0c0c10:#eff4fc;--lb-0c1520:#ecf3fd;--lb-0e0d0d:#eff4fb;--lb-0e0e1493:#eef4fc;--lb-0e101650:rgba(238,244,252,0.65);--lb-0e111855:rgba(237,244,252,0.7);--lb-0e121a55:rgba(237,243,252,0.7);--lb-0e141e:#ecf3fd;--lb-0e1520:#ecf3fd;--lb-0f1320:#ecf3fe;--lb-100a1a75:rgba(236,244,255,0.9);--lb-111111:#eff3fa;--lb-111114:#eef3fb;--lb-120c2642:rgba(40,80,140,0.092);--lb-120e16:#edf4fd;--lb-12101260:rgba(238,243,251,0.75);--lb-12161e62:rgba(236,243,252,0.77);--lb-121926:#ebf2fd;--lb-130a0e:#eef4fd;--lb-13242f:#e9f1fc;--lb-140a0c50:rgba(238,244,253,0.65);--lb-140a0c55:rgba(238,244,253,0.7);--lb-141313:#eef3fa;--lb-14141428:rgba(40,80,140,0.062);--lb-141417:#eef3fa;--lb-14141882:rgba(237,243,250,0.97);--lb-14161b:#edf3fb;--lb-151e2c:#eaf1fc;--lb-161a22:#ecf2fb;--lb-17191f:#ecf2fa;--lb-18161a50:rgba(237,242,250,0.65);--lb-18181e45:rgba(40,80,140,0.099);--lb-1a0e14:#ecf3fd;--lb-1a1319:#edf3fc;--lb-1a1524:#ebf2fd;--lb-1a1a1a:#edf2f8;--lb-1b1a19:#edf2f9;--lb-1b1b1f:#ecf2f9;--lb-1b1b20:#ecf2f9;--lb-1b2433:#e9f0fb;--lb-1c100a70:rgba(236,243,253,0.85);--lb-1c120018:rgba(40,80,140,0.04);--lb-1c120030:rgba(40,80,140,0.066);--lb-1c1c22:#ecf1fa;--lb-1c1c2242:rgba(40,80,140,0.092);--lb-1c1c2285:#ecf1fa;--lb-1c2532:#e9f0fb;--lb-1e243070:rgba(233,240,250,0.85);--lb-1e2939:#e8f0fb;--lb-24130e:#ebf2fd;--lb-26262b:#eaf0f8;--lb-27272a:#eaf0f7;--lb-2a2d36:#e8eff8;--lb-2a3646:#e6eef9;--lb-3a2622:#e7effa;--lb-3a2e3e:#e6eef9;--lb-3a3d42:#e7ecf4;--lb-3a3d4220:rgba(40,80,140,0.044);--lb-3b2a2430:rgba(40,80,140,0.066);--lb-6d1a2a18:rgba(40,80,140,0.04);--lb-78350f35:rgba(40,80,140,0.077);--lb-c9ced6:#364963;--lb-c9d6e2:#364963;--lb-cccccc:#364963;--lb-e2e6ff:#364963;--lb-e6edf3:#364963;--lb-f4f6f8:#364963;--lb-f5f6f8:#364963;--lb-fdf3f0:#364963;--lb-ffffff:#364963;--lb-ffffff0:rgba(44,72,112,0);--lb-ffffff001:rgba(44,72,112,0.009);--lb-ffffff0015:rgba(44,72,112,0.013);--lb-ffffff002:rgba(44,72,112,0.017);--lb-ffffff0025:rgba(44,72,112,0.021);--lb-ffffff0028:rgba(44,72,112,0.024);--lb-ffffff003:rgba(44,72,112,0.025);--lb-ffffff0035:rgba(44,72,112,0.03);--lb-ffffff004:rgba(44,72,112,0.034);--lb-ffffff0045:rgba(44,72,112,0.038);--lb-ffffff005:rgba(44,72,112,0.043);--lb-ffffff006:rgba(44,72,112,0.051);--lb-ffffff007:rgba(44,72,112,0.06);--lb-ffffff0075:rgba(44,72,112,0.064);--lb-ffffff008:rgba(44,72,112,0.068);--lb-ffffff009:rgba(44,72,112,0.076);--lb-ffffff10:rgba(44,72,112,0.085);--lb-ffffff11:rgba(44,72,112,0.093);--lb-ffffff12:rgba(44,72,112,0.103);--lb-ffffff13:rgba(44,72,112,0.107);--lb-ffffff14:rgba(44,72,112,0.12);--lb-ffffff15:rgba(44,72,112,0.128);--lb-ffffff16:rgba(44,72,112,0.136);--lb-ffffff17:rgba(44,72,112,0.145);--lb-ffffff18:rgba(44,72,112,0.153);--lb-ffffff20:rgba(44,72,112,0.17);--lb-ffffff22:rgba(44,72,112,0.187);--lb-ffffff24:rgba(44,72,112,0.204);--lb-ffffff25:rgba(44,72,112,0.212);--lb-ffffff26:rgba(44,72,112,0.221);--lb-ffffff30:rgba(44,72,112,0.255);--lb-ffffff35:rgba(44,72,112,0.297);--lb-ffffff55:rgba(44,72,112,0.468);--lb-ffffff60:rgba(54,73,99,0.6);--ls-000000:rgba(24,44,84,0.26);--ls-00000025:rgba(24,44,84,0.065);--ls-00000035:rgba(24,44,84,0.091);--ls-00000040:rgba(24,44,84,0.104);--ls-00000045:rgba(24,44,84,0.117);--ls-00000050:rgba(24,44,84,0.13);--ls-00000053:rgba(24,44,84,0.139);--ls-00000055:rgba(24,44,84,0.143);--ls-00000060:rgba(24,44,84,0.156);--ls-00000070:rgba(24,44,84,0.182);--ls-00000080:rgba(24,44,84,0.208);--ls-00000085:rgba(24,44,84,0.221);--ls-00000090:rgba(24,44,84,0.234);--ls-00081840:rgba(24,44,84,0.104);--ls-04121655:rgba(24,44,84,0.143);--ls-0a041e65:rgba(24,44,84,0.169);--ls-0a0a0c:rgba(24,44,84,0.26);--ls-161a22:rgba(24,44,84,0.26);--ls-1e0a2860:rgba(24,44,84,0.156);--ls-806e6e40:rgba(24,44,84,0.104);--ls-9e2b3e70:rgba(24,44,84,0.182);--lt-00000022:rgba(245,251,255,0.22);--lt-00000032:rgba(245,251,255,0.32);--lt-04182b:#f5fbff;--lt-05140a:#f5fbff;--lt-070a11:#f5fbff;--lt-0a0614:#f5fbff;--lt-0a0a0c:#f5fbff;--lt-0a2227:#f5fbff;--lt-0b0a0a:#f5fbff;--lt-0b0b0d:#f5fbff;--lt-0b0d12:#f5fbff;--lt-0b1220:#f5fbff;--lt-0b1513:#f5fbff;--lt-0c090b:#f5fbff;--lt-0f2e2b:#f5fbff;--lt-111111:#f5fbff;--lt-132a38:#f5fbff;--lt-140a08:#f5fbff;--lt-141414:#f5fbff;--lt-141417:#f5fbff;--lt-141c26:#f5fbff;--lt-17130c:#f5fbff;--lt-17160a:#f5fbff;--lt-172d24:#f5fbff;--lt-1a0a03:#f5fbff;--lt-1a0a0e:#f5fbff;--lt-1a0c0f:#f5fbff;--lt-1a1319:#f5fbff;--lt-1a1612:#f5fbff;--lt-1a1f3a:#f5fbff;--lt-1b1206:#f5fbff;--lt-1c0d02:#f5fbff;--lt-1c1418:#f5fbff;--lt-1f2434:#f5fbff;--lt-1f2c29:#f5fbff;--lt-1f2c34:#f5fbff;--lt-1f3557:#f5fbff;--lt-222936:#f5fbff;--lt-223027:#f5fbff;--lt-252136:#f5fbff;--lt-262b36:#f5fbff;--lt-28312a:#f5fbff;--lt-292536:#f5fbff;--lt-2a1205:#f5fbff;--lt-2a1700:#f5fbff;--lt-2a2c32:#f5fbff;--lt-2a2e21:#f5fbff;--lt-2b2e30:#f5fbff;--lt-2d2e30:#f5fbff;--lt-30301e:#f5fbff;--lt-312733:#f5fbff;--lt-312b24:#f5fbff;--lt-32222f:#f5fbff;--lt-331400:#f5fbff;--lt-332a1f:#f5fbff;--lt-332e27:#f5fbff;--lt-333333:#f5fbff;--lt-342d1b:#f5fbff;--lt-352427:#f5fbff;--lt-352832:#f5fbff;--lt-353229:#f5fbff;--lt-35322b:#f5fbff;--lt-371e1b:#f5fbff;--lt-382e1e:#f5fbff;--lt-39311e:#f5fbff;--lt-3a1810:#f5fbff;--lt-3a2420:#f5fbff;--lt-3b2a24:#f5fbff;--lt-3f3f46:#f5fbff;--lt-4a2a30:#f5fbff;--lt-71717a:#788598;--lt-7c8592:#6c798b;--lt-857a74:#717e90;--lt-8c99a9:#5f6b7d;--lt-8fa6a3:#596677;--lt-9aa4b2:#586476;--lt-a1a1aa:#586576;--lt-a4abb4:#535f71;--lt-aab5c8:#4d596a;--lt-afc6d0:#455162;--lt-afc6d028:rgba(69,81,98,0.35);--lt-b9aea6:#4f5c6d;--lt-b9c2cf:#455162;--lt-b9c2cf28:rgba(69,81,98,0.35);--lt-b9ccc8:#424e5f;--lt-c6d1e6:#3c4859;--lt-c9b5c2:#495566;--lt-cbd8ec:#394555;--lt-cbdae0:#394455;--lt-cccccc:#3f4b5b;--lt-cde7d9:#344050;--lt-d2d7e0:#394555;--lt-d3ecf8:#303b4b;--lt-d4d4d8:#3a4656;--lt-d8ccc0:#3e4a5a;--lt-d9cbc4:#3e4a5a;--lt-dccbd4:#3c4859;--lt-dfe5ef:#313d4d;--lt-e2e6ff:#303b4b;--lt-e4e4e7:#313d4d;--lt-e6edf3:#2d3949;--lt-eadfd6:#333f4f;--lt-ebf0fa62:rgba(43,55,70,0.775);--lt-ebf0fa78:rgba(43,55,70,0.975);--lt-ede3d0:#323d4d;--lt-eef2fa:#2a3645;--lt-f1e6ce:#303b4c;--lt-f2eee8:#2c3747;--lt-f2eee842:rgba(44,55,71,0.525);--lt-f2eee866:rgba(44,55,71,0.825);--lt-f2f5fa:#293444;--lt-f2f7ff:#283343;--lt-f4f4f5:#293444;--lt-f4f6f8:#283343;--lt-f9dde2:#313c4d;--lt-fafafa:#263141;--lt-fdf3e1:#293444;--lt-fdf3f0:#283443;--lt-fff4e8:#283343;--lt-fff6ea:#273342;--lt-ffffff:#242e3e;--lt-ffffff005:rgba(36,46,62,0.062);--lt-ffffff0055:rgba(36,46,62,0.069);--lt-ffffff006:rgba(36,46,62,0.075);--lt-ffffff007:rgba(36,46,62,0.088);--lt-ffffff008:rgba(36,46,62,0.1);--lt-ffffff10:rgba(36,46,62,0.125);--lt-ffffff12:rgba(36,46,62,0.15);--lt-ffffff28:rgba(36,46,62,0.35);--lt-ffffff35:rgba(36,46,62,0.438);--lt-ffffff40:rgba(36,46,62,0.5);--lt-ffffff78:rgba(36,46,62,0.975);--lt-ffffff92:#242e3e}
-html[data-stil="stube"] :is(.b3-heim:has(> .b3-da),.b3-da,.wf3,.c3,.gw3,.l3d,:is(html[data-welt="it"],html[data-hd="dunkel"],html[data-tz="abend"],html[data-tz="nacht"]) .zs-sheet > .uek,:is(html[data-hd="dunkel"],html[data-tz="abend"],html[data-tz="nacht"]) .stu-h3,.stu-tag,.stu-hz-h,#home-b .uz-nacht,#wi-karte){--lb-000000:initial;--lb-000000008:initial;--lb-00000010:initial;--lb-00000018:initial;--lb-00000020:initial;--lb-00000025:initial;--lb-00000028:initial;--lb-00000032:initial;--lb-00000035:initial;--lb-00000040:initial;--lb-00000042:initial;--lb-00000045:initial;--lb-00000050:initial;--lb-00000055:initial;--lb-00000060:initial;--lb-00000092:initial;--lb-0093e7:initial;--lb-0093e716:initial;--lb-0093e720:initial;--lb-00a888:initial;--lb-04101388:initial;--lb-05060855:initial;--lb-05070e:initial;--lb-05141897:initial;--lb-06140c:initial;--lb-061518:initial;--lb-070708:initial;--lb-070a11:initial;--lb-070a1190:initial;--lb-070b12:initial;--lb-071a1e82:initial;--lb-080e1e50:initial;--lb-08181870:initial;--lb-08202595:initial;--lb-08222a:initial;--lb-09111a:initial;--lb-0a080688:initial;--lb-0a090994:initial;--lb-0a0a0c:initial;--lb-0a0a0c82:initial;--lb-0a0c1472:initial;--lb-0a0e13:initial;--lb-0a0e1470:initial;--lb-0a0f16:initial;--lb-0a140e70:initial;--lb-0a142860:initial;--lb-0a142862:initial;--lb-0a142888:initial;--lb-0a84ff:initial;--lb-0b1018:initial;--lb-0b1118:initial;--lb-0c0c10:initial;--lb-0c1520:initial;--lb-0e0d0d:initial;--lb-0e0e1493:initial;--lb-0e101650:initial;--lb-0e111855:initial;--lb-0e121a55:initial;--lb-0e141e:initial;--lb-0e1520:initial;--lb-0f1320:initial;--lb-0f766e45:initial;--lb-100a1a75:initial;--lb-110c2075:initial;--lb-111111:initial;--lb-111114:initial;--lb-120c2642:initial;--lb-120c2672:initial;--lb-120e16:initial;--lb-12101260:initial;--lb-12161e62:initial;--lb-121926:initial;--lb-121a30:initial;--lb-12414a:initial;--lb-130a0e:initial;--lb-13242f:initial;--lb-140a0c50:initial;--lb-140a0c55:initial;--lb-141313:initial;--lb-14141428:initial;--lb-141417:initial;--lb-14141882:initial;--lb-14161b:initial;--lb-14244280:initial;--lb-14532d50:initial;--lb-151e2c:initial;--lb-161a22:initial;--lb-16224a:initial;--lb-16ec06:initial;--lb-17191f:initial;--lb-18081a60:initial;--lb-18081a62:initial;--lb-18161a50:initial;--lb-18181e45:initial;--lb-18263f:initial;--lb-1a0e14:initial;--lb-1a1319:initial;--lb-1a1524:initial;--lb-1a1a1a:initial;--lb-1b1a19:initial;--lb-1b1b1f:initial;--lb-1b1b20:initial;--lb-1b2433:initial;--lb-1b2a3a:initial;--lb-1baf7a:initial;--lb-1c100a70:initial;--lb-1c1200:initial;--lb-1c120018:initial;--lb-1c120030:initial;--lb-1c1c22:initial;--lb-1c1c2242:initial;--lb-1c1c2285:initial;--lb-1c2532:initial;--lb-1d3f73:initial;--lb-1e243070:initial;--lb-1e2939:initial;--lb-1f1600:initial;--lb-1f9f86:initial;--lb-22c55e:initial;--lb-24123450:initial;--lb-24123462:initial;--lb-24123482:initial;--lb-24130e:initial;--lb-241a3b:initial;--lb-26262b:initial;--lb-27272a:initial;--lb-27466f:initial;--lb-28142c70:initial;--lb-2a0d10:initial;--lb-2a1030:initial;--lb-2a2d36:initial;--lb-2a3646:initial;--lb-2a3750:initial;--lb-2a3954:initial;--lb-2b3a55:initial;--lb-2d5677:initial;--lb-2e2350:initial;--lb-2f4766:initial;--lb-2fa9dc:initial;--lb-31154a60:initial;--lb-331400:initial;--lb-33160f:initial;--lb-33182a:initial;--lb-33264f:initial;--lb-33475c:initial;--lb-338ced:initial;--lb-369a47:initial;--lb-3a1a30:initial;--lb-3a2119:initial;--lb-3a2622:initial;--lb-3a2e3e:initial;--lb-3a3d42:initial;--lb-3a3d4220:initial;--lb-3a9d6a:initial;--lb-3b1440:initial;--lb-3b2a2430:initial;--lb-3b7bd4:initial;--lb-3f6f63:initial;--lb-3f7f7a:initial;--lb-3fc1b0:initial;--lb-3fc1b035:initial;--lb-3fcf97:initial;--lb-42567c:initial;--lb-48b0f5:initial;--lb-4a2430:initial;--lb-4a5c72:initial;--lb-4ade4a:initial;--lb-4b8fe8:initial;--lb-4c1d9555:initial;--lb-4c6888:initial;--lb-4cc38a:initial;--lb-4d739c:initial;--lb-4da3ff:initial;--lb-4f6d8f:initial;--lb-4f7bf0:initial;--lb-542a3a:initial;--lb-5a5550:initial;--lb-5aa9ff:initial;--lb-5b8def:initial;--lb-5d1f3c:initial;--lb-5dd16b:initial;--lb-5e7f4e:initial;--lb-5e9e78:initial;--lb-5e9e7860:initial;--lb-5eead4:initial;--lb-5eead413:initial;--lb-5fc4ff:initial;--lb-63c48c:initial;--lb-64d2ff:initial;--lb-65a30d:initial;--lb-69727e:initial;--lb-6b4a63:initial;--lb-6c5a92:initial;--lb-6c5ce7:initial;--lb-6c5ce730:initial;--lb-6c9bd2:initial;--lb-6d1a2a:initial;--lb-6d1a2a18:initial;--lb-6d1a2a50:initial;--lb-6d1a2a55:initial;--lb-6d8a88:initial;--lb-6db3f5:initial;--lb-6fa8ff:initial;--lb-6fd3f5:initial;--lb-6fd3f540:initial;--lb-6fd8a0:initial;--lb-71717a:initial;--lb-7487a6:initial;--lb-78350f35:initial;--lb-7a2e3b:initial;--lb-7a2e3b50:initial;--lb-7a3550:initial;--lb-7a5c2a:initial;--lb-7a6a3a:initial;--lb-7aa5ff:initial;--lb-7b61ff14:initial;--lb-7b61ff18:initial;--lb-7ba1bb:initial;--lb-7c5cf0:initial;--lb-7c8592:initial;--lb-7dd3fc:initial;--lb-7dd3fc008:initial;--lb-7f8fd6:initial;--lb-7fb59a:initial;--lb-7fb59a50:initial;--lb-7fd0a0:initial;--lb-7fd9a4:initial;--lb-7fe0b4:initial;--lb-836ac5:initial;--lb-86a0bd:initial;--lb-86e3b0:initial;--lb-86e3b012:initial;--lb-86e3b020:initial;--lb-86e3b050:initial;--lb-86efac:initial;--lb-8a4b4b:initial;--lb-8a5a3c:initial;--lb-8bcb6a:initial;--lb-8cc4ff:initial;--lb-8e223670:initial;--lb-8e7cf0:initial;--lb-8f7ccf:initial;--lb-8fd3f5:initial;--lb-8fd968:initial;--lb-93c9a8:initial;--lb-9cc3ea:initial;--lb-9d82e8:initial;--lb-9e2b3e:initial;--lb-9e2b3e35:initial;--lb-9ec5f4:initial;--lb-a0cdff50:initial;--lb-a1a1aa:initial;--lb-a3182a:initial;--lb-a3e63570:initial;--lb-a78bfa:initial;--lb-a8874f:initial;--lb-a8c0d4:initial;--lb-a9a9b4:initial;--lb-a9adb6:initial;--lb-a9b8cf:initial;--lb-a9c8ff:initial;--lb-a9dcff:initial;--lb-b18cff:initial;--lb-b4f25c16:initial;--lb-b7793a:initial;--lb-b98f5a:initial;--lb-b9a8e6:initial;--lb-bca9ee:initial;--lb-c4475c:initial;--lb-c58bff:initial;--lb-c83126:initial;--lb-c8901e:initial;--lb-c8ffe655:initial;--lb-c9a227:initial;--lb-c9a96e:initial;--lb-c9a96e008:initial;--lb-c9a96e12:initial;--lb-c9a96e15:initial;--lb-c9a96e16:initial;--lb-c9a96e22:initial;--lb-c9a96e28:initial;--lb-c9a96e30:initial;--lb-c9a96e35:initial;--lb-c9a96e40:initial;--lb-c9a96e45:initial;--lb-c9a96e50:initial;--lb-c9a96e55:initial;--lb-c9a96e60:initial;--lb-c9ced6:initial;--lb-c9d6e2:initial;--lb-cccccc:initial;--lb-d28e05:initial;--lb-d8a0f0:initial;--lb-d9586c:initial;--lb-d9586c14:initial;--lb-d9586c40:initial;--lb-d9586c45:initial;--lb-d9586c55:initial;--lb-d99a86:initial;--lb-d9b45a:initial;--lb-dcb9b4:initial;--lb-e0609e:initial;--lb-e06f42:initial;--lb-e27a66:initial;--lb-e27a6655:initial;--lb-e2c48a:initial;--lb-e2e6ff:initial;--lb-e5484d:initial;--lb-e6edf3:initial;--lb-e76624:initial;--lb-e87a3c:initial;--lb-e9b93a:initial;--lb-e9c46a:initial;--lb-e9ff70:initial;--lb-eba155:initial;--lb-ebc94a:initial;--lb-ef4444:initial;--lb-f0564b:initial;--lb-f08a3c:initial;--lb-f0954d:initial;--lb-f15a0c28:initial;--lb-f2b230:initial;--lb-f2c14e:initial;--lb-f3e0b0:initial;--lb-f4551e:initial;--lb-f4f6f8:initial;--lb-f59ac6:initial;--lb-f59e0b:initial;--lb-f5b83d:initial;--lb-f5c842:initial;--lb-f5e6c8:initial;--lb-f5f6f8:initial;--lb-f6a592:initial;--lb-f6b26b:initial;--lb-f6b26b18:initial;--lb-f7e8b5:initial;--lb-f7ebd2:initial;--lb-f87171006:initial;--lb-f8cb8a:initial;--lb-f8d774:initial;--lb-facc15:initial;--lb-fbbf2412:initial;--lb-fbbf2435:initial;--lb-fca5a5:initial;--lb-fdba74:initial;--lb-fde68a:initial;--lb-fdf3f0:initial;--lb-ff0026:initial;--lb-ff4b3e:initial;--lb-ff6a55:initial;--lb-ff6b5e:initial;--lb-ff6f91:initial;--lb-ff6f9116:initial;--lb-ff7a59:initial;--lb-ff7f5c:initial;--lb-ff8a66:initial;--lb-ff8a68:initial;--lb-ff8d7d:initial;--lb-ff8f86:initial;--lb-ff8f8a:initial;--lb-ff8fa8:initial;--lb-ff9d4d:initial;--lb-ff9ec4:initial;--lb-ffa97e:initial;--lb-ffa97e32:initial;--lb-ffb08a:initial;--lb-ffb35c:initial;--lb-ffb547:initial;--lb-ffc09a:initial;--lb-ffc27a:initial;--lb-ffc94d:initial;--lb-ffc977:initial;--lb-ffd23f:initial;--lb-ffd34d:initial;--lb-ffd36e:initial;--lb-ffd36e20:initial;--lb-ffd9a8:initial;--lb-ffde00:initial;--lb-ffe08a:initial;--lb-ffe2a6:initial;--lb-ffe7a8:initial;--lb-fff0cd60:initial;--lb-fff6c9:initial;--lb-ffffff:initial;--lb-ffffff0:initial;--lb-ffffff001:initial;--lb-ffffff0015:initial;--lb-ffffff002:initial;--lb-ffffff0025:initial;--lb-ffffff0028:initial;--lb-ffffff003:initial;--lb-ffffff0035:initial;--lb-ffffff004:initial;--lb-ffffff0045:initial;--lb-ffffff005:initial;--lb-ffffff006:initial;--lb-ffffff007:initial;--lb-ffffff0075:initial;--lb-ffffff008:initial;--lb-ffffff009:initial;--lb-ffffff10:initial;--lb-ffffff11:initial;--lb-ffffff12:initial;--lb-ffffff13:initial;--lb-ffffff14:initial;--lb-ffffff15:initial;--lb-ffffff16:initial;--lb-ffffff17:initial;--lb-ffffff18:initial;--lb-ffffff20:initial;--lb-ffffff22:initial;--lb-ffffff24:initial;--lb-ffffff25:initial;--lb-ffffff26:initial;--lb-ffffff30:initial;--lb-ffffff35:initial;--lb-ffffff55:initial;--lb-ffffff60:initial;--ls-000000:initial;--ls-00000025:initial;--ls-00000035:initial;--ls-00000040:initial;--ls-00000045:initial;--ls-00000050:initial;--ls-00000053:initial;--ls-00000055:initial;--ls-00000060:initial;--ls-00000070:initial;--ls-00000080:initial;--ls-00000085:initial;--ls-00000090:initial;--ls-00081840:initial;--ls-04121655:initial;--ls-0a041e65:initial;--ls-0a0a0c:initial;--ls-161a22:initial;--ls-1e0a2860:initial;--ls-22c55e15:initial;--ls-22c55e55:initial;--ls-3fc1b0:initial;--ls-5dd16b:initial;--ls-806e6e40:initial;--ls-86e3b045:initial;--ls-9e2b3e70:initial;--ls-a78bfa:initial;--ls-a78bfa25:initial;--ls-b18cff:initial;--ls-b3beff35:initial;--ls-b4f25c55:initial;--ls-bef26460:initial;--ls-e27a66:initial;--ls-ef444415:initial;--ls-ef444450:initial;--ls-f15a0c28:initial;--ls-f15a0c30:initial;--ls-f15a0c40:initial;--ls-f59e0b15:initial;--ls-f59e0b50:initial;--ls-f6a57f50:initial;--ls-facc15:initial;--ls-facc1545:initial;--ls-ff4b3e:initial;--ls-ff7a59:initial;--ls-ffb547:initial;--ls-ffc94d:initial;--ls-ffd23f50:initial;--ls-ffffff:initial;--ls-ffffff004:initial;--ls-ffffff005:initial;--ls-ffffff006:initial;--ls-ffffff008:initial;--ls-ffffff10:initial;--ls-ffffff12:initial;--ls-ffffff14:initial;--ls-ffffff18:initial;--ls-ffffff20:initial;--ls-ffffff25:initial;--ls-ffffff26:initial;--ls-ffffff35:initial;--ls-ffffff40:initial;--ls-ffffff50:initial;--ls-ffffff55:initial;--ls-ffffff70:initial;--lt-00000022:initial;--lt-00000032:initial;--lt-006622:initial;--lt-04182b:initial;--lt-05140a:initial;--lt-070a11:initial;--lt-0a0614:initial;--lt-0a0a0c:initial;--lt-0a2227:initial;--lt-0b0a0a:initial;--lt-0b0b0d:initial;--lt-0b0d12:initial;--lt-0b1220:initial;--lt-0b1513:initial;--lt-0c090b:initial;--lt-0f2e2b:initial;--lt-111111:initial;--lt-132a38:initial;--lt-140a08:initial;--lt-141414:initial;--lt-141417:initial;--lt-141c26:initial;--lt-17130c:initial;--lt-17160a:initial;--lt-172d24:initial;--lt-1a0a03:initial;--lt-1a0a0e:initial;--lt-1a0c0f:initial;--lt-1a1319:initial;--lt-1a1612:initial;--lt-1a1f3a:initial;--lt-1b1206:initial;--lt-1baf7a:initial;--lt-1c0d02:initial;--lt-1c1418:initial;--lt-1f2434:initial;--lt-1f2c29:initial;--lt-1f2c34:initial;--lt-1f3557:initial;--lt-1f6b2a:initial;--lt-222936:initial;--lt-223027:initial;--lt-252136:initial;--lt-262b36:initial;--lt-28312a:initial;--lt-292536:initial;--lt-2a1205:initial;--lt-2a1700:initial;--lt-2a2c32:initial;--lt-2a2e21:initial;--lt-2b2e30:initial;--lt-2d2e30:initial;--lt-30301e:initial;--lt-312733:initial;--lt-312b24:initial;--lt-32222f:initial;--lt-331400:initial;--lt-332a1f:initial;--lt-332e27:initial;--lt-333333:initial;--lt-342d1b:initial;--lt-352427:initial;--lt-352832:initial;--lt-353229:initial;--lt-35322b:initial;--lt-369a47:initial;--lt-371e1b:initial;--lt-382e1e:initial;--lt-39311e:initial;--lt-3a1810:initial;--lt-3a2420:initial;--lt-3b2a24:initial;--lt-3f3f46:initial;--lt-3fbf8f:initial;--lt-3fbf8f28:initial;--lt-454c55:initial;--lt-4a2a30:initial;--lt-4ade80:initial;--lt-4cc36a:initial;--lt-4cc3ff:initial;--lt-52525b:initial;--lt-5b6878:initial;--lt-5dd16b:initial;--lt-5e9e78:initial;--lt-5eead4:initial;--lt-674438:initial;--lt-6b625c:initial;--lt-6c8ae8:initial;--lt-6c8ae828:initial;--lt-6fb8a8:initial;--lt-6fb8a828:initial;--lt-71717a:initial;--lt-7a5c2a:initial;--lt-7c8592:initial;--lt-7cc8ee:initial;--lt-7dd3fc:initial;--lt-7fa6f0:initial;--lt-7fa6f028:initial;--lt-7fbf7f:initial;--lt-7fc8f0:initial;--lt-7fc8f028:initial;--lt-7fd0a0:initial;--lt-7fd0a028:initial;--lt-82d5b6:initial;--lt-857a74:initial;--lt-86d0f2:initial;--lt-86d0f228:initial;--lt-86e3b0:initial;--lt-8a3b00:initial;--lt-8a4a22:initial;--lt-8b7fe8:initial;--lt-8c99a9:initial;--lt-8cc4ff:initial;--lt-8e7cf0:initial;--lt-8e7cf028:initial;--lt-8fa6a3:initial;--lt-93b3f2:initial;--lt-93b3f228:initial;--lt-9aa4b2:initial;--lt-9fb3f0:initial;--lt-9fd3b0:initial;--lt-9fd3b028:initial;--lt-a1a1aa:initial;--lt-a1d1c6:initial;--lt-a3182a:initial;--lt-a3e635:initial;--lt-a3e63555:initial;--lt-a493f2:initial;--lt-a493f228:initial;--lt-a4abb4:initial;--lt-a78bfa:initial;--lt-a7c77e:initial;--lt-a7c77e28:initial;--lt-a8b8d8:initial;--lt-a8b8d828:initial;--lt-a9b6ff:initial;--lt-aab5c8:initial;--lt-acc5f5:initial;--lt-acdcf5:initial;--lt-ace0c1:initial;--lt-afc6d0:initial;--lt-afc6d028:initial;--lt-b08d4f:initial;--lt-b3beff:initial;--lt-b3beff26:initial;--lt-b3c4de:initial;--lt-b6aaf5:initial;--lt-b9aea6:initial;--lt-b9c2cf:initial;--lt-b9c2cf28:initial;--lt-b9ccc8:initial;--lt-b9cef7:initial;--lt-c1e2cc:initial;--lt-c4b9f7:initial;--lt-c6d1e6:initial;--lt-c6dbab:initial;--lt-c9a96e:initial;--lt-c9a96e55:initial;--lt-c9b5c2:initial;--lt-c9cf6a:initial;--lt-c9cf6a28:initial;--lt-cbd8ec:initial;--lt-cbdae0:initial;--lt-cccccc:initial;--lt-cde7d9:initial;--lt-cfa0e0:initial;--lt-cfa0e028:initial;--lt-cfe5ff:initial;--lt-d2b48c:initial;--lt-d2b48c28:initial;--lt-d2d7e0:initial;--lt-d3ecf8:initial;--lt-d46a7e:initial;--lt-d4d4d8:initial;--lt-d67fc9:initial;--lt-d67fc928:initial;--lt-d8c7a6:initial;--lt-d8ccc0:initial;--lt-d9b070:initial;--lt-d9b07028:initial;--lt-d9c4a0:initial;--lt-d9c4a028:initial;--lt-d9cbc4:initial;--lt-dc5711:initial;--lt-dccbd4:initial;--lt-dce09e:initial;--lt-dfe5ef:initial;--lt-e0c1eb:initial;--lt-e27a66:initial;--lt-e2ceb4:initial;--lt-e2e6ff:initial;--lt-e3b341:initial;--lt-e3c15a:initial;--lt-e3c15a28:initial;--lt-e4acdc:initial;--lt-e4e4e7:initial;--lt-e5484d:initial;--lt-e5a3da:initial;--lt-e5a3da28:initial;--lt-e5c88e:initial;--lt-e6cca2:initial;--lt-e6d9c1:initial;--lt-e6edf3:initial;--lt-e88aa0:initial;--lt-e88aa028:initial;--lt-e8d5ae:initial;--lt-e8d9a8:initial;--lt-e8d9a828:initial;--lt-e8ffe5:initial;--lt-e9d8b4:initial;--lt-e9d8b428:initial;--lt-eadfd6:initial;--lt-eba155:initial;--lt-ebddc2:initial;--lt-ebf0fa62:initial;--lt-ebf0fa78:initial;--lt-edd794:initial;--lt-ede3d0:initial;--lt-eec3e7:initial;--lt-eef2fa:initial;--lt-ef9e23:initial;--lt-f06a5a:initial;--lt-f06a5a28:initial;--lt-f0b3c1:initial;--lt-f0e6c6:initial;--lt-f15a0c:initial;--lt-f15a0c28:initial;--lt-f1707a:initial;--lt-f1e6ce:initial;--lt-f2a07b:initial;--lt-f2b230:initial;--lt-f2eee8:initial;--lt-f2eee842:initial;--lt-f2eee866:initial;--lt-f2f5fa:initial;--lt-f2f7ff:initial;--lt-f3e0b0:initial;--lt-f3e6cc:initial;--lt-f4f4f5:initial;--lt-f4f6f8:initial;--lt-f59e94:initial;--lt-f5b83d:initial;--lt-f5c46a:initial;--lt-f5c46a28:initial;--lt-f5c542:initial;--lt-f6a57f:initial;--lt-f6a57f10:initial;--lt-f6a57f30:initial;--lt-f6c9d0:initial;--lt-f7b48e:initial;--lt-f87171:initial;--lt-f8d3b0:initial;--lt-f8d99e:initial;--lt-f9dde2:initial;--lt-facc15:initial;--lt-fafafa:initial;--lt-fb7185:initial;--lt-fbbf24:initial;--lt-fdf3e1:initial;--lt-fdf3f0:initial;--lt-ff4b3e:initial;--lt-ff4d6a:initial;--lt-ff6b6b:initial;--lt-ff7a59:initial;--lt-ff8160:initial;--lt-ff816032:initial;--lt-ff8a66:initial;--lt-ff9d4d:initial;--lt-ff9d8a:initial;--lt-ffb45e:initial;--lt-ffb547:initial;--lt-ffb896:initial;--lt-ffc27a:initial;--lt-ffc94d:initial;--lt-ffd36e:initial;--lt-ffd36e28:initial;--lt-ffd77a:initial;--lt-ffd9a8:initial;--lt-ffe2a1:initial;--lt-ffe2c0:initial;--lt-fff4e8:initial;--lt-fff6ea:initial;--lt-ffffff:initial;--lt-ffffff005:initial;--lt-ffffff0055:initial;--lt-ffffff006:initial;--lt-ffffff007:initial;--lt-ffffff008:initial;--lt-ffffff10:initial;--lt-ffffff12:initial;--lt-ffffff28:initial;--lt-ffffff35:initial;--lt-ffffff40:initial;--lt-ffffff78:initial;--lt-ffffff92:initial}</style>
+html[data-stil="stube"]:not([data-hd="dunkel"]){--lb-000000:#fff9f4;--lb-000000008:rgba(122,84,50,0.018);--lb-00000010:rgba(122,84,50,0.022);--lb-00000018:rgba(122,84,50,0.04);--lb-00000020:rgba(122,84,50,0.044);--lb-00000025:rgba(122,84,50,0.055);--lb-00000028:rgba(122,84,50,0.062);--lb-00000032:rgba(122,84,50,0.07);--lb-00000035:rgba(122,84,50,0.077);--lb-00000040:rgba(122,84,50,0.088);--lb-00000042:rgba(122,84,50,0.092);--lb-00000045:rgba(122,84,50,0.099);--lb-00000050:rgba(255,249,244,0.65);--lb-00000055:rgba(255,249,244,0.7);--lb-00000060:rgba(255,249,244,0.75);--lb-00000092:#fff9f4;--lb-0093e7:#2d7db9;--lb-0093e716:rgba(45,125,185,0.16);--lb-0093e720:rgba(45,125,185,0.2);--lb-00a888:#008e70;--lb-04101388:#fcf1eb;--lb-05060855:rgba(252,243,238,0.7);--lb-05070e:#fdf3ec;--lb-050c1445:rgba(122,84,50,0.099);--lb-050c1450:rgba(252,242,235,0.65);--lb-050c1462:rgba(252,242,235,0.77);--lb-050c1472:rgba(252,242,235,0.87);--lb-050c1478:rgba(252,242,235,0.93);--lb-050c1480:rgba(252,242,235,0.95);--lb-050c1482:rgba(252,242,235,0.97);--lb-05141897:#fbf1ea;--lb-06140c:#fcf1e9;--lb-061518:#fbf0ea;--lb-070708:#fbf3ee;--lb-070a11:#fcf2ec;--lb-070a1190:#fcf2ec;--lb-070b12:#fcf2ec;--lb-071a1e82:rgba(251,239,232,0.97);--lb-080e1e50:rgba(238,243,255,0.65);--lb-08181870:rgba(251,240,233,0.85);--lb-08202595:#fbeee7;--lb-08222a:#fbeee6;--lb-09111a:#fcf1ea;--lb-0a080688:#fbf3ee;--lb-0a090994:#faf3ee;--lb-0a0a0c:#faf3ed;--lb-0a0a0c82:rgba(250,243,237,0.97);--lb-0a0c1472:rgba(252,242,235,0.87);--lb-0a0e13:#fbf2ec;--lb-0a0e1470:rgba(251,242,235,0.85);--lb-0a0f16:#fbf1eb;--lb-0a140e70:rgba(251,241,234,0.85);--lb-0a142860:rgba(235,243,255,0.75);--lb-0a142862:rgba(235,243,255,0.77);--lb-0a142888:#ebf3ff;--lb-0a84ff:#4479bd;--lb-0b1018:#fbf1ea;--lb-0b1118:#fbf1eb;--lb-0c0c10:#fbf2ec;--lb-0c1520:#fbf0e9;--lb-0e0d0d:#faf2ed;--lb-0e0e1493:#fbf1ec;--lb-0e101650:rgba(250,241,235,0.65);--lb-0e111855:rgba(251,241,235,0.7);--lb-0e121a55:rgba(251,241,234,0.7);--lb-0e141e:#fbf0e9;--lb-0e1520:#fbf0e9;--lb-0f1320:#fcf0e9;--lb-0f766e45:rgba(15,118,110,0.45);--lb-100a1a75:rgba(254,241,233,0.9);--lb-110c2075:rgba(243,241,255,0.9);--lb-111111:#f9f1ed;--lb-111114:#f9f1ec;--lb-120c2642:rgba(122,84,50,0.092);--lb-120c2672:rgba(243,241,255,0.87);--lb-120e16:#fbf1eb;--lb-12101260:rgba(249,241,236,0.75);--lb-12161e62:rgba(250,240,234,0.77);--lb-121926:#fbefe8;--lb-121a30:#ebf1ff;--lb-12414a:#ddf0f5;--lb-130a0e:#fcf2eb;--lb-13242f:#faede6;--lb-140a0c50:rgba(252,242,235,0.65);--lb-140a0c55:rgba(252,242,235,0.7);--lb-141313:#f8f1ec;--lb-14141428:rgba(122,84,50,0.062);--lb-141417:#f9f1eb;--lb-14141882:rgba(249,241,235,0.97);--lb-14161b:#f9f0ea;--lb-14244280:rgba(231,240,255,0.95);--lb-14532d50:rgba(224,239,227,0.65);--lb-151e2c:#faeee6;--lb-161a22:#f9efe9;--lb-16224a:#e9efff;--lb-16ec06:#4a8944;--lb-17191f:#f9f0ea;--lb-18081a60:rgba(250,239,251,0.75);--lb-18081a62:rgba(250,239,251,0.77);--lb-18161a50:rgba(249,240,235,0.65);--lb-18181e45:rgba(122,84,50,0.099);--lb-18263f:#e8f0fe;--lb-1a0e14:#fbf0e9;--lb-1a1319:#faf0ea;--lb-1a1524:#fbefe7;--lb-1a1a1a:#f7f0eb;--lb-1b1a19:#f7f0eb;--lb-1b1b1f:#f8efea;--lb-1b1b20:#f8efea;--lb-1b2433:#f9ede5;--lb-1b2a3a:#e6f0fb;--lb-1baf7a:#148d61;--lb-1c100a70:rgba(251,240,233,0.85);--lb-1c1200:#f8f2e5;--lb-1c120018:rgba(122,84,50,0.04);--lb-1c120030:rgba(122,84,50,0.066);--lb-1c1c22:#f8efe9;--lb-1c1c2242:rgba(122,84,50,0.092);--lb-1c1c2285:#f8efe9;--lb-1c2532:#f9ede6;--lb-1d3f73:#e2ecfb;--lb-1e243070:rgba(248,237,230,0.85);--lb-1e2939:#f9ece4;--lb-1f1600:#f7f2e4;--lb-1f9f86:#008c74;--lb-22c55e:#3a8b4f;--lb-24123450:rgba(245,237,254,0.65);--lb-24123462:rgba(245,237,254,0.77);--lb-24123482:rgba(245,237,254,0.97);--lb-24130e:#fbefe7;--lb-241a3b:#f1edff;--lb-26262b:#f6ede8;--lb-27272a:#f5ede8;--lb-27466f:#e1ecfa;--lb-28142c70:rgba(248,236,250,0.85);--lb-2a0d10:#ffeded;--lb-2a1030:#f8ecfb;--lb-2a2d36:#f6ece6;--lb-2a3646:#f7eae2;--lb-2a3750:#e5edfb;--lb-2a3954:#e5edfb;--lb-2b3a55:#e4edfb;--lb-2d5677:#2d5677;--lb-2e2350:#eeecfd;--lb-2f4766:#e0ecfa;--lb-2fa9dc:#0083b1;--lb-31154a60:rgba(243,236,252,0.75);--lb-331400:#feede3;--lb-33160f:#feece7;--lb-33182a:#fbebf4;--lb-33264f:#efebfc;--lb-33475c:#e1ecf8;--lb-338ced:#4079bc;--lb-369a47:#418a4b;--lb-3a1a30:#fbeaf4;--lb-3a2119:#fbebe6;--lb-3a2622:#f8ece4;--lb-3a2e3e:#f7ebe3;--lb-3a3d42:#f3eae4;--lb-3a3d4220:rgba(122,84,50,0.044);--lb-3a9d6a:#268c5b;--lb-3b1440:#f7eaf8;--lb-3b2a2430:rgba(122,84,50,0.066);--lb-3b7bd4:#4778bd;--lb-3f6f63:#3f6f63;--lb-3f7f7a:#3f7f7a;--lb-3fc1b0:#008d7d;--lb-3fc1b035:rgba(0,141,125,0.35);--lb-3fcf97:#108d62;--lb-42567c:#42567c;--lb-48b0f5:#237fb7;--lb-4a2430:#fce7ec;--lb-4a5c72:#4a5c72;--lb-4ade4a:#488946;--lb-4b8fe8:#4578bd;--lb-4c1d9555:rgba(235,232,250,0.7);--lb-4c6888:#4c6888;--lb-4cc38a:#208c5d;--lb-4d739c:#4d739c;--lb-4da3ff:#3d7abc;--lb-4f6d8f:#4f6d8f;--lb-4f7bf0:#5574be;--lb-542a3a:#fae6ec;--lb-5a5550:#5a5550;--lb-5aa9ff:#3d7abc;--lb-5b8def:#5075be;--lb-5d1f3c:#fae6ed;--lb-5dd16b:#428a4a;--lb-5e7f4e:#5e7f4e;--lb-5e9e78:#478762;--lb-5e9e7860:rgba(71,135,98,0.6);--lb-5eead4:#008d7b;--lb-5eead413:rgba(0,141,123,0.13);--lb-5fc4ff:#1280b5;--lb-63c48c:#298c59;--lb-64d2ff:#0084ae;--lb-65a30d:#5d8634;--lb-69727e:#69727e;--lb-6b4a63:#6b4a63;--lb-6c5a92:#6c5a92;--lb-6c5ce7:#6e6cbb;--lb-6c5ce730:rgba(110,108,187,0.3);--lb-6c9bd2:#4c7aaf;--lb-6d1a2a:#fbe6e7;--lb-6d1a2a18:rgba(122,84,50,0.04);--lb-6d1a2a50:rgba(251,230,231,0.65);--lb-6d1a2a55:rgba(251,230,231,0.7);--lb-6d8a88:#617e7c;--lb-6db3f5:#357cba;--lb-6fa8ff:#4977bd;--lb-6fd3f5:#0584a4;--lb-6fd3f540:rgba(5,132,164,0.4);--lb-6fd8a0:#238c5c;--lb-71717a:#71717a;--lb-7487a6:#667897;--lb-78350f35:rgba(122,84,50,0.077);--lb-7a2e3b:#f9e4e5;--lb-7a2e3b50:rgba(249,228,229,0.65);--lb-7a3550:#7a3550;--lb-7a5c2a:#7a5c2a;--lb-7a6a3a:#7a6a3a;--lb-7aa5ff:#5275be;--lb-7b61ff14:rgba(113,107,187,0.14);--lb-7b61ff18:rgba(113,107,187,0.18);--lb-7ba1bb:#587c95;--lb-7c5cf0:#756aba;--lb-7c8592:#6f7885;--lb-7dd3fc:#2582a8;--lb-7dd3fc008:rgba(37,130,168,0.08);--lb-7f8fd6:#6372b6;--lb-7fb59a:#50846b;--lb-7fb59a50:rgba(80,132,107,0.5);--lb-7fd0a0:#388a5e;--lb-7fd9a4:#2d8b5b;--lb-7fe0b4:#218c64;--lb-836ac5:#7c68b6;--lb-86a0bd:#617a95;--lb-86e3b0:#298c5e;--lb-86e3b012:rgba(41,140,94,0.12);--lb-86e3b020:rgba(41,140,94,0.2);--lb-86e3b050:rgba(41,140,94,0.5);--lb-86efac:#2e8c56;--lb-8a4b4b:#8a4b4b;--lb-8a5a3c:#8a5a3c;--lb-8bcb6a:#56873b;--lb-8cc4ff:#457bb1;--lb-8e223670:rgba(134,46,58,0.7);--lb-8e7cf0:#756aba;--lb-8f7ccf:#7b68b7;--lb-8fd3f5:#3d809f;--lb-8fd968:#55873b;--lb-93c9a8:#518566;--lb-9cc3ea:#567b9f;--lb-9d82e8:#7c68b7;--lb-9e2b3e:#933a44;--lb-9e2b3e35:rgba(147,58,68,0.35);--lb-9ec5f4:#567aa5;--lb-a0cdff50:rgba(81,123,168,0.5);--lb-a1a1aa:#76767f;--lb-a3182a:#90383a;--lb-a3e63570:rgba(97,133,48,0.7);--lb-a78bfa:#7b68b7;--lb-a8874f:#927239;--lb-a8c0d4:#647a8d;--lb-a9a9b4:#767680;--lb-a9adb6:#747780;--lb-a9b8cf:#6a788e;--lb-a9c8ff:#5b77aa;--lb-a9dcff:#4d7d9d;--lb-b18cff:#7f67b5;--lb-b4f25c16:rgba(97,133,48,0.16);--lb-b7793a:#a46826;--lb-b98f5a:#976f3a;--lb-b9a8e6:#7d6ca6;--lb-bca9ee:#7d6aab;--lb-c4475c:#b25662;--lb-c58bff:#8963af;--lb-c83126:#ac5347;--lb-c8901e:#9d6d00;--lb-c8ffe655:rgba(81,132,110,0.55);--lb-c9a227:#937300;--lb-c9a96e:#907238;--lb-c9a96e008:rgba(144,114,56,0.08);--lb-c9a96e12:rgba(144,114,56,0.12);--lb-c9a96e15:rgba(144,114,56,0.15);--lb-c9a96e16:rgba(144,114,56,0.16);--lb-c9a96e22:rgba(144,114,56,0.22);--lb-c9a96e28:rgba(144,114,56,0.28);--lb-c9a96e30:rgba(144,114,56,0.3);--lb-c9a96e35:rgba(144,114,56,0.35);--lb-c9a96e40:rgba(144,114,56,0.4);--lb-c9a96e45:rgba(144,114,56,0.45);--lb-c9a96e50:rgba(144,114,56,0.5);--lb-c9a96e55:rgba(144,114,56,0.55);--lb-c9a96e60:rgba(144,114,56,0.6);--lb-c9ced6:#5d402d;--lb-c9d6e2:#5d402d;--lb-cccccc:#5d402d;--lb-d28e05:#a06b01;--lb-d8a0f0:#9260a7;--lb-d9586c:#b25662;--lb-d9586c14:rgba(178,86,98,0.14);--lb-d9586c40:rgba(178,86,98,0.4);--lb-d9586c45:rgba(178,86,98,0.45);--lb-d9586c55:rgba(178,86,98,0.55);--lb-d99a86:#a16654;--lb-d9b45a:#957200;--lb-dcb9b4:#8e6f6a;--lb-e0609e:#ac577e;--lb-e06f42:#b15c3b;--lb-e27a66:#b35949;--lb-e27a6655:rgba(179,89,73,0.55);--lb-e2c48a:#8f733b;--lb-e2e6ff:#5d402d;--lb-e5484d:#b35755;--lb-e6edf3:#5d402d;--lb-e76624:#b15d38;--lb-e87a3c:#af5f32;--lb-e9b93a:#967100;--lb-e9c46a:#957200;--lb-e9ff70:#73801d;--lb-eba155:#a76617;--lb-ebc94a:#8f7500;--lb-ef4444:#b35852;--lb-f0564b:#b3584f;--lb-f08a3c:#ac6128;--lb-f0954d:#ab6224;--lb-f15a0c28:rgba(177,92,60,0.28);--lb-f2b230:#9c6e00;--lb-f2c14e:#977100;--lb-f3e0b0:#877649;--lb-f4551e:#b25b41;--lb-f4f6f8:#5d402d;--lb-f59ac6:#ab5782;--lb-f59e0b:#a4690c;--lb-f5b83d:#9b6e00;--lb-f5c842:#937300;--lb-f5e6c8:#83765b;--lb-f5f6f8:#5d402d;--lb-f6a592:#aa604f;--lb-f6b26b:#a66717;--lb-f6b26b18:rgba(166,103,23,0.18);--lb-f7e8b5:#857748;--lb-f7ebd2:#817660;--lb-f87171006:rgba(179,87,86,0.06);--lb-f8cb8a:#986f2d;--lb-f8d774:#917400;--lb-facc15:#917400;--lb-fbbf2412:rgba(152,112,0,0.12);--lb-fbbf2435:rgba(152,112,0,0.35);--lb-fca5a5:#ac5d5e;--lb-fdba74:#a5681a;--lb-fde68a:#8c7608;--lb-fdf3f0:#5d402d;--lb-ff0026:#b35851;--lb-ff4b3e:#b3594e;--lb-ff6a55:#b3594b;--lb-ff6b5e:#b3584f;--lb-ff6f91:#b1566a;--lb-ff6f9116:rgba(177,86,106,0.16);--lb-ff7a59:#b25a44;--lb-ff7f5c:#b25b43;--lb-ff8a66:#b25b40;--lb-ff8a68:#b25b41;--lb-ff8d7d:#b3594d;--lb-ff8f86:#b35852;--lb-ff8f8a:#b35855;--lb-ff8fa8:#b1566c;--lb-ff9d4d:#ab6324;--lb-ff9ec4:#ad567b;--lb-ffa97e:#ae5f35;--lb-ffa97e32:rgba(174,95,53,0.32);--lb-ffb08a:#aa623e;--lb-ffb35c:#a56711;--lb-ffb547:#a16a04;--lb-ffc09a:#a16844;--lb-ffc27a:#a16a1b;--lb-ffc94d:#987000;--lb-ffc977:#9e6c08;--lb-ffd23f:#927300;--lb-ffd34d:#927300;--lb-ffd36e:#977100;--lb-ffd36e20:rgba(151,113,0,0.2);--lb-ffd9a8:#927042;--lb-ffde00:#8a7700;--lb-ffe08a:#907413;--lb-ffe2a6:#8e733a;--lb-ffe7a8:#8b7539;--lb-fff0cd60:rgba(131,118,87,0.6);--lb-fff6c9:#80784f;--lb-ffffff:#5d402d;--lb-ffffff0:rgba(108,74,44,0);--lb-ffffff001:rgba(108,74,44,0.009);--lb-ffffff0015:rgba(108,74,44,0.013);--lb-ffffff002:rgba(108,74,44,0.017);--lb-ffffff0025:rgba(108,74,44,0.021);--lb-ffffff0028:rgba(108,74,44,0.024);--lb-ffffff003:rgba(108,74,44,0.025);--lb-ffffff0035:rgba(108,74,44,0.03);--lb-ffffff004:rgba(108,74,44,0.034);--lb-ffffff0045:rgba(108,74,44,0.038);--lb-ffffff005:rgba(108,74,44,0.043);--lb-ffffff006:rgba(108,74,44,0.051);--lb-ffffff007:rgba(108,74,44,0.06);--lb-ffffff0075:rgba(108,74,44,0.064);--lb-ffffff008:rgba(108,74,44,0.068);--lb-ffffff009:rgba(108,74,44,0.076);--lb-ffffff10:rgba(108,74,44,0.085);--lb-ffffff11:rgba(108,74,44,0.093);--lb-ffffff12:rgba(108,74,44,0.103);--lb-ffffff13:rgba(108,74,44,0.107);--lb-ffffff14:rgba(108,74,44,0.12);--lb-ffffff15:rgba(108,74,44,0.128);--lb-ffffff16:rgba(108,74,44,0.136);--lb-ffffff17:rgba(108,74,44,0.145);--lb-ffffff18:rgba(108,74,44,0.153);--lb-ffffff20:rgba(108,74,44,0.17);--lb-ffffff22:rgba(108,74,44,0.187);--lb-ffffff24:rgba(108,74,44,0.204);--lb-ffffff25:rgba(108,74,44,0.212);--lb-ffffff26:rgba(108,74,44,0.221);--lb-ffffff30:rgba(108,74,44,0.255);--lb-ffffff35:rgba(108,74,44,0.297);--lb-ffffff55:rgba(108,74,44,0.468);--lb-ffffff60:rgba(93,64,45,0.6);--ls-000000:rgba(92,58,34,0.26);--ls-00000025:rgba(92,58,34,0.065);--ls-00000035:rgba(92,58,34,0.091);--ls-00000040:rgba(92,58,34,0.104);--ls-00000045:rgba(92,58,34,0.117);--ls-00000050:rgba(92,58,34,0.13);--ls-00000053:rgba(92,58,34,0.139);--ls-00000055:rgba(92,58,34,0.143);--ls-00000060:rgba(92,58,34,0.156);--ls-00000070:rgba(92,58,34,0.182);--ls-00000080:rgba(92,58,34,0.208);--ls-00000085:rgba(92,58,34,0.221);--ls-00000090:rgba(92,58,34,0.234);--ls-00081840:rgba(92,58,34,0.104);--ls-04121655:rgba(92,58,34,0.143);--ls-0a041e65:rgba(92,58,34,0.169);--ls-0a0a0c:rgba(92,58,34,0.26);--ls-161a22:rgba(92,58,34,0.26);--ls-1e0a2860:rgba(92,58,34,0.156);--ls-22c55e15:rgba(34,197,94,0.052);--ls-22c55e55:rgba(34,197,94,0.193);--ls-3fc1b0:rgba(63,193,176,0.35);--ls-5dd16b:rgba(93,209,107,0.35);--ls-806e6e40:rgba(92,58,34,0.104);--ls-86e3b045:rgba(134,227,176,0.158);--ls-9e2b3e70:rgba(92,58,34,0.182);--ls-a78bfa:rgba(167,139,250,0.35);--ls-a78bfa25:rgba(167,139,250,0.087);--ls-b18cff:rgba(177,140,255,0.35);--ls-b3beff35:rgba(179,190,255,0.122);--ls-b4f25c55:rgba(180,242,92,0.193);--ls-bef26460:rgba(190,242,100,0.21);--ls-e27a66:rgba(226,122,102,0.35);--ls-ef444415:rgba(239,68,68,0.052);--ls-ef444450:rgba(239,68,68,0.175);--ls-f15a0c28:rgba(241,90,12,0.098);--ls-f15a0c30:rgba(241,90,12,0.105);--ls-f15a0c40:rgba(241,90,12,0.14);--ls-f59e0b15:rgba(245,158,11,0.052);--ls-f59e0b50:rgba(245,158,11,0.175);--ls-f6a57f50:rgba(246,165,127,0.175);--ls-facc15:rgba(250,204,21,0.35);--ls-facc1545:rgba(250,204,21,0.158);--ls-ff4b3e:rgba(255,75,62,0.35);--ls-ff7a59:rgba(255,122,89,0.35);--ls-ffb547:rgba(255,181,71,0.35);--ls-ffc94d:rgba(255,201,77,0.35);--ls-ffd23f50:rgba(255,210,63,0.175);--ls-ffffff:rgba(255,255,255,0.8);--ls-ffffff004:rgba(255,255,255,0.032);--ls-ffffff005:rgba(255,255,255,0.04);--ls-ffffff006:rgba(255,255,255,0.048);--ls-ffffff008:rgba(255,255,255,0.064);--ls-ffffff10:rgba(255,255,255,0.08);--ls-ffffff12:rgba(255,255,255,0.096);--ls-ffffff14:rgba(255,255,255,0.112);--ls-ffffff18:rgba(255,255,255,0.144);--ls-ffffff20:rgba(255,255,255,0.16);--ls-ffffff25:rgba(255,255,255,0.2);--ls-ffffff26:rgba(255,255,255,0.208);--ls-ffffff35:rgba(255,255,255,0.28);--ls-ffffff40:rgba(255,255,255,0.32);--ls-ffffff50:rgba(255,255,255,0.4);--ls-ffffff55:rgba(255,255,255,0.44);--ls-ffffff70:rgba(255,255,255,0.56);--lt-00000022:rgba(255,248,243,0.22);--lt-00000032:rgba(255,248,243,0.32);--lt-006622:#062;--lt-04182b:#fff8f3;--lt-050c1430:rgba(255,248,243,0.3);--lt-05140a:#fff8f3;--lt-070a11:#fff8f3;--lt-0a0614:#fff8f3;--lt-0a0a0c:#fff8f3;--lt-0a2227:#fff8f3;--lt-0b0a0a:#fff8f3;--lt-0b0b0d:#fff8f3;--lt-0b0d12:#fff8f3;--lt-0b1220:#fff8f3;--lt-0b1513:#fff8f3;--lt-0c090b:#fff8f3;--lt-0f2e2b:#fff8f3;--lt-111111:#fff8f3;--lt-132a38:#fff8f3;--lt-140a08:#fff8f3;--lt-141414:#fff8f3;--lt-141417:#fff8f3;--lt-141c26:#fff8f3;--lt-17130c:#fff8f3;--lt-17160a:#fff8f3;--lt-172d24:#fff8f3;--lt-1a0a03:#fff8f3;--lt-1a0a0e:#fff8f3;--lt-1a0c0f:#fff8f3;--lt-1a1319:#fff8f3;--lt-1a1612:#fff8f3;--lt-1a1f3a:#fff8f3;--lt-1b1206:#fff8f3;--lt-1baf7a:#089063;--lt-1c0d02:#fff8f3;--lt-1c1418:#fff8f3;--lt-1f2434:#fff8f3;--lt-1f2c29:#fff8f3;--lt-1f2c34:#fff8f3;--lt-1f3557:#fff8f3;--lt-1f6b2a:#1f6b2a;--lt-222936:#fff8f3;--lt-223027:#fff8f3;--lt-252136:#fff8f3;--lt-262b36:#fff8f3;--lt-28312a:#fff8f3;--lt-292536:#fff8f3;--lt-2a1205:#fff8f3;--lt-2a1700:#fff8f3;--lt-2a2c32:#fff8f3;--lt-2a2e21:#fff8f3;--lt-2b2e30:#fff8f3;--lt-2d2e30:#fff8f3;--lt-30301e:#fff8f3;--lt-312733:#fff8f3;--lt-312b24:#fff8f3;--lt-32222f:#fff8f3;--lt-331400:#fff8f3;--lt-332a1f:#fff8f3;--lt-332e27:#fff8f3;--lt-333333:#fff8f3;--lt-342d1b:#fff8f3;--lt-352427:#fff8f3;--lt-352832:#fff8f3;--lt-353229:#fff8f3;--lt-35322b:#fff8f3;--lt-369a47:#4d9956;--lt-371e1b:#fff8f3;--lt-382e1e:#fff8f3;--lt-39311e:#fff8f3;--lt-3a1810:#fff8f3;--lt-3a2420:#fff8f3;--lt-3b2a24:#fff8f3;--lt-3f3f46:#fff8f3;--lt-3fbf8f:#00865c;--lt-3fbf8f28:rgba(0,134,92,0.35);--lt-454c55:#454C55;--lt-4a2a30:#fff8f3;--lt-4ade80:#11753c;--lt-4cc36a:#2e8244;--lt-4cc3ff:#0070a3;--lt-52525b:#52525B;--lt-5b6878:#5B6878;--lt-5dd16b:#2d7a38;--lt-5e9e78:#4e8e69;--lt-5eead4:#006d5c;--lt-674438:#674438;--lt-6b625c:#6b625c;--lt-6c8ae8:#5e78c7;--lt-6c8ae828:rgba(94,120,199,0.35);--lt-6fb8a8:#337d6f;--lt-6fb8a828:rgba(51,125,111,0.35);--lt-71717a:#948072;--lt-7a5c2a:#7A5C2A;--lt-7c8592:#877366;--lt-7cc8ee:#176b8e;--lt-7dd3fc:#00668b;--lt-7fa6f0:#4a6db3;--lt-7fa6f028:rgba(74,109,179,0.35);--lt-7fbf7f:#3e7c40;--lt-7fc8f0:#1c6a8e;--lt-7fc8f028:rgba(28,106,142,0.35);--lt-7fd0a0:#1f754a;--lt-7fd0a028:rgba(31,117,74,0.35);--lt-82d5b6:#137156;--lt-857a74:#8d786b;--lt-86d0f2:#156786;--lt-86d0f228:rgba(21,103,134,0.35);--lt-86e3b0:#006d41;--lt-8a3b00:#8a3b00;--lt-8a4a22:#8A4A22;--lt-8b7fe8:#786fc3;--lt-8c99a9:#7a6659;--lt-8cc4ff:#2f6499;--lt-8e7cf0:#7a6ec2;--lt-8e7cf028:rgba(122,110,194,0.35);--lt-8fa6a3:#746054;--lt-93b3f2:#4a67a0;--lt-93b3f228:rgba(74,103,160,0.35);--lt-9aa4b2:#725f52;--lt-9fb3f0:#53639b;--lt-9fd3b0:#3a6b4c;--lt-9fd3b028:rgba(58,107,76,0.35);--lt-a1a1aa:#735f53;--lt-a1d1c6:#3b685f;--lt-a3182a:#a3182a;--lt-a3e635:#436600;--lt-a3e63555:rgba(67,102,0,0.688);--lt-a493f2:#7262b4;--lt-a493f228:rgba(114,98,180,0.35);--lt-a4abb4:#6d5a4d;--lt-a78bfa:#7762b4;--lt-a7c77e:#536f28;--lt-a7c77e28:rgba(83,111,40,0.35);--lt-a8b8d8:#576582;--lt-a8b8d828:rgba(87,101,130,0.35);--lt-a9b6ff:#545d9e;--lt-aab5c8:#675447;--lt-acc5f5:#485e88;--lt-acdcf5:#2f5c72;--lt-ace0c1:#326349;--lt-afc6d0:#5e4c40;--lt-afc6d028:rgba(94,76,64,0.35);--lt-b08d4f:#977536;--lt-b3beff:#525993;--lt-b3beff26:rgba(82,89,147,0.325);--lt-b3c4de:#516077;--lt-b6aaf5:#675a9e;--lt-b9aea6:#69564a;--lt-b9c2cf:#5f4c40;--lt-b9c2cf28:rgba(95,76,64,0.35);--lt-b9ccc8:#5b483c;--lt-b9cef7:#47597c;--lt-c1e2cc:#3e5b49;--lt-c4b9f7:#61558c;--lt-c6d1e6:#554337;--lt-c6dbab:#4d5e33;--lt-c9a96e:#84662b;--lt-c9a96e55:rgba(132,102,43,0.688);--lt-c9b5c2:#624f43;--lt-c9cf6a:#606300;--lt-c9cf6a28:rgba(96,99,0,0.35);--lt-cbd8ec:#513f33;--lt-cbdae0:#513f33;--lt-cccccc:#584639;--lt-cde7d9:#4c3b2f;--lt-cfa0e0:#7f538e;--lt-cfa0e028:rgba(127,83,142,0.35);--lt-cfe5ff:#3d5065;--lt-d2b48c:#7a5f3a;--lt-d2b48c28:rgba(122,95,58,0.35);--lt-d2d7e0:#523f34;--lt-d3ecf8:#48362b;--lt-d46a7e:#ba5a6c;--lt-d4d4d8:#534135;--lt-d67fc9:#9b5391;--lt-d67fc928:rgba(155,83,145,0.35);--lt-d8c7a6:#695a3c;--lt-d8ccc0:#574438;--lt-d9b070:#835e1a;--lt-d9b07028:rgba(131,94,26,0.35);--lt-d9c4a0:#6d5a39;--lt-d9c4a028:rgba(109,90,57,0.35);--lt-d9cbc4:#574438;--lt-dc5711:#c06642;--lt-dccbd4:#554337;--lt-dce09e:#555715;--lt-dfe5ef:#49382c;--lt-e0c1eb:#684d72;--lt-e27a66:#b35645;--lt-e2ceb4:#65543d;--lt-e2e6ff:#48362a;--lt-e3b341:#845c00;--lt-e3c15a:#795a00;--lt-e3c15a28:rgba(121,90,0,0.35);--lt-e4acdc:#7e4c77;--lt-e4e4e7:#4a382c;--lt-e5484d:#c1605e;--lt-e5a3da:#854a7d;--lt-e5a3da28:rgba(133,74,125,0.35);--lt-e5c88e:#70561c;--lt-e6cca2:#6b542d;--lt-e6d9c1:#5c513c;--lt-e6edf3:#453428;--lt-e88aa0:#a44d64;--lt-e88aa028:rgba(164,77,100,0.35);--lt-e8d5ae:#62522f;--lt-e8d9a8:#605225;--lt-e8d9a828:rgba(96,82,37,0.35);--lt-e8ffe5:#374a35;--lt-e9d8b4:#605131;--lt-e9d8b428:rgba(96,81,49,0.35);--lt-eadfd6:#4b3a2e;--lt-eba155:#985500;--lt-ebddc2:#5b4f38;--lt-ebf0fa62:rgba(67,50,38,0.775);--lt-ebf0fa78:rgba(67,50,38,0.975);--lt-edd794:#655105;--lt-ede3d0:#4a382c;--lt-eec3e7:#6d4868;--lt-eef2fa:#423125;--lt-eef5fa:#413024;--lt-ef9e23:#955900;--lt-f06a5a:#b5564a;--lt-f06a5a28:rgba(181,86,74,0.35);--lt-f0b3c1:#804b59;--lt-f0e6c6:#554c31;--lt-f15a0c:#b85f3d;--lt-f15a0c28:rgba(184,95,61,0.35);--lt-f1707a:#b15159;--lt-f1e6ce:#48362b;--lt-f2a07b:#984f2b;--lt-f2b230:#865700;--lt-f2eee8:#443227;--lt-f2eee842:rgba(68,50,39,0.525);--lt-f2eee866:rgba(68,50,39,0.825);--lt-f2f5fa:#402f23;--lt-f2f7ff:#3f2e23;--lt-f3e0b0:#5d4d20;--lt-f3e6cc:#554a34;--lt-f4f4f5:#412f24;--lt-f4f6f8:#402e23;--lt-f59e94:#984a43;--lt-f5b83d:#825500;--lt-f5c46a:#7c5000;--lt-f5c46a28:rgba(124,80,0,0.35);--lt-f5c542:#775400;--lt-f6a57f:#954d28;--lt-f6a57f10:rgba(149,77,40,0.125);--lt-f6a57f30:rgba(149,77,40,0.375);--lt-f6c9d0:#6e494f;--lt-f7b48e:#874d29;--lt-f87171:#af5050;--lt-f8d3b0:#6a4b2c;--lt-f8d99e:#674c0e;--lt-f9dde2:#49372c;--lt-facc15:#715300;--lt-fafafa:#3d2c21;--lt-fb7185:#ad4e5b;--lt-fbbf24:#7c5300;--lt-fdf3e1:#412f24;--lt-fdf3f0:#402f23;--lt-ff4b3e:#b8594e;--lt-ff4d6a:#b6565f;--lt-ff6b6b:#af504f;--lt-ff7a59:#ab5039;--lt-ff8160:#a84e36;--lt-ff816032:rgba(168,78,54,0.4);--lt-ff8a66:#a54c30;--lt-ff9d4d:#994f00;--lt-ff9d8a:#9d4535;--lt-ffb45e:#8a4c00;--lt-ffb547:#874f00;--lt-ffb896:#854829;--lt-ffc27a:#804a00;--lt-ffc94d:#774f00;--lt-ffd36e:#714b00;--lt-ffd36e28:rgba(113,75,0,0.35);--lt-ffd77a:#6e4b00;--lt-ffd9a8:#684919;--lt-ffe2a1:#624900;--lt-ffe2c0:#5f4729;--lt-fff4e8:#402e23;--lt-fff6ea:#3f2e22;--lt-ffffff:#3b2a1e;--lt-ffffff005:rgba(59,42,30,0.062);--lt-ffffff0055:rgba(59,42,30,0.069);--lt-ffffff006:rgba(59,42,30,0.075);--lt-ffffff007:rgba(59,42,30,0.088);--lt-ffffff008:rgba(59,42,30,0.1);--lt-ffffff10:rgba(59,42,30,0.125);--lt-ffffff12:rgba(59,42,30,0.15);--lt-ffffff28:rgba(59,42,30,0.35);--lt-ffffff30:rgba(59,42,30,0.375);--lt-ffffff35:rgba(59,42,30,0.438);--lt-ffffff40:rgba(59,42,30,0.5);--lt-ffffff50:rgba(59,42,30,0.625);--lt-ffffff78:rgba(59,42,30,0.975);--lt-ffffff92:#3b2a1e}
+html[data-stil="stube"][data-welt="it"]:not([data-hd="dunkel"]){--lb-000000:#f6fbff;--lb-000000008:rgba(40,80,140,0.018);--lb-00000010:rgba(40,80,140,0.022);--lb-00000018:rgba(40,80,140,0.04);--lb-00000020:rgba(40,80,140,0.044);--lb-00000025:rgba(40,80,140,0.055);--lb-00000028:rgba(40,80,140,0.062);--lb-00000032:rgba(40,80,140,0.07);--lb-00000035:rgba(40,80,140,0.077);--lb-00000040:rgba(40,80,140,0.088);--lb-00000042:rgba(40,80,140,0.092);--lb-00000045:rgba(40,80,140,0.099);--lb-00000050:rgba(246,251,255,0.65);--lb-00000055:rgba(246,251,255,0.7);--lb-00000060:rgba(246,251,255,0.75);--lb-00000092:#f6fbff;--lb-04101388:#eef4fe;--lb-05060855:rgba(240,246,253,0.7);--lb-05070e:#eff5fe;--lb-050c1445:rgba(40,80,140,0.099);--lb-050c1450:rgba(238,245,254,0.65);--lb-050c1462:rgba(238,245,254,0.77);--lb-050c1472:rgba(238,245,254,0.87);--lb-050c1478:rgba(238,245,254,0.93);--lb-050c1480:rgba(238,245,254,0.95);--lb-050c1482:rgba(238,245,254,0.97);--lb-05141897:#edf4fd;--lb-06140c:#edf4fe;--lb-061518:#edf3fd;--lb-070708:#f0f5fc;--lb-070a11:#eff5fe;--lb-070a1190:#eff5fe;--lb-070b12:#eef5fe;--lb-071a1e82:rgba(235,243,253,0.97);--lb-08181870:rgba(236,243,253,0.85);--lb-08202595:#eaf2fd;--lb-08222a:#e9f1fd;--lb-09111a:#edf4fd;--lb-0a080688:#f0f5fd;--lb-0a090994:#f0f5fc;--lb-0a0a0c:#f0f5fc;--lb-0a0a0c82:rgba(240,245,252,0.97);--lb-0a0c1472:rgba(238,244,253,0.87);--lb-0a0e13:#eef4fc;--lb-0a0e1470:rgba(238,244,253,0.85);--lb-0a0f16:#eef4fd;--lb-0a140e70:rgba(237,244,253,0.85);--lb-0b1018:#edf4fd;--lb-0b1118:#edf4fd;--lb-0c0c10:#eff4fc;--lb-0c1520:#ecf3fd;--lb-0e0d0d:#eff4fb;--lb-0e0e1493:#eef4fc;--lb-0e101650:rgba(238,244,252,0.65);--lb-0e111855:rgba(237,244,252,0.7);--lb-0e121a55:rgba(237,243,252,0.7);--lb-0e141e:#ecf3fd;--lb-0e1520:#ecf3fd;--lb-0f1320:#ecf3fe;--lb-100a1a75:rgba(236,244,255,0.9);--lb-111111:#eff3fa;--lb-111114:#eef3fb;--lb-120c2642:rgba(40,80,140,0.092);--lb-120e16:#edf4fd;--lb-12101260:rgba(238,243,251,0.75);--lb-12161e62:rgba(236,243,252,0.77);--lb-121926:#ebf2fd;--lb-130a0e:#eef4fd;--lb-13242f:#e9f1fc;--lb-140a0c50:rgba(238,244,253,0.65);--lb-140a0c55:rgba(238,244,253,0.7);--lb-141313:#eef3fa;--lb-14141428:rgba(40,80,140,0.062);--lb-141417:#eef3fa;--lb-14141882:rgba(237,243,250,0.97);--lb-14161b:#edf3fb;--lb-151e2c:#eaf1fc;--lb-161a22:#ecf2fb;--lb-17191f:#ecf2fa;--lb-18161a50:rgba(237,242,250,0.65);--lb-18181e45:rgba(40,80,140,0.099);--lb-1a0e14:#ecf3fd;--lb-1a1319:#edf3fc;--lb-1a1524:#ebf2fd;--lb-1a1a1a:#edf2f8;--lb-1b1a19:#edf2f9;--lb-1b1b1f:#ecf2f9;--lb-1b1b20:#ecf2f9;--lb-1b2433:#e9f0fb;--lb-1c100a70:rgba(236,243,253,0.85);--lb-1c120018:rgba(40,80,140,0.04);--lb-1c120030:rgba(40,80,140,0.066);--lb-1c1c22:#ecf1fa;--lb-1c1c2242:rgba(40,80,140,0.092);--lb-1c1c2285:#ecf1fa;--lb-1c2532:#e9f0fb;--lb-1e243070:rgba(233,240,250,0.85);--lb-1e2939:#e8f0fb;--lb-24130e:#ebf2fd;--lb-26262b:#eaf0f8;--lb-27272a:#eaf0f7;--lb-2a2d36:#e8eff8;--lb-2a3646:#e6eef9;--lb-3a2622:#e7effa;--lb-3a2e3e:#e6eef9;--lb-3a3d42:#e7ecf4;--lb-3a3d4220:rgba(40,80,140,0.044);--lb-3b2a2430:rgba(40,80,140,0.066);--lb-6d1a2a18:rgba(40,80,140,0.04);--lb-78350f35:rgba(40,80,140,0.077);--lb-c9ced6:#364963;--lb-c9d6e2:#364963;--lb-cccccc:#364963;--lb-e2e6ff:#364963;--lb-e6edf3:#364963;--lb-f4f6f8:#364963;--lb-f5f6f8:#364963;--lb-fdf3f0:#364963;--lb-ffffff:#364963;--lb-ffffff0:rgba(44,72,112,0);--lb-ffffff001:rgba(44,72,112,0.009);--lb-ffffff0015:rgba(44,72,112,0.013);--lb-ffffff002:rgba(44,72,112,0.017);--lb-ffffff0025:rgba(44,72,112,0.021);--lb-ffffff0028:rgba(44,72,112,0.024);--lb-ffffff003:rgba(44,72,112,0.025);--lb-ffffff0035:rgba(44,72,112,0.03);--lb-ffffff004:rgba(44,72,112,0.034);--lb-ffffff0045:rgba(44,72,112,0.038);--lb-ffffff005:rgba(44,72,112,0.043);--lb-ffffff006:rgba(44,72,112,0.051);--lb-ffffff007:rgba(44,72,112,0.06);--lb-ffffff0075:rgba(44,72,112,0.064);--lb-ffffff008:rgba(44,72,112,0.068);--lb-ffffff009:rgba(44,72,112,0.076);--lb-ffffff10:rgba(44,72,112,0.085);--lb-ffffff11:rgba(44,72,112,0.093);--lb-ffffff12:rgba(44,72,112,0.103);--lb-ffffff13:rgba(44,72,112,0.107);--lb-ffffff14:rgba(44,72,112,0.12);--lb-ffffff15:rgba(44,72,112,0.128);--lb-ffffff16:rgba(44,72,112,0.136);--lb-ffffff17:rgba(44,72,112,0.145);--lb-ffffff18:rgba(44,72,112,0.153);--lb-ffffff20:rgba(44,72,112,0.17);--lb-ffffff22:rgba(44,72,112,0.187);--lb-ffffff24:rgba(44,72,112,0.204);--lb-ffffff25:rgba(44,72,112,0.212);--lb-ffffff26:rgba(44,72,112,0.221);--lb-ffffff30:rgba(44,72,112,0.255);--lb-ffffff35:rgba(44,72,112,0.297);--lb-ffffff55:rgba(44,72,112,0.468);--lb-ffffff60:rgba(54,73,99,0.6);--ls-000000:rgba(24,44,84,0.26);--ls-00000025:rgba(24,44,84,0.065);--ls-00000035:rgba(24,44,84,0.091);--ls-00000040:rgba(24,44,84,0.104);--ls-00000045:rgba(24,44,84,0.117);--ls-00000050:rgba(24,44,84,0.13);--ls-00000053:rgba(24,44,84,0.139);--ls-00000055:rgba(24,44,84,0.143);--ls-00000060:rgba(24,44,84,0.156);--ls-00000070:rgba(24,44,84,0.182);--ls-00000080:rgba(24,44,84,0.208);--ls-00000085:rgba(24,44,84,0.221);--ls-00000090:rgba(24,44,84,0.234);--ls-00081840:rgba(24,44,84,0.104);--ls-04121655:rgba(24,44,84,0.143);--ls-0a041e65:rgba(24,44,84,0.169);--ls-0a0a0c:rgba(24,44,84,0.26);--ls-161a22:rgba(24,44,84,0.26);--ls-1e0a2860:rgba(24,44,84,0.156);--ls-806e6e40:rgba(24,44,84,0.104);--ls-9e2b3e70:rgba(24,44,84,0.182);--lt-00000022:rgba(245,251,255,0.22);--lt-00000032:rgba(245,251,255,0.32);--lt-04182b:#f5fbff;--lt-050c1430:rgba(245,251,255,0.3);--lt-05140a:#f5fbff;--lt-070a11:#f5fbff;--lt-0a0614:#f5fbff;--lt-0a0a0c:#f5fbff;--lt-0a2227:#f5fbff;--lt-0b0a0a:#f5fbff;--lt-0b0b0d:#f5fbff;--lt-0b0d12:#f5fbff;--lt-0b1220:#f5fbff;--lt-0b1513:#f5fbff;--lt-0c090b:#f5fbff;--lt-0f2e2b:#f5fbff;--lt-111111:#f5fbff;--lt-132a38:#f5fbff;--lt-140a08:#f5fbff;--lt-141414:#f5fbff;--lt-141417:#f5fbff;--lt-141c26:#f5fbff;--lt-17130c:#f5fbff;--lt-17160a:#f5fbff;--lt-172d24:#f5fbff;--lt-1a0a03:#f5fbff;--lt-1a0a0e:#f5fbff;--lt-1a0c0f:#f5fbff;--lt-1a1319:#f5fbff;--lt-1a1612:#f5fbff;--lt-1a1f3a:#f5fbff;--lt-1b1206:#f5fbff;--lt-1c0d02:#f5fbff;--lt-1c1418:#f5fbff;--lt-1f2434:#f5fbff;--lt-1f2c29:#f5fbff;--lt-1f2c34:#f5fbff;--lt-1f3557:#f5fbff;--lt-222936:#f5fbff;--lt-223027:#f5fbff;--lt-252136:#f5fbff;--lt-262b36:#f5fbff;--lt-28312a:#f5fbff;--lt-292536:#f5fbff;--lt-2a1205:#f5fbff;--lt-2a1700:#f5fbff;--lt-2a2c32:#f5fbff;--lt-2a2e21:#f5fbff;--lt-2b2e30:#f5fbff;--lt-2d2e30:#f5fbff;--lt-30301e:#f5fbff;--lt-312733:#f5fbff;--lt-312b24:#f5fbff;--lt-32222f:#f5fbff;--lt-331400:#f5fbff;--lt-332a1f:#f5fbff;--lt-332e27:#f5fbff;--lt-333333:#f5fbff;--lt-342d1b:#f5fbff;--lt-352427:#f5fbff;--lt-352832:#f5fbff;--lt-353229:#f5fbff;--lt-35322b:#f5fbff;--lt-371e1b:#f5fbff;--lt-382e1e:#f5fbff;--lt-39311e:#f5fbff;--lt-3a1810:#f5fbff;--lt-3a2420:#f5fbff;--lt-3b2a24:#f5fbff;--lt-3f3f46:#f5fbff;--lt-4a2a30:#f5fbff;--lt-71717a:#788598;--lt-7c8592:#6c798b;--lt-857a74:#717e90;--lt-8c99a9:#5f6b7d;--lt-8fa6a3:#596677;--lt-9aa4b2:#586476;--lt-a1a1aa:#586576;--lt-a4abb4:#535f71;--lt-aab5c8:#4d596a;--lt-afc6d0:#455162;--lt-afc6d028:rgba(69,81,98,0.35);--lt-b9aea6:#4f5c6d;--lt-b9c2cf:#455162;--lt-b9c2cf28:rgba(69,81,98,0.35);--lt-b9ccc8:#424e5f;--lt-c6d1e6:#3c4859;--lt-c9b5c2:#495566;--lt-cbd8ec:#394555;--lt-cbdae0:#394455;--lt-cccccc:#3f4b5b;--lt-cde7d9:#344050;--lt-d2d7e0:#394555;--lt-d3ecf8:#303b4b;--lt-d4d4d8:#3a4656;--lt-d8ccc0:#3e4a5a;--lt-d9cbc4:#3e4a5a;--lt-dccbd4:#3c4859;--lt-dfe5ef:#313d4d;--lt-e2e6ff:#303b4b;--lt-e4e4e7:#313d4d;--lt-e6edf3:#2d3949;--lt-eadfd6:#333f4f;--lt-ebf0fa62:rgba(43,55,70,0.775);--lt-ebf0fa78:rgba(43,55,70,0.975);--lt-ede3d0:#323d4d;--lt-eef2fa:#2a3645;--lt-eef5fa:#293444;--lt-f1e6ce:#303b4c;--lt-f2eee8:#2c3747;--lt-f2eee842:rgba(44,55,71,0.525);--lt-f2eee866:rgba(44,55,71,0.825);--lt-f2f5fa:#293444;--lt-f2f7ff:#283343;--lt-f4f4f5:#293444;--lt-f4f6f8:#283343;--lt-f9dde2:#313c4d;--lt-fafafa:#263141;--lt-fdf3e1:#293444;--lt-fdf3f0:#283443;--lt-fff4e8:#283343;--lt-fff6ea:#273342;--lt-ffffff:#242e3e;--lt-ffffff005:rgba(36,46,62,0.062);--lt-ffffff0055:rgba(36,46,62,0.069);--lt-ffffff006:rgba(36,46,62,0.075);--lt-ffffff007:rgba(36,46,62,0.088);--lt-ffffff008:rgba(36,46,62,0.1);--lt-ffffff10:rgba(36,46,62,0.125);--lt-ffffff12:rgba(36,46,62,0.15);--lt-ffffff28:rgba(36,46,62,0.35);--lt-ffffff30:rgba(36,46,62,0.375);--lt-ffffff35:rgba(36,46,62,0.438);--lt-ffffff40:rgba(36,46,62,0.5);--lt-ffffff50:rgba(36,46,62,0.625);--lt-ffffff78:rgba(36,46,62,0.975);--lt-ffffff92:#242e3e}
+html[data-stil="stube"] :is(.b3-heim:has(> .b3-da),.b3-da,.wf3,.c3,.gw3,.l3d,:is(html[data-welt="it"],html[data-hd="dunkel"],html[data-tz="abend"],html[data-tz="nacht"]) .zs-sheet > .uek,:is(html[data-hd="dunkel"],html[data-tz="abend"],html[data-tz="nacht"]) .stu-h3,.stu-tag,.stu-hz-h,#home-b .uz-nacht,#wi-karte){--lb-000000:initial;--lb-000000008:initial;--lb-00000010:initial;--lb-00000018:initial;--lb-00000020:initial;--lb-00000025:initial;--lb-00000028:initial;--lb-00000032:initial;--lb-00000035:initial;--lb-00000040:initial;--lb-00000042:initial;--lb-00000045:initial;--lb-00000050:initial;--lb-00000055:initial;--lb-00000060:initial;--lb-00000092:initial;--lb-0093e7:initial;--lb-0093e716:initial;--lb-0093e720:initial;--lb-00a888:initial;--lb-04101388:initial;--lb-05060855:initial;--lb-05070e:initial;--lb-050c1445:initial;--lb-050c1450:initial;--lb-050c1462:initial;--lb-050c1472:initial;--lb-050c1478:initial;--lb-050c1480:initial;--lb-050c1482:initial;--lb-05141897:initial;--lb-06140c:initial;--lb-061518:initial;--lb-070708:initial;--lb-070a11:initial;--lb-070a1190:initial;--lb-070b12:initial;--lb-071a1e82:initial;--lb-080e1e50:initial;--lb-08181870:initial;--lb-08202595:initial;--lb-08222a:initial;--lb-09111a:initial;--lb-0a080688:initial;--lb-0a090994:initial;--lb-0a0a0c:initial;--lb-0a0a0c82:initial;--lb-0a0c1472:initial;--lb-0a0e13:initial;--lb-0a0e1470:initial;--lb-0a0f16:initial;--lb-0a140e70:initial;--lb-0a142860:initial;--lb-0a142862:initial;--lb-0a142888:initial;--lb-0a84ff:initial;--lb-0b1018:initial;--lb-0b1118:initial;--lb-0c0c10:initial;--lb-0c1520:initial;--lb-0e0d0d:initial;--lb-0e0e1493:initial;--lb-0e101650:initial;--lb-0e111855:initial;--lb-0e121a55:initial;--lb-0e141e:initial;--lb-0e1520:initial;--lb-0f1320:initial;--lb-0f766e45:initial;--lb-100a1a75:initial;--lb-110c2075:initial;--lb-111111:initial;--lb-111114:initial;--lb-120c2642:initial;--lb-120c2672:initial;--lb-120e16:initial;--lb-12101260:initial;--lb-12161e62:initial;--lb-121926:initial;--lb-121a30:initial;--lb-12414a:initial;--lb-130a0e:initial;--lb-13242f:initial;--lb-140a0c50:initial;--lb-140a0c55:initial;--lb-141313:initial;--lb-14141428:initial;--lb-141417:initial;--lb-14141882:initial;--lb-14161b:initial;--lb-14244280:initial;--lb-14532d50:initial;--lb-151e2c:initial;--lb-161a22:initial;--lb-16224a:initial;--lb-16ec06:initial;--lb-17191f:initial;--lb-18081a60:initial;--lb-18081a62:initial;--lb-18161a50:initial;--lb-18181e45:initial;--lb-18263f:initial;--lb-1a0e14:initial;--lb-1a1319:initial;--lb-1a1524:initial;--lb-1a1a1a:initial;--lb-1b1a19:initial;--lb-1b1b1f:initial;--lb-1b1b20:initial;--lb-1b2433:initial;--lb-1b2a3a:initial;--lb-1baf7a:initial;--lb-1c100a70:initial;--lb-1c1200:initial;--lb-1c120018:initial;--lb-1c120030:initial;--lb-1c1c22:initial;--lb-1c1c2242:initial;--lb-1c1c2285:initial;--lb-1c2532:initial;--lb-1d3f73:initial;--lb-1e243070:initial;--lb-1e2939:initial;--lb-1f1600:initial;--lb-1f9f86:initial;--lb-22c55e:initial;--lb-24123450:initial;--lb-24123462:initial;--lb-24123482:initial;--lb-24130e:initial;--lb-241a3b:initial;--lb-26262b:initial;--lb-27272a:initial;--lb-27466f:initial;--lb-28142c70:initial;--lb-2a0d10:initial;--lb-2a1030:initial;--lb-2a2d36:initial;--lb-2a3646:initial;--lb-2a3750:initial;--lb-2a3954:initial;--lb-2b3a55:initial;--lb-2d5677:initial;--lb-2e2350:initial;--lb-2f4766:initial;--lb-2fa9dc:initial;--lb-31154a60:initial;--lb-331400:initial;--lb-33160f:initial;--lb-33182a:initial;--lb-33264f:initial;--lb-33475c:initial;--lb-338ced:initial;--lb-369a47:initial;--lb-3a1a30:initial;--lb-3a2119:initial;--lb-3a2622:initial;--lb-3a2e3e:initial;--lb-3a3d42:initial;--lb-3a3d4220:initial;--lb-3a9d6a:initial;--lb-3b1440:initial;--lb-3b2a2430:initial;--lb-3b7bd4:initial;--lb-3f6f63:initial;--lb-3f7f7a:initial;--lb-3fc1b0:initial;--lb-3fc1b035:initial;--lb-3fcf97:initial;--lb-42567c:initial;--lb-48b0f5:initial;--lb-4a2430:initial;--lb-4a5c72:initial;--lb-4ade4a:initial;--lb-4b8fe8:initial;--lb-4c1d9555:initial;--lb-4c6888:initial;--lb-4cc38a:initial;--lb-4d739c:initial;--lb-4da3ff:initial;--lb-4f6d8f:initial;--lb-4f7bf0:initial;--lb-542a3a:initial;--lb-5a5550:initial;--lb-5aa9ff:initial;--lb-5b8def:initial;--lb-5d1f3c:initial;--lb-5dd16b:initial;--lb-5e7f4e:initial;--lb-5e9e78:initial;--lb-5e9e7860:initial;--lb-5eead4:initial;--lb-5eead413:initial;--lb-5fc4ff:initial;--lb-63c48c:initial;--lb-64d2ff:initial;--lb-65a30d:initial;--lb-69727e:initial;--lb-6b4a63:initial;--lb-6c5a92:initial;--lb-6c5ce7:initial;--lb-6c5ce730:initial;--lb-6c9bd2:initial;--lb-6d1a2a:initial;--lb-6d1a2a18:initial;--lb-6d1a2a50:initial;--lb-6d1a2a55:initial;--lb-6d8a88:initial;--lb-6db3f5:initial;--lb-6fa8ff:initial;--lb-6fd3f5:initial;--lb-6fd3f540:initial;--lb-6fd8a0:initial;--lb-71717a:initial;--lb-7487a6:initial;--lb-78350f35:initial;--lb-7a2e3b:initial;--lb-7a2e3b50:initial;--lb-7a3550:initial;--lb-7a5c2a:initial;--lb-7a6a3a:initial;--lb-7aa5ff:initial;--lb-7b61ff14:initial;--lb-7b61ff18:initial;--lb-7ba1bb:initial;--lb-7c5cf0:initial;--lb-7c8592:initial;--lb-7dd3fc:initial;--lb-7dd3fc008:initial;--lb-7f8fd6:initial;--lb-7fb59a:initial;--lb-7fb59a50:initial;--lb-7fd0a0:initial;--lb-7fd9a4:initial;--lb-7fe0b4:initial;--lb-836ac5:initial;--lb-86a0bd:initial;--lb-86e3b0:initial;--lb-86e3b012:initial;--lb-86e3b020:initial;--lb-86e3b050:initial;--lb-86efac:initial;--lb-8a4b4b:initial;--lb-8a5a3c:initial;--lb-8bcb6a:initial;--lb-8cc4ff:initial;--lb-8e223670:initial;--lb-8e7cf0:initial;--lb-8f7ccf:initial;--lb-8fd3f5:initial;--lb-8fd968:initial;--lb-93c9a8:initial;--lb-9cc3ea:initial;--lb-9d82e8:initial;--lb-9e2b3e:initial;--lb-9e2b3e35:initial;--lb-9ec5f4:initial;--lb-a0cdff50:initial;--lb-a1a1aa:initial;--lb-a3182a:initial;--lb-a3e63570:initial;--lb-a78bfa:initial;--lb-a8874f:initial;--lb-a8c0d4:initial;--lb-a9a9b4:initial;--lb-a9adb6:initial;--lb-a9b8cf:initial;--lb-a9c8ff:initial;--lb-a9dcff:initial;--lb-b18cff:initial;--lb-b4f25c16:initial;--lb-b7793a:initial;--lb-b98f5a:initial;--lb-b9a8e6:initial;--lb-bca9ee:initial;--lb-c4475c:initial;--lb-c58bff:initial;--lb-c83126:initial;--lb-c8901e:initial;--lb-c8ffe655:initial;--lb-c9a227:initial;--lb-c9a96e:initial;--lb-c9a96e008:initial;--lb-c9a96e12:initial;--lb-c9a96e15:initial;--lb-c9a96e16:initial;--lb-c9a96e22:initial;--lb-c9a96e28:initial;--lb-c9a96e30:initial;--lb-c9a96e35:initial;--lb-c9a96e40:initial;--lb-c9a96e45:initial;--lb-c9a96e50:initial;--lb-c9a96e55:initial;--lb-c9a96e60:initial;--lb-c9ced6:initial;--lb-c9d6e2:initial;--lb-cccccc:initial;--lb-d28e05:initial;--lb-d8a0f0:initial;--lb-d9586c:initial;--lb-d9586c14:initial;--lb-d9586c40:initial;--lb-d9586c45:initial;--lb-d9586c55:initial;--lb-d99a86:initial;--lb-d9b45a:initial;--lb-dcb9b4:initial;--lb-e0609e:initial;--lb-e06f42:initial;--lb-e27a66:initial;--lb-e27a6655:initial;--lb-e2c48a:initial;--lb-e2e6ff:initial;--lb-e5484d:initial;--lb-e6edf3:initial;--lb-e76624:initial;--lb-e87a3c:initial;--lb-e9b93a:initial;--lb-e9c46a:initial;--lb-e9ff70:initial;--lb-eba155:initial;--lb-ebc94a:initial;--lb-ef4444:initial;--lb-f0564b:initial;--lb-f08a3c:initial;--lb-f0954d:initial;--lb-f15a0c28:initial;--lb-f2b230:initial;--lb-f2c14e:initial;--lb-f3e0b0:initial;--lb-f4551e:initial;--lb-f4f6f8:initial;--lb-f59ac6:initial;--lb-f59e0b:initial;--lb-f5b83d:initial;--lb-f5c842:initial;--lb-f5e6c8:initial;--lb-f5f6f8:initial;--lb-f6a592:initial;--lb-f6b26b:initial;--lb-f6b26b18:initial;--lb-f7e8b5:initial;--lb-f7ebd2:initial;--lb-f87171006:initial;--lb-f8cb8a:initial;--lb-f8d774:initial;--lb-facc15:initial;--lb-fbbf2412:initial;--lb-fbbf2435:initial;--lb-fca5a5:initial;--lb-fdba74:initial;--lb-fde68a:initial;--lb-fdf3f0:initial;--lb-ff0026:initial;--lb-ff4b3e:initial;--lb-ff6a55:initial;--lb-ff6b5e:initial;--lb-ff6f91:initial;--lb-ff6f9116:initial;--lb-ff7a59:initial;--lb-ff7f5c:initial;--lb-ff8a66:initial;--lb-ff8a68:initial;--lb-ff8d7d:initial;--lb-ff8f86:initial;--lb-ff8f8a:initial;--lb-ff8fa8:initial;--lb-ff9d4d:initial;--lb-ff9ec4:initial;--lb-ffa97e:initial;--lb-ffa97e32:initial;--lb-ffb08a:initial;--lb-ffb35c:initial;--lb-ffb547:initial;--lb-ffc09a:initial;--lb-ffc27a:initial;--lb-ffc94d:initial;--lb-ffc977:initial;--lb-ffd23f:initial;--lb-ffd34d:initial;--lb-ffd36e:initial;--lb-ffd36e20:initial;--lb-ffd9a8:initial;--lb-ffde00:initial;--lb-ffe08a:initial;--lb-ffe2a6:initial;--lb-ffe7a8:initial;--lb-fff0cd60:initial;--lb-fff6c9:initial;--lb-ffffff:initial;--lb-ffffff0:initial;--lb-ffffff001:initial;--lb-ffffff0015:initial;--lb-ffffff002:initial;--lb-ffffff0025:initial;--lb-ffffff0028:initial;--lb-ffffff003:initial;--lb-ffffff0035:initial;--lb-ffffff004:initial;--lb-ffffff0045:initial;--lb-ffffff005:initial;--lb-ffffff006:initial;--lb-ffffff007:initial;--lb-ffffff0075:initial;--lb-ffffff008:initial;--lb-ffffff009:initial;--lb-ffffff10:initial;--lb-ffffff11:initial;--lb-ffffff12:initial;--lb-ffffff13:initial;--lb-ffffff14:initial;--lb-ffffff15:initial;--lb-ffffff16:initial;--lb-ffffff17:initial;--lb-ffffff18:initial;--lb-ffffff20:initial;--lb-ffffff22:initial;--lb-ffffff24:initial;--lb-ffffff25:initial;--lb-ffffff26:initial;--lb-ffffff30:initial;--lb-ffffff35:initial;--lb-ffffff55:initial;--lb-ffffff60:initial;--ls-000000:initial;--ls-00000025:initial;--ls-00000035:initial;--ls-00000040:initial;--ls-00000045:initial;--ls-00000050:initial;--ls-00000053:initial;--ls-00000055:initial;--ls-00000060:initial;--ls-00000070:initial;--ls-00000080:initial;--ls-00000085:initial;--ls-00000090:initial;--ls-00081840:initial;--ls-04121655:initial;--ls-0a041e65:initial;--ls-0a0a0c:initial;--ls-161a22:initial;--ls-1e0a2860:initial;--ls-22c55e15:initial;--ls-22c55e55:initial;--ls-3fc1b0:initial;--ls-5dd16b:initial;--ls-806e6e40:initial;--ls-86e3b045:initial;--ls-9e2b3e70:initial;--ls-a78bfa:initial;--ls-a78bfa25:initial;--ls-b18cff:initial;--ls-b3beff35:initial;--ls-b4f25c55:initial;--ls-bef26460:initial;--ls-e27a66:initial;--ls-ef444415:initial;--ls-ef444450:initial;--ls-f15a0c28:initial;--ls-f15a0c30:initial;--ls-f15a0c40:initial;--ls-f59e0b15:initial;--ls-f59e0b50:initial;--ls-f6a57f50:initial;--ls-facc15:initial;--ls-facc1545:initial;--ls-ff4b3e:initial;--ls-ff7a59:initial;--ls-ffb547:initial;--ls-ffc94d:initial;--ls-ffd23f50:initial;--ls-ffffff:initial;--ls-ffffff004:initial;--ls-ffffff005:initial;--ls-ffffff006:initial;--ls-ffffff008:initial;--ls-ffffff10:initial;--ls-ffffff12:initial;--ls-ffffff14:initial;--ls-ffffff18:initial;--ls-ffffff20:initial;--ls-ffffff25:initial;--ls-ffffff26:initial;--ls-ffffff35:initial;--ls-ffffff40:initial;--ls-ffffff50:initial;--ls-ffffff55:initial;--ls-ffffff70:initial;--lt-00000022:initial;--lt-00000032:initial;--lt-006622:initial;--lt-04182b:initial;--lt-050c1430:initial;--lt-05140a:initial;--lt-070a11:initial;--lt-0a0614:initial;--lt-0a0a0c:initial;--lt-0a2227:initial;--lt-0b0a0a:initial;--lt-0b0b0d:initial;--lt-0b0d12:initial;--lt-0b1220:initial;--lt-0b1513:initial;--lt-0c090b:initial;--lt-0f2e2b:initial;--lt-111111:initial;--lt-132a38:initial;--lt-140a08:initial;--lt-141414:initial;--lt-141417:initial;--lt-141c26:initial;--lt-17130c:initial;--lt-17160a:initial;--lt-172d24:initial;--lt-1a0a03:initial;--lt-1a0a0e:initial;--lt-1a0c0f:initial;--lt-1a1319:initial;--lt-1a1612:initial;--lt-1a1f3a:initial;--lt-1b1206:initial;--lt-1baf7a:initial;--lt-1c0d02:initial;--lt-1c1418:initial;--lt-1f2434:initial;--lt-1f2c29:initial;--lt-1f2c34:initial;--lt-1f3557:initial;--lt-1f6b2a:initial;--lt-222936:initial;--lt-223027:initial;--lt-252136:initial;--lt-262b36:initial;--lt-28312a:initial;--lt-292536:initial;--lt-2a1205:initial;--lt-2a1700:initial;--lt-2a2c32:initial;--lt-2a2e21:initial;--lt-2b2e30:initial;--lt-2d2e30:initial;--lt-30301e:initial;--lt-312733:initial;--lt-312b24:initial;--lt-32222f:initial;--lt-331400:initial;--lt-332a1f:initial;--lt-332e27:initial;--lt-333333:initial;--lt-342d1b:initial;--lt-352427:initial;--lt-352832:initial;--lt-353229:initial;--lt-35322b:initial;--lt-369a47:initial;--lt-371e1b:initial;--lt-382e1e:initial;--lt-39311e:initial;--lt-3a1810:initial;--lt-3a2420:initial;--lt-3b2a24:initial;--lt-3f3f46:initial;--lt-3fbf8f:initial;--lt-3fbf8f28:initial;--lt-454c55:initial;--lt-4a2a30:initial;--lt-4ade80:initial;--lt-4cc36a:initial;--lt-4cc3ff:initial;--lt-52525b:initial;--lt-5b6878:initial;--lt-5dd16b:initial;--lt-5e9e78:initial;--lt-5eead4:initial;--lt-674438:initial;--lt-6b625c:initial;--lt-6c8ae8:initial;--lt-6c8ae828:initial;--lt-6fb8a8:initial;--lt-6fb8a828:initial;--lt-71717a:initial;--lt-7a5c2a:initial;--lt-7c8592:initial;--lt-7cc8ee:initial;--lt-7dd3fc:initial;--lt-7fa6f0:initial;--lt-7fa6f028:initial;--lt-7fbf7f:initial;--lt-7fc8f0:initial;--lt-7fc8f028:initial;--lt-7fd0a0:initial;--lt-7fd0a028:initial;--lt-82d5b6:initial;--lt-857a74:initial;--lt-86d0f2:initial;--lt-86d0f228:initial;--lt-86e3b0:initial;--lt-8a3b00:initial;--lt-8a4a22:initial;--lt-8b7fe8:initial;--lt-8c99a9:initial;--lt-8cc4ff:initial;--lt-8e7cf0:initial;--lt-8e7cf028:initial;--lt-8fa6a3:initial;--lt-93b3f2:initial;--lt-93b3f228:initial;--lt-9aa4b2:initial;--lt-9fb3f0:initial;--lt-9fd3b0:initial;--lt-9fd3b028:initial;--lt-a1a1aa:initial;--lt-a1d1c6:initial;--lt-a3182a:initial;--lt-a3e635:initial;--lt-a3e63555:initial;--lt-a493f2:initial;--lt-a493f228:initial;--lt-a4abb4:initial;--lt-a78bfa:initial;--lt-a7c77e:initial;--lt-a7c77e28:initial;--lt-a8b8d8:initial;--lt-a8b8d828:initial;--lt-a9b6ff:initial;--lt-aab5c8:initial;--lt-acc5f5:initial;--lt-acdcf5:initial;--lt-ace0c1:initial;--lt-afc6d0:initial;--lt-afc6d028:initial;--lt-b08d4f:initial;--lt-b3beff:initial;--lt-b3beff26:initial;--lt-b3c4de:initial;--lt-b6aaf5:initial;--lt-b9aea6:initial;--lt-b9c2cf:initial;--lt-b9c2cf28:initial;--lt-b9ccc8:initial;--lt-b9cef7:initial;--lt-c1e2cc:initial;--lt-c4b9f7:initial;--lt-c6d1e6:initial;--lt-c6dbab:initial;--lt-c9a96e:initial;--lt-c9a96e55:initial;--lt-c9b5c2:initial;--lt-c9cf6a:initial;--lt-c9cf6a28:initial;--lt-cbd8ec:initial;--lt-cbdae0:initial;--lt-cccccc:initial;--lt-cde7d9:initial;--lt-cfa0e0:initial;--lt-cfa0e028:initial;--lt-cfe5ff:initial;--lt-d2b48c:initial;--lt-d2b48c28:initial;--lt-d2d7e0:initial;--lt-d3ecf8:initial;--lt-d46a7e:initial;--lt-d4d4d8:initial;--lt-d67fc9:initial;--lt-d67fc928:initial;--lt-d8c7a6:initial;--lt-d8ccc0:initial;--lt-d9b070:initial;--lt-d9b07028:initial;--lt-d9c4a0:initial;--lt-d9c4a028:initial;--lt-d9cbc4:initial;--lt-dc5711:initial;--lt-dccbd4:initial;--lt-dce09e:initial;--lt-dfe5ef:initial;--lt-e0c1eb:initial;--lt-e27a66:initial;--lt-e2ceb4:initial;--lt-e2e6ff:initial;--lt-e3b341:initial;--lt-e3c15a:initial;--lt-e3c15a28:initial;--lt-e4acdc:initial;--lt-e4e4e7:initial;--lt-e5484d:initial;--lt-e5a3da:initial;--lt-e5a3da28:initial;--lt-e5c88e:initial;--lt-e6cca2:initial;--lt-e6d9c1:initial;--lt-e6edf3:initial;--lt-e88aa0:initial;--lt-e88aa028:initial;--lt-e8d5ae:initial;--lt-e8d9a8:initial;--lt-e8d9a828:initial;--lt-e8ffe5:initial;--lt-e9d8b4:initial;--lt-e9d8b428:initial;--lt-eadfd6:initial;--lt-eba155:initial;--lt-ebddc2:initial;--lt-ebf0fa62:initial;--lt-ebf0fa78:initial;--lt-edd794:initial;--lt-ede3d0:initial;--lt-eec3e7:initial;--lt-eef2fa:initial;--lt-eef5fa:initial;--lt-ef9e23:initial;--lt-f06a5a:initial;--lt-f06a5a28:initial;--lt-f0b3c1:initial;--lt-f0e6c6:initial;--lt-f15a0c:initial;--lt-f15a0c28:initial;--lt-f1707a:initial;--lt-f1e6ce:initial;--lt-f2a07b:initial;--lt-f2b230:initial;--lt-f2eee8:initial;--lt-f2eee842:initial;--lt-f2eee866:initial;--lt-f2f5fa:initial;--lt-f2f7ff:initial;--lt-f3e0b0:initial;--lt-f3e6cc:initial;--lt-f4f4f5:initial;--lt-f4f6f8:initial;--lt-f59e94:initial;--lt-f5b83d:initial;--lt-f5c46a:initial;--lt-f5c46a28:initial;--lt-f5c542:initial;--lt-f6a57f:initial;--lt-f6a57f10:initial;--lt-f6a57f30:initial;--lt-f6c9d0:initial;--lt-f7b48e:initial;--lt-f87171:initial;--lt-f8d3b0:initial;--lt-f8d99e:initial;--lt-f9dde2:initial;--lt-facc15:initial;--lt-fafafa:initial;--lt-fb7185:initial;--lt-fbbf24:initial;--lt-fdf3e1:initial;--lt-fdf3f0:initial;--lt-ff4b3e:initial;--lt-ff4d6a:initial;--lt-ff6b6b:initial;--lt-ff7a59:initial;--lt-ff8160:initial;--lt-ff816032:initial;--lt-ff8a66:initial;--lt-ff9d4d:initial;--lt-ff9d8a:initial;--lt-ffb45e:initial;--lt-ffb547:initial;--lt-ffb896:initial;--lt-ffc27a:initial;--lt-ffc94d:initial;--lt-ffd36e:initial;--lt-ffd36e28:initial;--lt-ffd77a:initial;--lt-ffd9a8:initial;--lt-ffe2a1:initial;--lt-ffe2c0:initial;--lt-fff4e8:initial;--lt-fff6ea:initial;--lt-ffffff:initial;--lt-ffffff005:initial;--lt-ffffff0055:initial;--lt-ffffff006:initial;--lt-ffffff007:initial;--lt-ffffff008:initial;--lt-ffffff10:initial;--lt-ffffff12:initial;--lt-ffffff28:initial;--lt-ffffff30:initial;--lt-ffffff35:initial;--lt-ffffff40:initial;--lt-ffffff50:initial;--lt-ffffff78:initial;--lt-ffffff92:initial}</style>
 </body></html>
