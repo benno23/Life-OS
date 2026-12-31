@@ -62912,8 +62912,18 @@ const BW = (() => {
   if (weg.length) nach(true);
  }
  const kraftHeute = d => im(d, d, "kraft").length > 0;
+ const sportJetzt = x => {
+  for (const d of [ x.d, plus(x.d, -1) ]) {
+   const s = sportAm(d).find(e => e.da && Math.abs(e.min - x.min) <= 2);
+   if (s) return s.n;
+  }
+  return x.s;
+ };
  function anpassHinweis() {
-  const hd = heuteIso(), L = (vermerk().weg || []).filter(x => (x.zu || x.d) >= hd);
+  const hd = heuteIso(), L = (vermerk().weg || []).filter(x => (x.zu || x.d) >= hd).map(x => ({
+   ...x,
+   s: sportJetzt(x)
+  }));
   if (!L.length) return "";
   return '<div class="bwanpass" role="status"><span class="bwanb">' + sportBild(L[0].s) + "</span><div>" + L.map((x, i) => "<p><b>" + t(x.min + " min") + " " + t(x.s) + ":</b> " + (x.zu ? esc(x.n) + " " + t("rückt von") + " " + t(tagName(x.d)) + " " + t("auf") + " " + t(tagName(x.zu)) + "." : esc(x.n) + " " + t("bleibt am") + " " + t(tagName(x.d)) + ", " + t("diese Woche ist kein passender Tag frei. Geh es leichter an.")) + (x.zu ? ' <button type="button" class="bwlink" data-bw="anZurueck" data-i="' + x.id + '">' + t("Rückgängig") + "</button>" : "") + "</p>").join("") + "</div>" + rund("Hinweis schließen", "anZu", {}, "zu") + "</div>";
  }
